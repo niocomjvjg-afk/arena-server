@@ -1,0 +1,3 @@
+#!/bin/sh
+# Fixture marker for ApkTrial ProjectAnalyzer. Not executed.
+exit 0

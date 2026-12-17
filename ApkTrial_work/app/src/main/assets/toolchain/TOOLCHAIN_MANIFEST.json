@@ -1,0 +1,35 @@
+{
+  "version": 5,
+  "files": [
+    {
+      "file": "smali.dex",
+      "size": 4209876,
+      "sha256": "02197f6dae0fe9a449349e131f318eacfd4600f2a5eb121f4f31094d65532177"
+    },
+    {
+      "file": "baksmali.dex",
+      "size": 2976356,
+      "sha256": "aced9c7ce58ff08f49b3437e50516c151071c201b214d29304f6e032daa6e12f"
+    },
+    {
+      "file": "apksig.dex",
+      "size": 176764,
+      "sha256": "c39d2ec7b74bc7b2daf3f3b1ab5c81a4f10ed25ad46e8cc228a259bfb29b323b"
+    },
+    {
+      "file": "ecj.dex",
+      "size": 2619708,
+      "sha256": "b2e61bea17f545f130657bffec905d8d76f4b92d9f65bbeda426ac2c5e5af557"
+    },
+    {
+      "file": "android-34.jar",
+      "size": 26361808,
+      "sha256": "6cea1df3efb77103ac3e2beb9bf4718964b0e0869ab16d39d29d5cbae1c147ad"
+    },
+    {
+      "file": "d8.jar",
+      "size": 3612294,
+      "sha256": "df5cc048fcfef97ef2daf211e90e987618128dd62492590aa49156495b2172fc"
+    }
+  ]
+}

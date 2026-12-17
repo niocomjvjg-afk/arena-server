@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "bundle": "ApkTrial offline artifact intake",
+  "kotlinVersion": "1.9.0",
+  "composeCompilerRequired": "androidx.compose.compiler:compiler:1.5.1",
+  "composeCompilerPresent": true,
+  "sourceBuildReady": false,
+  "note": "Compose Compiler 1.5.1 is now embedded and SHA-256 verified for Kotlin 1.9.0. It is a JVM plugin JAR, not Android DEX and is not loaded directly by ART. The Kotlin compiler runtime JARs also remain JVM artifacts. Full source build remains disabled until a tested Android-compatible compiler runner, complete AndroidX/Maven classpath, Android SDK/resource toolchain, and real offline device build are available. The supplied android-offline-repo.zip could not be opened as a complete ZIP archive (missing central directory/end-of-central-directory record) and was not integrated.",
+  "excluded": [
+    {
+      "file": "ComposeX+-+Jetpack+Compose+UI_1.3.1_APKPure.xapk",
+      "reason": "An unrelated APKPure application package, not a Compose compiler or Maven dependency."
+    },
+    {
+      "file": "plexus-compiler-test-1.5.1.jar",
+      "reason": "Plexus compiler test artifact; not androidx.compose.compiler:compiler:1.5.1."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "kotlin/kotlin-compiler-embeddable-1.9.0.jar",
+      "file": "kotlin-compiler-embeddable-1.9.0.jar",
+      "type": "jvm-jar",
+      "role": "kotlin-compiler-runtime",
+      "activation": "stored-not-android-executable",
+      "size": 58719244,
+      "sha256": "953b50691d74dd219ff3f6644670c3e549d87cdfc0a6154f1602a6a0a5dfe373"
+    },
+    {
+      "path": "kotlin/kotlin-stdlib-1.9.0.jar",
+      "file": "kotlin-stdlib-1.9.0.jar",
+      "type": "jvm-jar",
+      "role": "kotlin-compiler-runtime",
+      "activation": "stored-not-android-executable",
+      "size": 1708006,
+      "sha256": "35aeffbe2db5aa446072cee50fcee48b7fa9e2fc51ca37c0cc7d7d0bc39d952e"
+    },
+    {
+      "path": "kotlin/kotlin-script-runtime-1.9.0.jar",
+      "file": "kotlin-script-runtime-1.9.0.jar",
+      "type": "jvm-jar",
+      "role": "kotlin-compiler-runtime",
+      "activation": "stored-not-android-executable",
+      "size": 43291,
+      "sha256": "d84d0cca41050fac2a952d1104473c329aff04c50b37132e5754a209809add9f"
+    },
+    {
+      "path": "kotlin/kotlin-reflect-1.6.10.jar",
+      "file": "kotlin-reflect-1.6.10.jar",
+      "type": "jvm-jar",
+      "role": "kotlin-compiler-runtime",
+      "activation": "stored-not-android-executable",
+      "size": 3038560,
+      "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203"
+    },
+    {
+      "path": "kotlin/kotlin-daemon-embeddable-1.9.0.jar",
+      "file": "kotlin-daemon-embeddable-1.9.0.jar",
+      "type": "jvm-jar",
+      "role": "kotlin-compiler-runtime",
+      "activation": "stored-not-android-executable",
+      "size": 397495,
+      "sha256": "943182a137ecd40e629058da52db336cee9b666f80996b655842f20a6373df9a"
+    },
+    {
+      "path": "kotlin/trove4j-1.0.20200330.jar",
+      "file": "trove4j-1.0.20200330.jar",
+      "type": "jvm-jar",
+      "role": "kotlin-compiler-runtime",
+      "activation": "stored-not-android-executable",
+      "size": 572985,
+      "sha256": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d"
+    },
+    {
+      "path": "kotlin/kotlinx-coroutines-core-jvm-1.5.0.jar",
+      "file": "kotlinx-coroutines-core-jvm-1.5.0.jar",
+      "type": "jvm-jar",
+      "role": "kotlin-compiler-runtime",
+      "activation": "stored-not-android-executable",
+      "size": 1482528,
+      "sha256": "78d6cc7135f84d692ff3752fcfd1fa1bbe0940d7df70652e4f1eaeec0c78afbb"
+    },
+    {
+      "path": "kotlin/annotations-13.0.jar",
+      "file": "annotations-13.0.jar",
+      "type": "jvm-jar",
+      "role": "kotlin-compiler-runtime",
+      "activation": "stored-not-android-executable",
+      "size": 17536,
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+    },
+    {
+      "path": "candidates/activity-compose-1.10.0.aar",
+      "file": "activity-compose-1.10.0.aar",
+      "type": "aar",
+      "role": "candidate-dependency",
+      "activation": "not-enabled-version-mismatch-or-incomplete-set",
+      "size": 1061220,
+      "sha256": "5217dd9df8556bdea9a2bb54a94720dd1f5d7d5925db5033ede7410b1ff60493"
+    },
+    {
+      "path": "candidates/core-1.19.1.aar",
+      "file": "core-1.19.1.aar",
+      "type": "aar",
+      "role": "candidate-dependency",
+      "activation": "not-enabled-version-mismatch-or-incomplete-set",
+      "size": 1604983,
+      "sha256": "08108ea780205bd54603088a62a6dd5378f63bd25542674be24cd4cdb8191a09"
+    },
+    {
+      "path": "candidates/datastore-preferences-1.3.0.aar",
+      "file": "datastore-preferences-1.3.0.aar",
+      "type": "aar",
+      "role": "candidate-dependency",
+      "activation": "not-enabled-version-mismatch-or-incomplete-set",
+      "size": 4577,
+      "sha256": "bb2e38c3c2e01f3f2e76a9cff2c302368034541f6a07ee1882a63b72bdc68f3c"
+    },
+    {
+      "path": "candidates/lifecycle-runtime-2.11.1.aar",
+      "file": "lifecycle-runtime-2.11.1.aar",
+      "type": "aar",
+      "role": "candidate-dependency",
+      "activation": "not-enabled-version-mismatch-or-incomplete-set",
+      "size": 4558,
+      "sha256": "9c6ca66c29dff2da8dd60556de19614f9734020394ff994e5acbecddfa89bd85"
+    },
+    {
+      "path": "candidates/material-icons-core-android-1.6.8.aar",
+      "file": "material-icons-core-android-1.6.8.aar",
+      "type": "aar",
+      "role": "candidate-dependency",
+      "activation": "not-enabled-version-mismatch-or-incomplete-set",
+      "size": 823515,
+      "sha256": "6e49942ac61047f18406e74690ec3049c43f23feca503543849b0305bba593fe"
+    },
+    {
+      "path": "candidates/material3-android-1.5.0.aar",
+      "file": "material3-android-1.5.0.aar",
+      "type": "aar",
+      "role": "candidate-dependency",
+      "activation": "not-enabled-version-mismatch-or-incomplete-set",
+      "size": 4771450,
+      "sha256": "dd17540643810cd13007f64c85091fd98c6f7e7619437d2fd18e0c2e41155ee1"
+    },
+    {
+      "path": "candidates/runtime-1.13.1.aar",
+      "file": "runtime-1.13.1.aar",
+      "type": "aar",
+      "role": "candidate-dependency",
+      "activation": "not-enabled-version-mismatch-or-incomplete-set",
+      "size": 4681,
+      "sha256": "cba0cc107ec65ccc3f5a7cc63f234dc0b236278f558acff8452115597209cfdf"
+    },
+    {
+      "path": "candidates/gson-2.15.0.jar",
+      "file": "gson-2.15.0.jar",
+      "type": "jar",
+      "role": "candidate-dependency",
+      "activation": "not-enabled-version-mismatch-or-incomplete-set",
+      "size": 316396,
+      "sha256": "96d3dd843dc2911de01cdabcd50064cb9e860353102a0a78c96fd833d396fc7d"
+    },
+    {
+      "path": "candidates/compiler-1.5.15.jar",
+      "file": "compiler-1.5.15.jar",
+      "type": "jvm-jar",
+      "role": "candidate-compose-compiler",
+      "activation": "not-enabled-kotlin-version-mismatch",
+      "size": 1181762,
+      "sha256": "5d4c7f6875cd0214838101a4375656f0f962258bd81d29f996f233c241b53fba"
+    },
+    {
+      "path": "compose/compiler-1.5.1.jar",
+      "file": "compiler-1.5.1.jar",
+      "type": "jvm-jar",
+      "role": "compose-compiler-plugin",
+      "activation": "stored-verified-not-android-executable",
+      "size": 1050903,
+      "sha256": "b4ff8abe298d70466b8b202898fee1b0949512962bdb8c95cf77c0907afe53f0"
+    }
+  ]
+}
