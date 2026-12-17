@@ -1136,7 +1136,7 @@ fun SettingsScreenContent(
     var selectedAnims by remember(anims) { mutableStateOf(anims) }
     var selectedSmartLogs by remember(smartLogs) { mutableStateOf(smartLogs) }
 
-    var selectedBuildMode by remember(buildMode) { mutableStateOf(BuildMode.GITHUB) }
+    var selectedBuildMode by remember(buildMode) { mutableStateOf(buildMode) }
     var tokenField by remember(currentToken) { mutableStateOf(currentToken) }
     val panel = RoundedCornerShape(22.dp)
 
@@ -1239,6 +1239,28 @@ fun SettingsScreenContent(
                             cursorColor = PurpleAccent
                         )
                     )
+                }
+            }
+            item {
+                SettingsPanel(surfaceElevated, panel) {
+                    SettingsHeading(I18n.get("build_mode"), textPrimary)
+                    Spacer(Modifier.height(6.dp))
+                    Text(I18n.get("build_mode_hint"), color = textSecondary, fontSize = 12.sp, lineHeight = 17.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        ThemeOption(
+                            I18n.get("build_mode_github"),
+                            selectedBuildMode == BuildMode.GITHUB,
+                            surfaceElevated, textSecondary, animationsEnabled,
+                            Modifier.weight(1f)
+                        ) { selectedBuildMode = BuildMode.GITHUB }
+                        ThemeOption(
+                            I18n.get("build_mode_local"),
+                            selectedBuildMode == BuildMode.LOCAL,
+                            surfaceElevated, textSecondary, animationsEnabled,
+                            Modifier.weight(1f)
+                        ) { selectedBuildMode = BuildMode.LOCAL }
+                    }
                 }
             }
             item {

@@ -654,14 +654,17 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
             animationSpec = motion(animationsEnabled, ColorChange),
             label = "aiScrim"
         )
-        Box(Modifier.fillMaxSize().background(scrim), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().background(scrim), contentAlignment = Alignment.TopCenter) {
             AnimatedVisibility(
                 visible = sheetVisible,
                 enter = AppTransitions.sheetEnter(animationsEnabled),
                 exit = AppTransitions.sheetExit(animationsEnabled)
             ) {
                 Column(
-                    Modifier.fillMaxSize()
+                    Modifier.fillMaxWidth()
+                        .fillMaxHeight(0.92f)
+                        .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+                        .shadow(18.dp, RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
                         .background(surfaceElevated)
                         .pointerInput(Unit) {
                             detectVerticalDragGestures(
@@ -927,8 +930,13 @@ private fun AiSettingsDialog(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = true, dismissOnClickOutside = false, decorFitsSystemWindows = false)) {
         FullScreenDialogWindow()
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .38f)), contentAlignment = Alignment.TopCenter) {
         Column(
-            Modifier.fillMaxSize().background(surfaceElevated).windowInsetsPadding(WindowInsets.displayCutout)
+            Modifier.fillMaxWidth().fillMaxHeight(0.92f)
+                .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+                .shadow(18.dp, RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+                .background(surfaceElevated)
+                .windowInsetsPadding(WindowInsets.displayCutout)
                 .windowInsetsPadding(WindowInsets.navigationBars).imePadding().padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -1262,6 +1270,7 @@ private fun AiSettingsDialog(
             ) {
                 Text(I18n.get("ai_done"), fontWeight = FontWeight.SemiBold)
             }
+        }
         }
     }
 }
