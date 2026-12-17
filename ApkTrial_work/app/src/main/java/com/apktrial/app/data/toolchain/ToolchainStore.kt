@@ -8,9 +8,11 @@ import java.security.MessageDigest
 
 /** Хранилище локальных DEX-инструментов с проверкой SHA-256 встроенного набора. */
 object ToolchainStore {
-    const val VERSION = 5
+    const val VERSION = 6
     const val ANDROID_JAR = "android-34.jar"
     const val D8_JAR = "d8.jar"
+    const val JAVA17_SYSTEM = "java-17-system.zip"
+    const val JAVA17_HOME = "jdk-17-min"
     private const val ASSET_MANIFEST = "toolchain/TOOLCHAIN_MANIFEST.json"
     private const val INSTALLED_MANIFEST = "TOOLCHAIN_MANIFEST.json"
     private const val HASH_MARKER = "manifest.sha256"
@@ -30,7 +32,8 @@ object ToolchainStore {
 
     fun dir(ctx: Context): File = File(ctx.filesDir, "toolchain").apply { mkdirs() }
 
-    private fun expectedFiles(): Set<String> = (dexAssets.values + ANDROID_JAR + D8_JAR).toSet()
+    private fun expectedFiles(): Set<String> =
+        (dexAssets.values + ANDROID_JAR + D8_JAR + JAVA17_SYSTEM).toSet()
 
     private fun readEmbeddedManifest(ctx: Context): Pair<ByteArray, List<Artifact>> {
         val bytes = ctx.assets.open(ASSET_MANIFEST).use { it.readBytes() }
@@ -119,6 +122,7 @@ object ToolchainStore {
                 if (!temp.renameTo(destination)) throw IllegalStateException("Не удалось подготовить ${artifact.file}")
                 destination.setReadOnly()
             }
+            extractJavaSystem(File(staging, JAVA17_SYSTEM), File(staging, JAVA17_HOME))
             File(staging, INSTALLED_MANIFEST).writeBytes(manifestBytes)
             File(staging, HASH_MARKER).writeText(manifestHash, Charsets.UTF_8)
             File(staging, "version.txt").writeText(VERSION.toString())
@@ -145,6 +149,59 @@ object ToolchainStore {
     fun ensureInstalled(ctx: Context) = synchronized(installLock) {
         if (!isInstalled(ctx)) install(ctx)
         check(isInstalled(ctx)) { "Локальный toolchain повреждён после установки" }
+    }
+
+    /**
+     * Папка минимального JDK 17 (lib/modules + lib/jrt-fs.jar + release) для ECJ --system.
+     * Нужна для компиляции Java 9–17 на устройстве без JDK system modules в Runtime.
+     * Возвращает null, если извлечь не удалось — тогда compileJava делает явный fallback Java 8.
+     */
+    fun javaSystemHome(ctx: Context): File? = synchronized(installLock) {
+        val target = File(dir(ctx), JAVA17_HOME)
+        if (isJavaSystemHome(target)) return target
+        val archive = File(dir(ctx), JAVA17_SYSTEM)
+        if (!archive.isFile) return null
+        return try {
+            extractJavaSystem(archive, target)
+            target.takeIf { isJavaSystemHome(it) }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun isJavaSystemHome(dir: File): Boolean =
+        File(dir, "lib/modules").isFile && File(dir, "lib/jrt-fs.jar").isFile && File(dir, "release").isFile
+
+    private fun extractJavaSystem(archive: File, target: File) {
+        val parent = target.absoluteFile.parentFile
+            ?: throw IllegalStateException("Недоступна папка для JDK 17")
+        parent.mkdirs()
+        val temp = File(parent, ".${target.name}.${System.nanoTime()}.part").apply { deleteRecursively(); mkdirs() }
+        try {
+            val allowed = setOf("lib/modules", "lib/jrt-fs.jar", "release")
+            java.util.zip.ZipInputStream(archive.inputStream().buffered(64 * 1024)).use { input ->
+                while (true) {
+                    val entry = input.nextEntry ?: break
+                    val name = entry.name.replace('\\', '/').trimStart('/')
+                    if (entry.isDirectory || name !in allowed) { input.closeEntry(); continue }
+                    val destination = File(temp, name)
+                    destination.parentFile?.mkdirs()
+                    destination.outputStream().buffered(64 * 1024).use { output ->
+                        input.copyTo(output, 64 * 1024)
+                    }
+                    input.closeEntry()
+                }
+            }
+            check(isJavaSystemHome(temp)) { "В java-17-system.zip нет lib/modules, lib/jrt-fs.jar или release" }
+            if (target.exists()) target.deleteRecursively()
+            if (!temp.renameTo(target)) {
+                temp.copyRecursively(target, overwrite = true)
+                temp.deleteRecursively()
+            }
+        } catch (error: Throwable) {
+            temp.deleteRecursively()
+            throw error
+        }
     }
 
     fun loader(ctx: Context, tool: LocalPipeline.Tool): ClassLoader = synchronized(loaders) {

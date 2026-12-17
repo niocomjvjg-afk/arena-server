@@ -107,7 +107,8 @@ object AndroidResourceCompiler {
             "--java", options.generatedSourcesDir.path,
             "--custom-package", packageName,
             "--min-sdk-version", options.minSdk.toString(),
-            "--target-sdk-version", options.targetSdk.toString()
+            "--target-sdk-version", options.targetSdk.toString(),
+            "--auto-add-overlay"
         )
         for (assets in options.assetDirs) {
             if (assets.isDirectory) args += listOf("-A", assets.canonicalPath)

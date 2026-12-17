@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "files": [
     {
       "file": "smali.dex",
@@ -30,6 +30,11 @@
       "file": "d8.jar",
       "size": 3612294,
       "sha256": "df5cc048fcfef97ef2daf211e90e987618128dd62492590aa49156495b2172fc"
+    },
+    {
+      "file": "java-17-system.zip",
+      "size": 6780097,
+      "sha256": "b6c3ffc8a9797814379e87d80a39c659154a153d03d42ee822acf26e68f66901"
     }
   ]
 }

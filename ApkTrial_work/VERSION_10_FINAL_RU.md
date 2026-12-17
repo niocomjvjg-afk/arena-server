@@ -99,3 +99,22 @@
 - Добавлен `ManifestMerger`: слияние `uses-permission`, `uses-feature` и компонентов `<application>` из манифестов AAR с переписыванием `.Name` в полное имя пакета библиотеки.
 - `collectSources` собирает `.java` и `.kt` из любых каталогов исходников проекта (включая `src/main/kotlin` и custom sourceSets), кроме `build`, `.git`, скрытых и `node_modules`.
 - Проверено на host: ECJ 3.39.0 компилирует `record`, `var`, lambda, switch-expression в байткод major 52.
+
+## Обновление 2 (2026-12-17): сборка реальных APK, Java 17 на устройстве, структуры проектов
+
+- **Исправлен порядок конвейера**: `Android Resources (AAPT2)` теперь идёт до `Kotlin`/`Java`. AAPT2 link создаёт `R.java`, ECJ компилирует `R.class`, и только затем компилируются исходники приложения с `R.class` на classpath. Раньше типичный Android-проект с `R.string...` не собирался.
+- **Java 17 на устройстве**: в toolchain добавлен `java-17-system.zip` (минимальный JDK 17 `java.base`: `lib/modules` + `lib/jrt-fs.jar` + `release`). `LocalPipeline.compileJava` передаёт ECJ `--system <jdk-17-min>` и stripped `android.jar` (без `java/`, `javax/crypto`, `javax/net`, `javax/security`). `app/libs/jrt-fs.jar` добавлен в APK, чтобы JRT filesystem provider был доступен `FileSystems.newFileSystem` на Android. На API 24–25 или при ошибке — явный fallback Java 8 с сообщением в лог.
+- **Гибкие структуры проектов** (`ProjectAnalyzer`, `LocalApkBuilder`):
+  - проект без `gradle`/`gradlew` (манифест + исходники, SDK из `<uses-sdk>`);
+  - корень проекта, `app`, модуль с произвольным именем, единственная вложенная папка;
+  - **multi-module**: application + Android library-модули (исходники, res, assets, jniLibs, локальные JAR/AAR, манифесты объединяются; `project(':lib')` не требует Maven);
+  - `libs.versions.toml` (version catalog): versions, libraries, bundles, plugins;
+  - Groovy/Kotlin DSL, map notation зависимостей, `platform(...)`, свойства `gradle.properties`/`ext`;
+  - custom sourceSets; `src/test*`, `src/androidTest*`, `*Test`, `buildSrc`, `gradle` исключаются;
+  - проект без `res` получает пустой `<resources/>`; AAPT2 link с `--auto-add-overlay`;
+  - локальные AAR и слияние манифестов, подстановка `${applicationId}`/`${namespace}`.
+- **`unpackProjectZip` / `analyzeZip`** больше не требуют `gradlew`: корень ищется по `settings.gradle*`, `gradlew`, `AndroidManifest.xml` или единственной верхней папке.
+- **ToolchainStore VERSION = 6**, в манифест добавлен `java-17-system.zip` (6 780 097 байт, SHA-256 в `TOOLCHAIN_MANIFEST.json`). Его распаковка проверяется по размеру/файлам.
+- **Host end-to-end тест** `tests/run_pipeline_host_test.sh`: реально собирает APK из multi-module Java 17-проекта (AAPT2 -> R.java -> ECJ 3.39 Java 17 -> D8 -> ApkZip -> apksig -> ApkVerifier/apksigner/aapt2 dump). Результат: **16/16 PASS**.
+- **Host-тесты** `tests/run_host_tests.sh`: **29/29 PASS** (добавлены проверки структур, multi-module, version catalog, исключения тестов).
+- **Ограничения**: Kotlin/Compose на устройстве по-прежнему требуют DEX-версий Kotlin Compiler 1.9.0 и Compose Compiler 1.5.1 (в сборку не входят); KSP/KAPT, NDK/CMake, dynamic-feature, includeBuild и динамические версии не поддерживаются; внешние Maven-зависимости — только из локального `filesDir/maven-repo`; ARM64-проверка на устройстве отсутствует.

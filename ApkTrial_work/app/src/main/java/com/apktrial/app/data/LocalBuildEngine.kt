@@ -48,8 +48,9 @@ object LocalBuildEngine {
         ProjectAnalyzer.analyzeZip(zipBytes, cacheDir)
 
     /**
-     * Безопасно распаковывает ZIP проекта в cache-каталог и возвращает корень проекта
-     * (папку с gradlew). Вызывающий обязан удалить возвращённую папку после сборки.
+     * Безопасно распаковывает ZIP проекта в cache-каталог и возвращает корень проекта.
+     * Gradlew не обязателен: корень ищется по settings.gradle / gradlew / AndroidManifest.xml
+     * или по единственной верхней папке. Вызывающий обязан удалить папку после сборки.
      */
     fun unpackProjectZip(zipBytes: ByteArray, cacheDir: File): File {
         require(zipBytes.isNotEmpty()) { "ZIP проекта пуст" }
@@ -97,10 +98,7 @@ object LocalBuildEngine {
                     input.closeEntry()
                 }
             }
-            val wrapper = stagingCanonical.walkTopDown()
-                .firstOrNull { it.isFile && it.name == "gradlew" }
-                ?: throw IllegalArgumentException("В ZIP не найден gradlew")
-            return wrapper.parentFile ?: stagingCanonical
+            return ProjectAnalyzer.findProjectRoot(stagingCanonical)
         } catch (error: Throwable) {
             staging.deleteRecursively()
             throw error
@@ -163,7 +161,9 @@ object LocalBuildEngine {
         val dexToolsPresent = listOf("smali.dex", "baksmali.dex", "apksig.dex", ToolchainStore.D8_JAR)
             .all { File(dir, it).isFile && File(dir, it).length() > 0L } && d8Valid
         val canAssembleUnsignedDexApk = dexToolsPresent && File(dir, "android-34.jar").isFile
-        val canCompileAndroidSources = kotlinAudit.ready && canAssembleUnsignedDexApk &&
+        // Java-исходники (включая Java 17 через ECJ 3.39 и встроенный JDK 17 system image)
+        // компилируются без Kotlin DEX. Kotlin/Compose требуют отдельного DEX runtime.
+        val canCompileAndroidSources = canAssembleUnsignedDexApk &&
             File(dir, "ecj.dex").isFile && nativeAapt.isFile
         val canRebuildExistingApk = canAssembleUnsignedDexApk && File(dir, "apksig.dex").isFile
 
@@ -216,9 +216,10 @@ object LocalBuildEngine {
      * Stage 9: ограниченный этап Java → DEX.
      *
      * Принимает только Java-only проект без Compose, внешних Maven-зависимостей и
-     * локальных JAR/AAR. Компилирует Java через ECJ 3.39 (Java 17, fallback Java 8),
-     * преобразует .class в DEX через D8 (с multidex), проверяет DEX magic и
-     * публикует результат атомарно. Это НЕ сборка APK.
+     * локальных JAR/AAR. Компилирует Java через ECJ 3.39 (Java 17 со встроенным
+     * JDK 17 system image, fallback Java 8), преобразует .class в DEX через D8
+     * (с multidex), проверяет DEX magic и публикует результат атомарно. Это НЕ сборка APK.
+     * Полная сборка APK со структурой модулей, Maven/AAR и ресурсами — LocalApkBuilder.
      */
     fun compileJavaSourcesToDex(
         context: Context,
@@ -290,7 +291,10 @@ object LocalBuildEngine {
         try {
             log("Java → DEX: ${sources.size} исходников, minApi=$minApi")
             val pipeline = ToolchainStore.pipeline(context)
-            pipeline.compileJava(sources, classesDir, androidJar, log, classpath = emptyList())
+            pipeline.compileJava(
+                sources, classesDir, androidJar, log, classpath = emptyList(),
+                systemHome = ToolchainStore.javaSystemHome(context)
+            )
             val classFiles = classesDir.walkTopDown()
                 .filter { it.isFile && it.extension == "class" }
                 .sortedBy { it.path }
@@ -377,11 +381,16 @@ object LocalBuildEngine {
                 visited++
                 require(visited <= 50_000) { "Слишком много файлов в проекте" }
                 val name = child.name
-                if (name.startsWith(".") || name == "build" || name == "node_modules") continue
+                if (name.startsWith(".") || name == "build" || name == "node_modules" ||
+                    name == "buildSrc" || name == "gradle") continue
                 val canonical = child.canonicalFile
                 if (!canonical.path.startsWith(root.path + File.separator)) continue
+                val relative = child.relativeTo(root).invariantSeparatorsPath
                 if (child.isDirectory) {
-                    if (!child.name.equals("build", true)) stack.add(child)
+                    val normalized = (relative + "/").replace('\\', '/')
+                    val isTestSet = Regex("""(^|/)src/(test[^/]*|androidTest[^/]*|[^/]+Test)/""")
+                        .containsMatchIn(normalized)
+                    if (!isTestSet) stack.add(child)
                 } else if (child.isFile && child.extension.equals("java", true)) {
                     result += child
                 }

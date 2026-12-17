@@ -239,6 +239,36 @@ fun main(args: Array<String>) {
     val androidx = ProjectAnalyzer.analyze(File(fx, "androidx"))
     check("Fixture androidx: Maven-зависимость найдена", androidx.dependencies.any { it.notation == "androidx.core:core:1.12.0" }, androidx.summary())
 
+    // 5. Different project structures, version catalog, multi-module, plain project
+    val plain = ProjectAnalyzer.analyze(File(fx, "plain-no-gradle"))
+    check("Structure: проект без gradle/ gradlew распознан",
+        plain.structurallyValid && plain.language == ProjectAnalyzer.Language.JAVA &&
+            plain.javaFiles == 1 && plain.minSdk == 24 && plain.targetSdk == 34 &&
+            plain.applicationModule?.relativePath == ".",
+        plain.summary())
+
+    val multi = ProjectAnalyzer.analyze(File(fx, "multimodule-catalog"))
+    val multiDeps = multi.dependencies.map { it.notation }.toSet()
+    val libModule = multi.androidModules.firstOrNull { it.relativePath == "lib" }
+    check("Structure: multi-module app + library, тесты исключены из исходников",
+        multi.structurallyValid && multi.javaFiles == 2 && multi.kotlinFiles == 0 &&
+            multi.modules.containsAll(listOf("app", "lib")) &&
+            multi.applicationModule?.relativePath == "app" && libModule != null && !libModule.isApplication,
+        multi.summary())
+    check("Catalog: версии AGP/Kotlin/SDK и зависимости из libs.versions.toml",
+        multi.agp == "8.2.0" && multi.kotlinPlugin == "1.9.0" &&
+            multi.compileSdk == 34 && multi.minSdk == 24 && multi.targetSdk == 34 &&
+            "com.example:core:1.2.3" in multiDeps && "com.google.code.gson:gson:2.10.1" in multiDeps,
+        "agp=${multi.agp} kotlin=${multi.kotlinPlugin} sdk=${multi.compileSdk}/${multi.minSdk}/${multi.targetSdk} deps=$multiDeps")
+    check("Structure: library-модуль и version catalog не считаются неподдерживаемыми",
+        multi.unsupported.none { it.contains("Несколько Android") || it.contains("Version catalog") || it.contains("Локальные JAR") },
+        multi.unsupported.toString())
+    check("Catalog: зависимости из alias/bundle распознаны как Maven-координаты",
+        multi.dependencies.none { it.group == null },
+        multi.dependencies.map { it.notation }.toString())
+    check("Structure: внешние Maven-зависимости отмечены для offline resolver",
+        multi.unsupported.any { it.startsWith("Внешние Maven") }, multi.unsupported.toString())
+
     println("\nRESULT: passed=$passed failures=$failures")
     if (failures > 0) kotlin.system.exitProcess(1)
 }

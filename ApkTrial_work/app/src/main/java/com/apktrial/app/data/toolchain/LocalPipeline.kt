@@ -144,8 +144,12 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
     }
 
     /**
-     * Компиляция Java-исходников через ECJ против android.jar. Уровень языка — Java 7,
-     * поэтому lambda и новые конструкции не поддерживаются. Результат — .class файлы в outDir.
+     * Компиляция Java-исходников через ECJ 3.39 против android.jar. По умолчанию —
+     * язык Java 17 (records, sealed, switch expressions, var, lambdas) в байткод
+     * target 8, который принимает D8. Если передана папка systemHome с минимальным
+     * JDK 17 (lib/modules + lib/jrt-fs.jar), ECJ берёт системные классы оттуда.
+     * Без systemHome используется system image текущей JVM (host) или fallback Java 8.
+     * Результат — .class файлы в outDir.
      */
     fun compileJava(
         sources: List<File>,
@@ -153,12 +157,17 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         androidJar: File,
         log: (String) -> Unit,
         classpath: List<File> = emptyList(),
-        javaRelease: String = "17"
+        javaRelease: String = "17",
+        systemHome: File? = null
     ) {
         if (sources.isEmpty()) throw PipelineException("Нет файлов .java для компиляции")
         if (!androidJar.isFile) throw PipelineException("Не найден android.jar: ${androidJar.path}")
         outDir.mkdirs()
-        log("ecj 3.39: ${sources.size} файлов, Java $javaRelease, classpath ${classpath.size} записей")
+        val usableSystemHome = systemHome?.takeIf {
+            File(it, "lib/modules").isFile && File(it, "lib/jrt-fs.jar").isFile && File(it, "release").isFile
+        }
+        log("ecj 3.39: ${sources.size} файлов, Java $javaRelease, classpath ${classpath.size} записей" +
+            if (usableSystemHome != null) ", system modules: ${usableSystemHome.path}" else ", system modules: runtime JVM")
         val cl = loader(Tool.ECJ)
         val mainCls = cl.loadClass("org.eclipse.jdt.internal.compiler.batch.Main")
 
@@ -182,8 +191,11 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         modernClasspath += stripped
         modernClasspath += classpath
         val modernArgs = ArrayList<String>()
+        modernArgs += listOf("-source", javaRelease, "-target", "1.8", "-nowarn", "-proc:none")
+        if (usableSystemHome != null) {
+            modernArgs += listOf("--system", usableSystemHome.absolutePath)
+        }
         modernArgs += listOf(
-            "-source", javaRelease, "-target", "1.8", "-nowarn", "-proc:none",
             "-classpath", modernClasspath.joinToString(File.pathSeparator) { it.absolutePath },
             "-d", outDir.absolutePath
         )
@@ -192,9 +204,11 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         if (!ok) {
             val systemProblem = output.contains("invalid location for system libraries") ||
                 output.contains("jrt-fs") || output.contains("system modules") ||
-                output.contains("java.lang.module")
+                output.contains("java.lang.module") || output.contains("Failed to walk modules") ||
+                output.contains("FileSystemProvider") || output.contains("NoSuchFileException") ||
+                output.contains("UnsupportedOperationException") && output.contains("jrt")
             if (systemProblem) {
-                log("ECJ: system modules JDK недоступны на этой Runtime; повтор с Java 8 bootclasspath")
+                log("ECJ: system modules Java $javaRelease недоступны на этой Runtime (нужен Android 8+ / API 26+); повтор с Java 8 bootclasspath")
                 outDir.listFiles()?.forEach { it.deleteRecursively() }
                 val legacyArgs = ArrayList<String>()
                 legacyArgs += listOf(
@@ -221,9 +235,13 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         }
     }
 
-    /** Копия android.jar без java/, javax/ и module-info.class для ECJ module-режима. */
+    /**
+     * Копия android.jar без java/, javax/crypto, javax/net, javax/security и
+     * module-info.class для ECJ module-режима. Эти пакеты приходят из system
+     * modules (java.base), остальные javax.* (например javax.xml) остаются из android.jar.
+     */
     private fun strippedAndroidJar(androidJar: File, cacheDir: File?): File {
-        val target = File(cacheDir ?: androidJar.parentFile, "android-${androidJar.nameWithoutExtension.removePrefix("android-")}-stripped.jar")
+        val target = File(cacheDir ?: androidJar.parentFile, "android-${androidJar.nameWithoutExtension.removePrefix("android-")}-stripped-v2.jar")
         if (target.isFile && target.length() > 0L) return target
         val temp = File(target.parentFile, ".${target.name}.${System.nanoTime()}.part")
         try {
@@ -233,7 +251,9 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
                     while (entries.hasMoreElements()) {
                         val entry = entries.nextElement()
                         val name = entry.name
-                        if (entry.isDirectory || name.startsWith("java/") || name.startsWith("javax/") ||
+                        if (entry.isDirectory || name.startsWith("java/") ||
+                            name.startsWith("javax/crypto/") || name.startsWith("javax/net/") ||
+                            name.startsWith("javax/security/") ||
                             name == "module-info.class" || name.endsWith("/module-info.class")) continue
                         output.putNextEntry(java.util.zip.ZipEntry(name))
                         input.getInputStream(entry).use { it.copyTo(output) }

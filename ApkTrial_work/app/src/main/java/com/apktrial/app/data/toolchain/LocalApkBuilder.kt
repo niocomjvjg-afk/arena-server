@@ -90,10 +90,10 @@ object LocalApkBuilder {
     enum class Stage(val title: String) {
         ANALYZE("Анализ проекта"),
         RESOLVE_DEPENDENCIES("Разрешение зависимостей"),
+        RESOURCES("Android Resources"),
         KOTLIN("Kotlin"),
         COMPOSE("Compose"),
         JAVA("Java"),
-        RESOURCES("Android Resources"),
         DEX("DEX"),
         APK_ASSEMBLY("APK"),
         ZIP_ALIGN("Выравнивание ZIP"),
@@ -182,16 +182,27 @@ object LocalApkBuilder {
                     }
                 )
             }
+            val appModule = report.applicationModule
             val moduleRoot = when {
+                appModule != null -> File(projectDirectory, appModule.relativePath).let { if (it.name == ".") projectDirectory else it }
                 File(projectDirectory, "app/src/main/AndroidManifest.xml").isFile -> File(projectDirectory, "app")
                 File(projectDirectory, "src/main/AndroidManifest.xml").isFile -> projectDirectory
-                else -> throw IllegalStateException("Не найден AndroidManifest.xml в app/src/main или src/main")
+                else -> {
+                    val fallback = report.androidModules.firstOrNull()
+                    if (fallback != null) File(projectDirectory, fallback.relativePath)
+                    else throw IllegalStateException("Не найден AndroidManifest.xml в модулях проекта")
+                }
             }
-            val manifest = File(moduleRoot, "src/main/AndroidManifest.xml")
-            val mainRoot = File(moduleRoot, "src/main")
+            val manifest = when {
+                appModule != null -> File(projectDirectory, appModule.manifest)
+                File(moduleRoot, "src/main/AndroidManifest.xml").isFile -> File(moduleRoot, "src/main/AndroidManifest.xml")
+                else -> report.androidModules.first().let { File(projectDirectory, it.manifest) }
+            }
+            val mainRoot = manifest.parentFile ?: moduleRoot
             val minSdk = minApiOverride ?: report.minSdk ?: 24
             val targetSdk = targetSdkOverride ?: report.targetSdk ?: report.compileSdk ?: 34
             val packageName = AndroidResourceCompiler.readPackageName(manifest)
+                ?: appModule?.namespace
                 ?: Regex("""namespace\s*=?\s*["']([^"']+)["']""")
                     .findAll(report.gradleFiles.joinToString("\n") {
                         File(projectDirectory, it).let { f -> if (f.isFile) f.readText(Charsets.UTF_8) else "" }
@@ -215,14 +226,7 @@ object LocalApkBuilder {
             val gradleText = report.gradleFiles.joinToString("\n") {
                 File(projectDirectory, it).let { f -> if (f.isFile) f.readText(Charsets.UTF_8) else "" }
             }
-            val platformRequests = Regex(
-                """platform\s*\(\s*["']([^:"']+):([^:"']+):([^"']+)["']\s*\)"""
-            ).findAll(gradleText).map {
-                OfflineMavenResolver.Request(
-                    it.groupValues[1], it.groupValues[2], it.groupValues[3], "platform"
-                )
-            }.toList()
-            val requests = platformRequests + OfflineMavenResolver.requestsFrom(report.dependencies)
+            val requests = OfflineMavenResolver.requestsFrom(report.dependencies)
             val resolved: OfflineMavenResolver.Result = if (requests.isEmpty()) {
                 OfflineMavenResolver.Result(emptyList(), emptyList(), emptyList(), emptyList(), emptyMap(), emptyList(), repositories)
             } else {
@@ -253,12 +257,90 @@ object LocalApkBuilder {
             val libraryManifests = resolved.artifacts.mapNotNull { it.manifest } + localAarArtifacts.mapNotNull { it.manifest }
 
             val pipeline = ToolchainStore.pipeline(context)
+            val javaSystemHome = ToolchainStore.javaSystemHome(context)
 
-            // 3. Kotlin Compiler
+            // 3. Android Resources (AAPT2 compile + link) — до Java/Kotlin, потому что
+            // AAPT2 создаёт R.java, на который ссылаются исходники приложения.
+            // Собираем res/assets/jniLibs из app-модуля и всех library-модулей, включая
+            // main, debug/release и custom sourceSets (кроме test/androidTest).
+            val allModuleRoots = (report.androidModules
+                .filter { !it.isApplication || it.manifest == appModule?.manifest }
+                .map { File(projectDirectory, it.relativePath).let { d -> if (d.name == ".") projectDirectory else d } } +
+                listOf(moduleRoot)).distinctBy { it.canonicalPath }
+            fun moduleDirs(kind: String): List<File> {
+                val result = ArrayList<File>()
+                for (rootDir in allModuleRoots) {
+                    val srcDir = File(rootDir, "src")
+                    val sets = srcDir.listFiles { f -> f.isDirectory }?.sortedBy { it.name } ?: continue
+                    for (set in sets) {
+                        val setRelative = set.relativeTo(projectDirectory).invariantSeparatorsPath
+                        if (isExcludedSourceSet(setRelative + "/")) continue
+                        val dir = File(set, kind)
+                        if (dir.isDirectory) result += dir
+                    }
+                }
+                return result.distinctBy { it.canonicalPath }
+            }
+            val resourceDirs = ArrayList<File>()
+            resourceDirs += moduleDirs("res").filter { it.listFiles()?.any { f -> !f.name.startsWith(".") } == true }
+            resourceDirs += allResourceDirs.filter { it.isDirectory && it.listFiles()?.isNotEmpty() == true }
+            if (resourceDirs.isEmpty()) {
+                // Проект без res: AAPT2 всё равно должен собрать resources.arsc и R.java.
+                val emptyRes = File(workDir, "empty-res/values").apply { mkdirs() }
+                File(emptyRes, "__apktrial_empty.xml").writeText("<resources/>\n", Charsets.UTF_8)
+                resourceDirs += File(workDir, "empty-res")
+                log("res: каталоги ресурсов не найдены, используется пустой resources")
+            }
+            val assetDirs = ArrayList<File>()
+            assetDirs += moduleDirs("assets").filter { it.isDirectory && it.listFiles()?.isNotEmpty() == true }
+            assetDirs += allAssetDirs.filter { it.isDirectory && it.listFiles()?.isNotEmpty() == true }
+            val baseLinkedApk = File(workDir, "base-linked.apk")
+            val generatedDir = File(workDir, "generated").apply { mkdirs() }
+            val rClassesDir = File(workDir, "r-classes").apply { mkdirs() }
+            begin(Stage.RESOURCES)
+            val appManifestRelative = try {
+                manifest.canonicalFile.relativeTo(projectDirectory.canonicalFile).invariantSeparatorsPath
+            } catch (_: Exception) {
+                ""
+            }
+            val libraryManifestsFromModules = report.androidModules
+                .filter { it.manifest != appManifestRelative && it.manifest != appModule?.manifest && !it.isApplication }
+                .map { File(projectDirectory, it.manifest) }
+                .filter { it.isFile }
+            val mergedManifest = ManifestMerger.merge(
+                manifest,
+                (libraryManifests + libraryManifestsFromModules).distinctBy { it.canonicalPath },
+                File(workDir, "merged/AndroidManifest.xml")
+            )
+            if (mergedManifest.canonicalPath != manifest.canonicalPath) log("Manifest: объединены манифесты библиотек (${libraryManifests.size})")
+            val resourceResult = AndroidResourceCompiler.compileAndLink(
+                aapt2 = aapt2,
+                options = AndroidResourceCompiler.Options(
+                    manifest = mergedManifest,
+                    resourceDirs = resourceDirs,
+                    assetDirs = assetDirs,
+                    androidJar = androidJar,
+                    outputApk = baseLinkedApk,
+                    generatedSourcesDir = generatedDir,
+                    packageName = packageName,
+                    minSdk = minSdk,
+                    targetSdk = targetSdk
+                ),
+                workDir = workDir,
+                log = { line -> log(line) }
+            )
+            // R.java создаётся AAPT2 и сразу компилируется ECJ, чтобы R был доступен
+            // компиляторам Kotlin и Java на следующем шаге.
+            pipeline.compileJava(resourceResult.rJavaFiles, rClassesDir, androidJar, { line -> log(line) }, emptyList(), systemHome = javaSystemHome)
+            done(Stage.RESOURCES, "res dirs=${resourceDirs.size}, R.java=${resourceResult.rJavaFiles.size}")
+
+            // 4. Kotlin Compiler
             val kotlinSources = collectSources(projectDirectory, "kt")
             val kotlinClassesDir = File(workDir, "kotlin-classes").apply { mkdirs() }
             begin(Stage.KOTLIN)
-            val kotlinClasspath = (listOf(androidJar) + allClasspath).distinctBy { it.absolutePath }
+            val kotlinClasspath = (listOf(androidJar) +
+                rClassesDir.takeIf { hasClasses(it) }?.let { listOf(it) }.orEmpty() +
+                allClasspath).distinctBy { it.absolutePath }
             if (kotlinSources.isEmpty()) {
                 skip(Stage.KOTLIN, "нет .kt файлов")
             } else {
@@ -273,7 +355,7 @@ object LocalApkBuilder {
                 done(Stage.KOTLIN, ".class файлов: ${result.classFiles.size}")
             }
 
-            // 4. Compose Compiler
+            // 5. Compose Compiler
             begin(Stage.COMPOSE)
             if (!report.compose) {
                 skip(Stage.COMPOSE, "Compose не используется")
@@ -301,7 +383,7 @@ object LocalApkBuilder {
                 done(Stage.COMPOSE, "plugin ${plugin.name}, runtime ${composeRuntime.group}:${composeRuntime.artifact}:${composeRuntime.version}")
             }
 
-            // 5. Java (ECJ) — только для .java, никогда для Kotlin
+            // 6. Java (ECJ) — только для .java, никогда для Kotlin
             val javaSources = collectSources(projectDirectory, "java")
             val javaClassesDir = File(workDir, "java-classes").apply { mkdirs() }
             val localJars = report.localJars.map { File(projectDirectory, it) }.filter { it.isFile }
@@ -309,50 +391,15 @@ object LocalApkBuilder {
             if (javaSources.isEmpty()) {
                 skip(Stage.JAVA, "нет .java файлов")
             } else {
-                val javaClasspath = (kotlinClassesDir.takeIf { hasClasses(it) }?.let { listOf(it) }.orEmpty() +
+                val javaClasspath = (rClassesDir.takeIf { hasClasses(it) }?.let { listOf(it) }.orEmpty() +
+                    kotlinClassesDir.takeIf { hasClasses(it) }?.let { listOf(it) }.orEmpty() +
                     allClasspath + localJars).distinctBy { it.absolutePath }
-                pipeline.compileJava(javaSources, javaClassesDir, androidJar, { line -> log(line) }, javaClasspath)
+                pipeline.compileJava(javaSources, javaClassesDir, androidJar, { line -> log(line) }, javaClasspath, systemHome = javaSystemHome)
                 val count = javaClassesDir.walkTopDown().count { it.isFile && it.extension == "class" }
                 require(count > 0) { "ECJ не создал .class файлы" }
-                done(Stage.JAVA, "Java 7 / ECJ: .class файлов: $count")
+                done(Stage.JAVA, "ECJ 3.39: .class файлов: $count")
             }
 
-            // 6. Android Resources (AAPT2 compile + link)
-            val resourceDirs = ArrayList<File>()
-            val projectRes = File(mainRoot, "res")
-            if (projectRes.isDirectory && projectRes.listFiles()?.any { !it.name.startsWith(".") } == true) {
-                resourceDirs += projectRes
-            }
-            resourceDirs += allResourceDirs.filter { it.isDirectory && it.listFiles()?.isNotEmpty() == true }
-            val assetDirs = ArrayList<File>()
-            val projectAssets = File(mainRoot, "assets")
-            if (projectAssets.isDirectory) assetDirs += projectAssets
-            assetDirs += allAssetDirs.filter { it.isDirectory && it.listFiles()?.isNotEmpty() == true }
-            val baseLinkedApk = File(workDir, "base-linked.apk")
-            val generatedDir = File(workDir, "generated").apply { mkdirs() }
-            val rClassesDir = File(workDir, "r-classes").apply { mkdirs() }
-            begin(Stage.RESOURCES)
-            val mergedManifest = ManifestMerger.merge(manifest, libraryManifests, File(workDir, "merged/AndroidManifest.xml"))
-            if (mergedManifest.canonicalPath != manifest.canonicalPath) log("Manifest: объединены манифесты библиотек (${libraryManifests.size})")
-            val resourceResult = AndroidResourceCompiler.compileAndLink(
-                aapt2 = aapt2,
-                options = AndroidResourceCompiler.Options(
-                    manifest = mergedManifest,
-                    resourceDirs = resourceDirs,
-                    assetDirs = assetDirs,
-                    androidJar = androidJar,
-                    outputApk = baseLinkedApk,
-                    generatedSourcesDir = generatedDir,
-                    packageName = packageName,
-                    minSdk = minSdk,
-                    targetSdk = targetSdk
-                ),
-                workDir = workDir,
-                log = { line -> log(line) }
-            )
-            // R.java создаётся AAPT2 и компилируется ECJ после этапа Java.
-            pipeline.compileJava(resourceResult.rJavaFiles, rClassesDir, androidJar, { line -> log(line) }, emptyList())
-            done(Stage.RESOURCES, "res dirs=${resourceDirs.size}, R.java=${resourceResult.rJavaFiles.size}")
 
             // 7. DEX (D8 получает только .class, никогда исходники)
             begin(Stage.DEX)
@@ -384,9 +431,9 @@ object LocalApkBuilder {
                     copyTree(dir, File(File(baseEntries, "lib"), abi), overwrite = true)
                 }
             }
-            val projectJni = File(mainRoot, "jniLibs")
-            if (projectJni.isDirectory) {
-                projectJni.listFiles { f -> f.isDirectory }?.forEach { abiDir ->
+            for (jniLibs in moduleDirs("jniLibs") + moduleDirs("jni")) {
+                if (!jniLibs.isDirectory) continue
+                jniLibs.listFiles { f -> f.isDirectory }?.forEach { abiDir ->
                     copyTree(abiDir, File(File(baseEntries, "lib"), abiDir.name), overwrite = true)
                 }
             }
@@ -477,14 +524,23 @@ object LocalApkBuilder {
             val children = dir.listFiles()?.sortedBy { it.name } ?: continue
             for (child in children) {
                 val name = child.name
-                if (name.startsWith(".") || name == "build" || name == "node_modules") continue
+                if (name.startsWith(".") || name == "build" || name == "node_modules" ||
+                    name == "buildSrc" || name == "gradle") continue
                 val canonical = child.canonicalFile
                 if (!canonical.path.startsWith(root.path + File.separator)) continue
-                if (child.isDirectory) stack.add(child)
-                else if (child.isFile && child.extension.equals(extension, true)) result += child
+                val relative = child.relativeTo(root).invariantSeparatorsPath
+                if (child.isDirectory) {
+                    if (!isExcludedSourceSet(relative + "/")) stack.add(child)
+                } else if (child.isFile && child.extension.equals(extension, true)) result += child
             }
         }
         return result.sortedBy { it.relativeTo(root).invariantSeparatorsPath }
+    }
+
+    /** Test/androidTest sourceSets не компилируются в основной APK. */
+    private fun isExcludedSourceSet(relative: String): Boolean {
+        val normalized = relative.replace('\\', '/')
+        return Regex("""(^|/)src/(test[^/]*|androidTest[^/]*|[^/]+Test)/""").containsMatchIn(normalized)
     }
 
     private fun hasClasses(dir: File): Boolean =

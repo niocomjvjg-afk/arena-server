@@ -83,7 +83,10 @@ object ManifestMerger {
         val middle = appText.substring(appTagIndex, closeIndex)
         val after = StringBuilder()
         for (component in addedComponents) after.append("        ").append(component).append('\n')
-        val result = before.toString() + middle + after.toString() + appText.substring(closeIndex)
+        var result = before.toString() + middle + after.toString() + appText.substring(closeIndex)
+        if (appPackage != null) {
+            result = result.replace("\${applicationId}", appPackage).replace("\${namespace}", appPackage)
+        }
 
         output.absoluteFile.parentFile?.mkdirs()
         val temp = File(output.absoluteFile.parentFile, ".${output.name}.${System.nanoTime()}.part")
