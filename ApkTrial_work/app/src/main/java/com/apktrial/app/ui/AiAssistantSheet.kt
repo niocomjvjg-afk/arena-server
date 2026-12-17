@@ -58,7 +58,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.MonetizationOn
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -687,32 +687,24 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Surface(shape = RoundedCornerShape(13.dp), color = PurplePrimary.copy(alpha = .22f)) {
-                            Icon(Icons.Filled.MonetizationOn, contentDescription = null, tint = PurpleAccent, modifier = Modifier.padding(10.dp).size(22.dp))
-                        }
+                        Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = PurpleAccent, modifier = Modifier.size(26.dp))
                         Column(Modifier.weight(1f)) {
                             Text(I18n.get("ai_title"), color = textPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Surface(shape = RoundedCornerShape(50), color = PurplePrimary.copy(alpha = .22f)) {
-                Row(
-                    Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(Icons.Filled.MonetizationOn, contentDescription = null, tint = PurpleAccent, modifier = Modifier.size(14.dp))
-                    Text(
-                        "${com.apktrial.app.ai.ApkNumberFormat.format(apkRemaining)} APK",
-                        color = textPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
                             val connected = keys.map { it.provider }.distinct()
                             Text(
                                 if (connected.isEmpty()) I18n.get("ai_subtitle_none") else I18n.getf("ai_subtitle_keys", connected.size.toString()),
                                 modifier = Modifier.clickable { chatModelsOpen = true },
                                 color = textSecondary,
                                 fontSize = 12.sp
+                            )
+                        }
+                        Surface(shape = RoundedCornerShape(50), color = PurplePrimary.copy(alpha = .16f)) {
+                            Text(
+                                "${com.apktrial.app.ai.ApkNumberFormat.format(apkRemaining)} APK",
+                                color = textPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
                         }
                         IconButton(onClick = { showSettings = true }) {
@@ -930,14 +922,14 @@ private fun AiSettingsDialog(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = true, dismissOnClickOutside = false, decorFitsSystemWindows = false)) {
         FullScreenDialogWindow()
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .38f)), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .38f)), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.fillMaxWidth().fillMaxHeight(0.92f)
-                .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
-                .shadow(18.dp, RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+            Modifier.fillMaxWidth().fillMaxHeight(0.88f)
+                .clip(RoundedCornerShape(26.dp))
+                .shadow(18.dp, RoundedCornerShape(26.dp))
                 .background(surfaceElevated)
                 .windowInsetsPadding(WindowInsets.displayCutout)
-                .windowInsetsPadding(WindowInsets.navigationBars).imePadding().padding(horizontal = 20.dp, vertical = 12.dp),
+                .windowInsetsPadding(WindowInsets.navigationBars).imePadding().padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
 
