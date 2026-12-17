@@ -13,6 +13,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,84 +28,59 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import com.apktrial.app.data.BuildState
-import com.apktrial.app.data.BuildStatus
-import com.apktrial.app.data.AiProviderCatalog
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
-import com.apktrial.app.ai.AiBuildErrorClassifier
-import com.apktrial.app.ai.AiCommand
-import com.apktrial.app.ai.AiCommandParser
-import com.apktrial.app.ai.AiMicroFixer
-import com.apktrial.app.ai.AiCommandProtocol
-import com.apktrial.app.ai.AiCommandRunner
-import com.apktrial.app.ai.AiWorkspace
-import kotlinx.coroutines.CompletableDeferred
-import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -116,82 +96,56 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
-import android.graphics.drawable.ColorDrawable
-import android.view.Gravity
-import android.view.WindowManager
+import com.apktrial.app.data.AiProviderCatalog
+import com.apktrial.app.data.BuildState
+import com.apktrial.app.data.BuildStatus
 import com.apktrial.app.data.I18n
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-private const val GITHUB_PROVIDER = "GitHub"
-private const val GITHUB_BASE_URL = "https://models.inference.ai.azure.com"
-private const val GITHUB_DEFAULT_MODEL = "gpt-4o-mini"
-
-
-private fun exportWorkspaceZip(context: Context, workspace: AiWorkspace): String? {
-    val bytes = workspace.packZip("project") ?: return null
-    val dir = java.io.File(context.cacheDir, "ai_export").apply { mkdirs() }
-    val file = java.io.File(dir, "ApkTrial_fixed_source.zip")
-    file.writeBytes(bytes)
-    return file.absolutePath
-}
-
-
-private fun shareExport(context: Context, path: String) {
-    val file = java.io.File(path)
-    if (!file.exists()) return
-    val uri = androidx.core.content.FileProvider.getUriForFile(context, "com.apktrial.app.fileprovider", file)
-    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-        type = "application/zip"
-        putExtra(android.content.Intent.EXTRA_STREAM, uri)
-        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    context.startActivity(android.content.Intent.createChooser(intent, I18n.get("ai_share_fixed_title")))
-}
-
-private fun wantsFix(text: String): Boolean =
-    listOf("почини", "чини", "исправ", "fix").any { text.contains(it, ignoreCase = true) }
-
 private val BUILD_ACTIVE = setOf(BuildStatus.UPLOADING, BuildStatus.BUILDING, BuildStatus.DOWNLOADING)
 private val BUILD_DONE = setOf(BuildStatus.SUCCESS, BuildStatus.FAILED)
-
-private val aiProviders: List<AiProviderOption> = AiProviderCatalog.all.map { spec ->
-    AiProviderOption(spec.id, spec.name, spec.baseUrl, "", "")
-}
 
 data class AiProviderOption(val id: String, val label: String, val baseUrl: String, val defaultModel: String, val description: String)
 data class AiProviderKey(val provider: String, val label: String, val baseUrl: String, val apiKey: String, val model: String)
 data class AiChatMessage(val role: String, val content: String, val shown: String? = null, val exportPath: String? = null)
+
 private data class AiAttachment(val uri: Uri, val name: String, val mimeType: String, val textContent: String = "", val base64: String = "")
+
 private object AiBackgroundScope { val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
 
 private fun aiPrefs(context: Context) = context.getSharedPreferences("apktrial_ai", Context.MODE_PRIVATE)
-
 
 private fun activeProviderId(context: Context): String =
     aiPrefs(context).getString("active_provider", "")?.takeIf { it.isNotBlank() }
         ?: readAiKeys(context).firstOrNull()?.provider
         ?: ""
+
+private fun setActiveProvider(context: Context, provider: String) {
+    aiPrefs(context).edit().putString("active_provider", provider).apply()
+}
 
 private fun readAiKeys(context: Context): List<AiProviderKey> {
     val raw = aiPrefs(context).getString("keys", "[]") ?: "[]"
@@ -230,7 +184,6 @@ private fun aiHttp(url: String, key: String, method: String = "GET", body: Strin
     }
 }
 
-
 private fun parseModelIds(body: String): List<String> {
     return try {
         val json = org.json.JSONTokener(body).nextValue()
@@ -253,7 +206,6 @@ private fun parseModelIds(body: String): List<String> {
     }
 }
 
-
 private fun vendorOf(modelId: String): String {
     val id = modelId.lowercase()
     return when {
@@ -271,10 +223,8 @@ private fun vendorOf(modelId: String): String {
     }
 }
 
-
 @Composable
 private fun ProviderBadge(vendor: String, size: androidx.compose.ui.unit.Dp = 34.dp) {
-
     val logoContext = LocalContext.current
     val logoId = remember(vendor) {
         logoContext.resources.getIdentifier("logo_$vendor", "drawable", logoContext.packageName)
@@ -316,24 +266,18 @@ private fun providerVendor(id: String): String = when (id) {
     "OpenAI" -> "openai"
     "Groq" -> "groq"
     "OpenRouter" -> "openrouter"
-
     else -> id.lowercase()
 }
 
-private fun providerDescription(option: AiProviderOption): String = when (option.id) {
-    "GitHub" -> I18n.get("ai_desc_github")
-    "OpenAI" -> I18n.get("ai_desc_openai")
-    "Groq" -> I18n.get("ai_desc_groq")
-    "OpenRouter" -> I18n.get("ai_desc_openrouter")
-    "Cursor AI" -> I18n.get("ai_desc_cursor")
-
-    else -> option.description.ifBlank {
-        option.baseUrl.removePrefix("https://").substringBefore("/").ifBlank { I18n.get("ai_desc_custom") }
-    }
+private val aiProviders: List<AiProviderOption> = AiProviderCatalog.all.map { spec ->
+    AiProviderOption(spec.id, spec.name, spec.baseUrl, "", "")
 }
 
+private fun providerDescription(option: AiProviderOption): String =
+    option.baseUrl.removePrefix("https://").substringBefore("/").ifBlank { I18n.get("ai_desc_custom") }
+
 private fun providerLabel(option: AiProviderOption): String =
-    if (option.id == GITHUB_PROVIDER) I18n.get("ai_label_github") else option.label
+    if (option.id == "github") I18n.get("ai_label_github") else option.label
 
 private fun displayName(context: Context, uri: Uri): String {
     val cursor = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -361,19 +305,53 @@ private fun readAttachment(context: Context, uri: Uri): AiAttachment {
     return AiAttachment(uri, name, mime, text, encoded)
 }
 
+private fun exportWorkspaceZip(context: Context, workspace: com.apktrial.app.ai.AiWorkspace): String? {
+    val bytes = workspace.packZip("project") ?: return null
+    val dir = java.io.File(context.cacheDir, "ai_export").apply { mkdirs() }
+    val file = java.io.File(dir, "ApkTrial_fixed_source.zip")
+    file.writeBytes(bytes)
+    return file.absolutePath
+}
+
+private fun shareExport(context: Context, path: String) {
+    val file = java.io.File(path)
+    if (!file.exists()) return
+    val uri = androidx.core.content.FileProvider.getUriForFile(context, "com.apktrial.app.fileprovider", file)
+    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        type = "application/zip"
+        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(android.content.Intent.createChooser(intent, I18n.get("ai_share_fixed_title")))
+}
+
+private fun wantsFix(text: String): Boolean =
+    listOf("почини", "чини", "исправ", "fix").any { text.contains(it, ignoreCase = true) }
+
 @Composable
-fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: Color, githubToken: String = "", animationsEnabled: Boolean = true, onStartBuild: () -> Unit = {}, onStartBuildWith: (ByteArray) -> Unit = {}, projectBytes: () -> ByteArray? = { null }, buildStates: StateFlow<BuildState>? = null, onReplaceProject: (ByteArray, String) -> Unit = { _, _ -> }, onDismiss: () -> Unit) {
+fun AiAssistantSheet(
+    textPrimary: Color,
+    textSecondary: Color,
+    surfaceElevated: Color,
+    githubToken: String = "",
+    animationsEnabled: Boolean = true,
+    onStartBuild: () -> Unit = {},
+    onStartBuildWith: (ByteArray) -> Unit = {},
+    projectBytes: () -> ByteArray? = { null },
+    buildStates: StateFlow<BuildState>? = null,
+    onReplaceProject: (ByteArray, String) -> Unit = { _, _ -> },
+    onDismiss: () -> Unit
+) {
     val context = LocalContext.current
     val scope = AiBackgroundScope.scope
     val uiScope = rememberCoroutineScope()
     val messages = remember { mutableStateListOf<AiChatMessage>() }
-    val aiWorkspace = remember { AiWorkspace(java.io.File(context.filesDir, "ai_workspace")) }
-    LaunchedEffect(Unit) {
+    val aiWorkspace = remember { com.apktrial.app.ai.AiWorkspace(java.io.File(context.filesDir, "ai_workspace")) }
 
+    LaunchedEffect(Unit) {
         val loaded = withContext(Dispatchers.IO) { readAiHistory(context) }
         messages.addAll(loaded)
         withContext(Dispatchers.IO) {
-
             projectBytes()?.let { bytes ->
                 val stamp = java.util.Arrays.hashCode(bytes).toString()
                 val marker = java.io.File(context.filesDir, "ai_project.hash")
@@ -384,16 +362,16 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
             }
         }
     }
+
     var pendingConfirm by remember { mutableStateOf<Pair<String, CompletableDeferred<Boolean>>?>(null) }
     val autoApproveWrites = remember { mutableStateOf(false) }
     var apkRemaining by remember { mutableStateOf(com.apktrial.app.ai.ApkTokenStore.remaining(context)) }
     val aiRunner = remember {
-        AiCommandRunner(
+        com.apktrial.app.ai.AiCommandRunner(
             workspace = aiWorkspace,
             requestConfirm = { description ->
-                if (autoApproveWrites.value) {
-                    true
-                } else {
+                if (autoApproveWrites.value) true
+                else {
                     val answer = CompletableDeferred<Boolean>()
                     pendingConfirm = description to answer
                     answer.await()
@@ -402,27 +380,37 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
             startBuild = {
                 val zip = aiWorkspace.packZip("project")
                 val states = buildStates
-                if (zip == null) {
-                    "ERROR: проект не найден в папке агента. Выберите ZIP на главном экране."
-                } else if (states == null) {
-                    "ERROR: статус сборки недоступен"
-                } else {
+                if (zip == null) "ERROR: проект не найден в папке агента. Выберите ZIP на главном экране."
+                else if (states == null) "ERROR: статус сборки недоступен"
+                else {
                     onStartBuildWith(zip)
-                    val started = withTimeoutOrNull(10_000) { states.first { it.status in BUILD_ACTIVE } }
-                    if (started == null) {
-                        "FAILED: сборка не запустилась. ${states.value.message}"
-                    } else {
-                        val done = withTimeoutOrNull(60L * 60_000L) { states.first { it.status in BUILD_DONE } }
+                    var startedState: BuildState? = null
+                    val startedDeadline = System.currentTimeMillis() + 10_000
+                    while (System.currentTimeMillis() < startedDeadline) {
+                        val s = buildStates?.value
+                        if (s != null && s.status in BUILD_ACTIVE) { startedState = s; break }
+                        kotlinx.coroutines.delay(200)
+                    }
+                    if (startedState == null) "FAILED: сборка не запустилась. ${buildStates?.value?.message ?: ""}"
+                    else {
+                        var doneState: BuildState? = null
+                        val doneDeadline = System.currentTimeMillis() + 60L * 60_000L
+                        while (System.currentTimeMillis() < doneDeadline) {
+                            val s = buildStates?.value
+                            if (s != null && s.status in BUILD_DONE) { doneState = s; break }
+                            kotlinx.coroutines.delay(500)
+                        }
                         when {
-                            done == null -> "TIMEOUT: сборка не завершилась за час"
-                            done.status == BuildStatus.SUCCESS -> "OK: сборка успешна. ${done.message}"
-                            else -> "FAILED: сборка упала. ${done.message}"
+                            doneState == null -> "TIMEOUT: сборка не завершилась за час"
+                            doneState.status == BuildStatus.SUCCESS -> "OK: сборка успешна. ${doneState.message}"
+                            else -> "FAILED: сборка упала. ${doneState.message}"
                         }
                     }
                 }
             }
         )
     }
+
     var prompt by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -434,7 +422,6 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
     var showAttachmentMenu by rememberSaveable { mutableStateOf(false) }
     var dragDistance by remember { mutableStateOf(0f) }
     val clipboard = LocalClipboardManager.current
-
 
     val requestClose: () -> Unit = {
         sheetVisible = false
@@ -450,8 +437,8 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
             scope.launch {
                 val loaded = withContext(Dispatchers.IO) {
                     uris.mapNotNull { uri ->
-                        runCatching { readAttachment(context, uri) }.getOrElse {
-                            withContext(Dispatchers.Main) { AppToast.show(it.message ?: I18n.get("ai_read_failed")) }
+                        runCatching { readAttachment(context, uri) }.getOrElse { e ->
+                            withContext(Dispatchers.Main) { AppToast.show(e.message ?: I18n.get("ai_read_failed")) }
                             null
                         }
                     }
@@ -470,7 +457,6 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
 
     val canSend = !busy && (prompt.isNotBlank() || attachments.isNotEmpty())
 
-
     fun replaceFromExport(path: String) {
         scope.launch {
             val answer = CompletableDeferred<Boolean>()
@@ -481,7 +467,6 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
             }
         }
     }
-
 
     fun runAgentTurn(autoApprove: Boolean, attemptsLeft: Int, images: List<AiAttachment>) {
         autoApproveWrites.value = autoApprove
@@ -517,38 +502,35 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                     apkRemaining = com.apktrial.app.ai.ApkTokenStore.remaining(context)
                 }
             }
-            val commands = AiCommandParser.parse(answer)
+            val commands = com.apktrial.app.ai.AiCommandParser.parse(answer)
             val results = if (commands.isNotEmpty()) aiRunner.run(commands) else emptyList()
             val changedProject = results.any { it.startsWith("OK: записано project/") }
             val shownText = listOf(
-                AiCommandParser.stripCommands(answer),
-                results.map { AiCommandParser.describe(it) }.filter { it.isNotBlank() }.joinToString("\n")
+                com.apktrial.app.ai.AiCommandParser.stripCommands(answer),
+                results.map { com.apktrial.app.ai.AiCommandParser.describe(it) }.filter { it.isNotBlank() }.joinToString("\n")
             ).filter { it.isNotBlank() }.joinToString("\n\n")
             val fullForModel = if (results.isEmpty()) answer
-                else answer + "\n\n[Результаты команд приложения]\n" + results.joinToString("\n\n")
+            else answer + "\n\n[Результаты команд приложения]\n" + results.joinToString("\n\n")
             val modelExport = if (changedProject) withContext(Dispatchers.IO) { exportWorkspaceZip(context, aiWorkspace) } else null
             messages.add(AiChatMessage("assistant", fullForModel, shownText, modelExport))
             saveAiHistory(context, messages.toList())
 
             var attempts = attemptsLeft
             var buildFailed = results.firstOrNull { it.startsWith("FAILED: сборка упала") }
-
             while (buildFailed != null && attempts > 0) {
                 val projectDir = aiWorkspace.resolve("project") ?: break
                 val failed: String = buildFailed
-                val micro = withContext(Dispatchers.IO) { AiMicroFixer.fix(projectDir, failed) }
+                val micro = withContext(Dispatchers.IO) { com.apktrial.app.ai.AiMicroFixer.fix(projectDir, failed) }
                 if (micro.isEmpty()) break
                 val note = I18n.get("ai_micro_fixed") + "\n" + micro.joinToString("\n")
                 val exportPath = withContext(Dispatchers.IO) { exportWorkspaceZip(context, aiWorkspace) }
                 messages.add(AiChatMessage("assistant", note, note, exportPath))
-                val rebuild = aiRunner.run(listOf(AiCommand.StartBuild)).first()
-                messages.add(AiChatMessage("assistant", rebuild, AiCommandParser.describe(rebuild)))
+                val rebuild = aiRunner.run(listOf(com.apktrial.app.ai.AiCommand.StartBuild)).first()
+                messages.add(AiChatMessage("assistant", rebuild, com.apktrial.app.ai.AiCommandParser.describe(rebuild)))
                 saveAiHistory(context, messages.toList())
                 attempts--
                 buildFailed = rebuild.takeIf { it.startsWith("FAILED: сборка упала") }
             }
-
-
             autoApproveWrites.value = false
             busy = false
         }
@@ -581,6 +563,7 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
     }
 
     AppToastHost()
+
     if (chatModelsOpen) {
         val chatKey = keys.firstOrNull { it.provider == activeProviderId(context) } ?: keys.firstOrNull()
         LaunchedEffect(chatModelsOpen, chatKey?.provider) {
@@ -612,6 +595,7 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                                         val updated = current.copy(model = id)
                                         keys = keys.filterNot { it.provider == current.provider && it.apiKey == current.apiKey } + updated
                                         persistAiKeys(context, keys)
+                                        setActiveProvider(context, current.provider)
                                     }
                                     chatModelsOpen = false
                                 },
@@ -681,8 +665,6 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                         .windowInsetsPadding(WindowInsets.displayCutout)
                         .navigationBarsPadding()
                         .imePadding()
-
-
                         .padding(start = 17.dp, end = 17.dp, top = 6.dp, bottom = 3.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
@@ -733,22 +715,10 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                                         }
                                     }
                                     SelectionContainer { ChatMarkdown(message.shown ?: message.content, textPrimary) }
-                    message.exportPath?.let { path ->
-                        Text(
-                            I18n.get("ai_download_fixed"),
-                            color = PurpleAccent,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(top = 6.dp).clickable { shareExport(context, path) }
-                        )
-                        Text(
-                            I18n.get("ai_replace_project"),
-                            color = PurpleAccent,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(top = 6.dp).clickable { replaceFromExport(path) }
-                        )
-                    }
+                                    message.exportPath?.let { path ->
+                                        Text(I18n.get("ai_download_fixed"), color = PurpleAccent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp).clickable { shareExport(context, path) })
+                                        Text(I18n.get("ai_replace_project"), color = PurpleAccent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp).clickable { replaceFromExport(path) })
+                                    }
                                 }
                             }
                         }
@@ -768,76 +738,55 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                     }
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         Box(contentAlignment = Alignment.BottomStart) {
-                            val plusRotation by androidx.compose.animation.core.animateFloatAsState(
-                                targetValue = if (showAttachmentMenu) 45f else 0f,
-                                animationSpec = motion(animationsEnabled, MotionStd),
-                                label = "plusToClose"
-                            )
-
-                            androidx.compose.material3.DropdownMenu(
+                            DropdownMenu(
                                 expanded = showAttachmentMenu,
                                 onDismissRequest = { showAttachmentMenu = false },
                                 modifier = Modifier.background(surfaceElevated).width(190.dp)
                             ) {
-                                AttachmentMenuItem(Icons.Filled.InsertDriveFile, I18n.get("ai_attach_files"), textPrimary, PurpleAccent) {
-                                    showAttachmentMenu = false
-                                    filePicker.launch(arrayOf("*/*"))
-                                }
-                                AttachmentMenuItem(Icons.Filled.Image, I18n.get("ai_attach_photo"), textPrimary, PurpleAccent) {
-                                    showAttachmentMenu = false
-                                    photoPicker.launch("image/*")
-                                }
+                                DropdownMenuItem(
+                                    text = { Text(I18n.get("ai_attach_files"), color = textPrimary) },
+                                    leadingIcon = { Icon(Icons.Filled.InsertDriveFile, contentDescription = null, tint = PurpleAccent) },
+                                    onClick = {
+                                        showAttachmentMenu = false
+                                        filePicker.launch(arrayOf("*/*"))
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(I18n.get("ai_attach_photo"), color = textPrimary) },
+                                    leadingIcon = { Icon(Icons.Filled.Image, contentDescription = null, tint = PurpleAccent) },
+                                    onClick = {
+                                        showAttachmentMenu = false
+                                        photoPicker.launch("image/*")
+                                    }
+                                )
                             }
                             IconButton(
                                 onClick = { showAttachmentMenu = !showAttachmentMenu },
                                 modifier = Modifier.size(50.dp).background(PurplePrimary.copy(alpha = .15f), RoundedCornerShape(15.dp))
                             ) {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    contentDescription = I18n.get("ai_attach"),
-                                    tint = PurpleAccent,
-                                    modifier = Modifier.graphicsLayer { rotationZ = plusRotation }
-                                )
+                                Icon(Icons.Filled.Add, contentDescription = I18n.get("ai_attach"), tint = PurpleAccent)
                             }
                         }
                         OutlinedTextField(
                             value = prompt,
                             onValueChange = { prompt = it },
                             modifier = Modifier.weight(1f).heightIn(min = 50.dp, max = 112.dp),
-
-                            placeholder = {
-                                Text(
-                                    I18n.get("ai_input_placeholder"),
-                                    color = textSecondary,
-                                    fontSize = 14.sp,
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                )
-                            },
+                            placeholder = { Text(I18n.get("ai_input_placeholder"), color = textSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             maxLines = 4,
                             shape = RoundedCornerShape(17.dp),
                             colors = OutlinedTextFieldDefaults.colors(focusedTextColor = textPrimary, unfocusedTextColor = textPrimary, focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f), cursorColor = PurpleAccent)
                         )
-
-
                         val sendBackground by animateColorAsState(
                             targetValue = if (canSend) PurplePrimary else PurplePrimary.copy(alpha = .16f),
                             animationSpec = motion(animationsEnabled, ColorChange),
                             label = "sendBackground"
                         )
                         Box(
-                            modifier = Modifier
-                                .size(50.dp)
-                                .clip(RoundedCornerShape(15.dp))
-                                .background(sendBackground)
-                                .clickable(enabled = canSend, onClick = { send() }),
+                            modifier = Modifier.size(50.dp).clip(RoundedCornerShape(15.dp)).background(sendBackground).clickable(enabled = canSend, onClick = { send() }),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (busy) {
-                                CircularProgressIndicator(Modifier.size(19.dp), color = Color.White, strokeWidth = 2.dp)
-                            } else {
-                                Icon(Icons.Filled.Send, contentDescription = I18n.get("ai_send"), tint = if (canSend) Color.White else Color.White.copy(alpha = .35f), modifier = Modifier.size(22.dp))
-                            }
+                            if (busy) CircularProgressIndicator(Modifier.size(19.dp), color = Color.White, strokeWidth = 2.dp)
+                            else Icon(Icons.Filled.Send, contentDescription = I18n.get("ai_send"), tint = if (canSend) Color.White else Color.White.copy(alpha = .35f), modifier = Modifier.size(22.dp))
                         }
                     }
                     Box(Modifier.fillMaxWidth().height(8.dp), contentAlignment = Alignment.Center) {
@@ -865,27 +814,6 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
 }
 
 @Composable
-private fun AttachmentMenuItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, textColor: Color, iconTint: Color, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
-        Text(label, color = textColor, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-    }
-}
-
-
-private fun effectiveKeys(context: Context, keys: List<AiProviderKey>, githubToken: String): List<AiProviderKey> {
-
-    val withFallback = keys
-    val active = activeProviderId(context)
-
-    return withFallback.sortedBy { if (it.provider == active) 1 else 0 }
-}
-
-@Composable
 private fun AiSettingsDialog(
     textPrimary: Color,
     textSecondary: Color,
@@ -897,7 +825,7 @@ private fun AiSettingsDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var provider by rememberSaveable { mutableStateOf(activeProviderId(context)) }
+    var provider by rememberSaveable { mutableStateOf(activeProviderId(context).ifBlank { aiProviders.first().id }) }
     val selectedOption = aiProviders.firstOrNull { it.id == provider } ?: aiProviders.first()
     val savedForProvider = keys.lastOrNull { it.provider == provider }
 
@@ -916,360 +844,293 @@ private fun AiSettingsDialog(
     var shownStatus by remember { mutableStateOf("") }
     if (status.isNotBlank()) shownStatus = status
 
-
-    val enterSpec = tween<Float>(240, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f))
-    val exitSpec = tween<Float>(170, easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f))
+    LaunchedEffect(provider, savedForProvider?.apiKey) {
+        if (savedForProvider != null) {
+            modelsLoading = true
+            val base = savedForProvider.baseUrl
+            val key = savedForProvider.apiKey
+            val result = withContext(Dispatchers.IO) { runCatching { aiHttp("$base/models", key) }.getOrNull() }
+            if (result != null && result.first in 200..299) {
+                val parsed = parseModelIds(result.second)
+                if (parsed.isNotEmpty()) models = parsed
+            }
+            modelsLoading = false
+            modelsOpen = models.isNotEmpty()
+        } else {
+            models = emptyList()
+            modelsOpen = false
+        }
+    }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = true, dismissOnClickOutside = false, decorFitsSystemWindows = false)) {
         FullScreenDialogWindow()
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .38f)), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier.fillMaxWidth().fillMaxHeight(0.88f)
-                .clip(RoundedCornerShape(26.dp))
-                .shadow(18.dp, RoundedCornerShape(26.dp))
-                .background(surfaceElevated)
-                .windowInsetsPadding(WindowInsets.displayCutout)
-                .windowInsetsPadding(WindowInsets.navigationBars).imePadding().padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = I18n.get("ai_back"), tint = textPrimary)
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(I18n.get("ai_settings_title"), color = textPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    Text(I18n.get("ai_settings_hint"), color = textSecondary, fontSize = 12.sp)
-                }
-            }
-
             Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                Modifier.fillMaxWidth().fillMaxHeight(0.9f)
+                    .clip(RoundedCornerShape(26.dp))
+                    .shadow(18.dp, RoundedCornerShape(26.dp))
+                    .background(surfaceElevated)
+                    .windowInsetsPadding(WindowInsets.displayCutout)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .imePadding()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-
-                val addInteraction = remember { MutableInteractionSource() }
-                val addPressed by addInteraction.collectIsPressedAsState()
-                val addScale by animateFloatAsState(if (addPressed) 0.975f else 1f, tween(120), label = "addScale")
-                val chevronTurn by animateFloatAsState(if (providerPickerOpen) 180f else 0f, tween(260), label = "chevron")
-                Surface(
-                    modifier = Modifier.fillMaxWidth().graphicsLayer { scaleX = addScale; scaleY = addScale }
-                        .clickable(interactionSource = addInteraction, indication = null) { providerPickerOpen = !providerPickerOpen },
-                    shape = RoundedCornerShape(18.dp),
-                    color = PurplePrimary.copy(alpha = .16f),
-                    border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .7f))
-                ) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Add, contentDescription = null, tint = PurpleAccent)
-                        Spacer(Modifier.width(10.dp))
-                        Text(I18n.get("ai_add_provider"), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent,
-                            modifier = Modifier.graphicsLayer { rotationZ = chevronTurn })
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = I18n.get("ai_back"), tint = textPrimary)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(I18n.get("ai_settings_title"), color = textPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        Text(I18n.get("ai_settings_hint"), color = textSecondary, fontSize = 12.sp)
                     }
                 }
 
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().clickable { providerPickerOpen = !providerPickerOpen },
+                        shape = RoundedCornerShape(18.dp),
+                        color = PurplePrimary.copy(alpha = .16f),
+                        border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .7f))
+                    ) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+                            ProviderBadge(providerVendor(selectedOption.id), size = 34.dp)
+                            Spacer(Modifier.width(10.dp))
+                            Text(providerLabel(selectedOption), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent,
+                                modifier = Modifier.graphicsLayer { rotationZ = if (providerPickerOpen) 180f else 0f })
+                        }
+                    }
 
-                AnimatedVisibility(
-                    visible = providerPickerOpen,
-                    enter = fadeIn(enterSpec) + expandVertically(motion(animationsEnabled, SizeStd)),
-                    exit = fadeOut(exitSpec) + shrinkVertically(motion(animationsEnabled, SizeStd))
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        aiProviders.forEach { option ->
-                            val selected = provider == option.id
-                            val rowBorder by animateColorAsState(
-                                if (selected) PurpleAccent else textSecondary.copy(alpha = .16f), tween(240), label = "rowBorder"
-                            )
-                            val rowFill by animateColorAsState(
-                                if (selected) PurplePrimary.copy(alpha = .16f) else Color.Transparent, tween(240), label = "rowFill"
-                            )
-                            Surface(
-                                modifier = Modifier.fillMaxWidth().clickable {
-                                    provider = option.id
-                                    modelsOpen = false
-                                    providerPickerOpen = false
+                    AnimatedVisibility(visible = providerPickerOpen, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(150)) + shrinkVertically()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            aiProviders.forEach { option ->
+                                val selected = provider == option.id
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        provider = option.id
+                                        providerPickerOpen = false
+                                    },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = if (selected) PurplePrimary.copy(alpha = .16f) else Color.Transparent,
+                                    border = BorderStroke(1.dp, if (selected) PurpleAccent else textSecondary.copy(alpha = .16f))
+                                ) {
+                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        ProviderBadge(providerVendor(option.id), size = 38.dp)
+                                        Column(Modifier.weight(1f)) {
+                                            Text(providerLabel(option), color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(providerDescription(option), color = textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                        if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = I18n.get("ai_selected"), tint = PurpleAccent)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color.Black.copy(alpha = .07f), border = BorderStroke(1.dp, textSecondary.copy(alpha = .16f))) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ProviderBadge(providerVendor(selectedOption.id), size = 30.dp)
+                                Text(I18n.getf("ai_provider_section", providerLabel(selectedOption)), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+
+                            OutlinedTextField(
+                                value = keyField,
+                                onValueChange = { keyField = it; status = "" },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text(I18n.get("ai_key_label")) },
+                                supportingText = { Text(I18n.get("ai_key_hint"), fontSize = 12.sp, color = textSecondary) },
+                                singleLine = true,
+                                visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                trailingIcon = {
+                                    IconButton(onClick = { keyVisible = !keyVisible }) {
+                                        Icon(if (keyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = null, tint = textSecondary)
+                                    }
                                 },
-                                shape = RoundedCornerShape(16.dp),
-                                color = rowFill,
-                                border = BorderStroke(1.dp, rowBorder)
-                            ) {
-                                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    ProviderBadge(providerVendor(option.id), size = 38.dp)
-                                    Column(Modifier.weight(1f)) {
-                                        Text(providerLabel(option), color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(providerDescription(option), color = textSecondary, fontSize = 12.sp,
-                                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                    AnimatedVisibility(visible = selected, enter = fadeIn(enterSpec), exit = fadeOut(exitSpec)) {
-                                        Icon(Icons.Filled.CheckCircle, contentDescription = I18n.get("ai_selected"), tint = PurpleAccent)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-
-                Surface(
-                    Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color.Black.copy(alpha = .07f),
-                    border = BorderStroke(1.dp, textSecondary.copy(alpha = .16f))
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            ProviderBadge(providerVendor(selectedOption.id), size = 30.dp)
-                            Text(I18n.getf("ai_provider_section", providerLabel(selectedOption)), color = textPrimary,
-                                fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-
-
-                        OutlinedTextField(
-                            value = keyField,
-                            onValueChange = { keyField = it; status = "" },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(I18n.get("ai_key_label")) },
-                            supportingText = { Text(I18n.get("ai_key_hint"), fontSize = 12.sp, color = textSecondary) },
-                            singleLine = true,
-                            visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                            trailingIcon = {
-                                IconButton(onClick = { keyVisible = !keyVisible }) {
-                                    Icon(
-                                        if (keyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                                        contentDescription = null,
-                                        tint = textSecondary
-                                    )
-                                }
-                            },
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = textPrimary, unfocusedTextColor = textPrimary,
-                                focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f),
-                                cursorColor = PurpleAccent
+                                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = textPrimary, unfocusedTextColor = textPrimary, focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f), cursorColor = PurpleAccent)
                             )
-                        )
 
-
-                        val verifyInteraction = remember { MutableInteractionSource() }
-                        val verifyPressed by verifyInteraction.collectIsPressedAsState()
-                        val verifyScale by animateFloatAsState(if (verifyPressed) 0.975f else 1f, tween(120), label = "verifyScale")
-                        Button(
-                            enabled = !checking && keyField.isNotBlank(),
-                            interactionSource = verifyInteraction,
-                            modifier = Modifier.fillMaxWidth().graphicsLayer { scaleX = verifyScale; scaleY = verifyScale },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary, disabledContainerColor = PurplePrimary.copy(alpha = .28f), disabledContentColor = textSecondary),
-                            onClick = {
-                                checking = true
-                                status = ""
-                                val base = baseUrlField.trim().trimEnd('/').ifBlank { selectedOption.baseUrl }
-                                val key = keyField.trim()
-                                scope.launch {
-                                    val check = withContext(Dispatchers.IO) {
-                                        runCatching { aiHttp("$base/models", key) }
-                                            .getOrElse { -1 to (it.message ?: I18n.get("ai_connection_error")) }
+                            Button(
+                                enabled = !checking && keyField.isNotBlank(),
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary, disabledContainerColor = PurplePrimary.copy(alpha = .28f), disabledContentColor = textSecondary),
+                                onClick = {
+                                    checking = true
+                                    status = ""
+                                    val base = baseUrlField.trim().trimEnd('/').ifBlank { selectedOption.baseUrl }
+                                    val key = keyField.trim()
+                                    scope.launch {
+                                        val check = withContext(Dispatchers.IO) {
+                                            runCatching { aiHttp("$base/models", key) }.getOrElse { -1 to (it.message ?: I18n.get("ai_connection_error")) }
+                                        }
+                                        if (check.first in 200..299) {
+                                            val parsed = parseModelIds(check.second)
+                                            if (parsed.isNotEmpty()) models = parsed
+                                            val model = savedForProvider?.model?.takeIf { it.isNotBlank() }
+                                                ?: models.firstOrNull()
+                                                ?: selectedOption.defaultModel
+                                            val entry = AiProviderKey(selectedOption.id, providerLabel(selectedOption), base, key, model)
+                                            onKeysChanged(keys.filterNot { it.provider == entry.provider && it.apiKey == entry.apiKey } + entry)
+                                            setActiveProvider(context, entry.provider)
+                                            keyField = ""
+                                            status = I18n.get("ai_key_saved")
+                                            modelsOpen = models.isNotEmpty()
+                                        } else {
+                                            status = I18n.getf("ai_check_failed", check.first.toString()) + ": " + check.second.take(200)
+                                        }
+                                        checking = false
                                     }
-                                    if (check.first in 200..299) {
-                                        val model = savedForProvider?.model?.takeIf { it.isNotBlank() } ?: selectedOption.defaultModel
-                                        val entry = AiProviderKey(selectedOption.id, providerLabel(selectedOption), base, key, model)
-                                        onKeysChanged(keys.filterNot { it.provider == entry.provider && it.apiKey == entry.apiKey } + entry)
-                                        keyField = ""
-                                        status = I18n.get("ai_key_saved")
-                                        models = parseModelIds(check.second)
-                                    } else {
-                                        status = I18n.getf("ai_check_failed", check.first.toString()) + ": " + check.second.take(200)
-                                    }
-                                    checking = false
                                 }
-                            }
-                        ) {
-                            AnimatedVisibility(visible = checking, enter = fadeIn(enterSpec), exit = fadeOut(exitSpec)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                            ) {
+                                if (checking) {
                                     CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
                                     Spacer(Modifier.width(8.dp))
                                 }
+                                Text(I18n.get("ai_verify_key"))
                             }
-                            Text(I18n.get("ai_verify_key"))
-                        }
 
-
-                        AnimatedVisibility(
-                            visible = status.isNotBlank(),
-                            enter = fadeIn(enterSpec) + expandVertically(motion(animationsEnabled, SizeStd)),
-                            exit = fadeOut(exitSpec) + shrinkVertically(motion(animationsEnabled, SizeStd))
-                        ) {
-                            Text(
-                                shownStatus,
-                                color = if (shownStatus == I18n.get("ai_key_saved")) PurpleAccent else textSecondary,
-                                fontSize = 12.sp,
-                                lineHeight = 17.sp
-                            )
-                        }
-
-
-                        if (savedForProvider != null) {
-                            OutlinedButton(
-                                enabled = !modelsLoading,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp),
-                                onClick = {
-                                    modelsLoading = true
-                                    val base = savedForProvider.baseUrl
-                                    val key = savedForProvider.apiKey
-                                    scope.launch {
-                                        val result = withContext(Dispatchers.IO) {
-                                            runCatching { aiHttp("$base/models", key) }.getOrNull()
-                                        }
-                                        if (result != null && result.first in 200..299) {
-                                            val parsed = parseModelIds(result.second)
-                                            if (parsed.isNotEmpty()) models = parsed
-                                            modelsOpen = true
-                                        }
-                                        modelsLoading = false
-                                    }
-                                }
-                            ) {
-                                if (modelsLoading) {
-                                    CircularProgressIndicator(Modifier.size(14.dp), color = PurpleAccent, strokeWidth = 2.dp)
-                                    Spacer(Modifier.width(8.dp))
-                                } else {
-                                    Icon(Icons.Filled.Refresh, contentDescription = null, tint = PurpleAccent, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                }
-                                Text(I18n.get("ai_load_models"), color = PurpleAccent)
+                            if (status.isNotBlank()) {
+                                Text(shownStatus, color = if (shownStatus == I18n.get("ai_key_saved")) PurpleAccent else textSecondary, fontSize = 12.sp, lineHeight = 17.sp)
                             }
-                        }
 
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { advancedOpen = !advancedOpen }.padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(I18n.get("ai_advanced"), color = PurpleAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent,
-                                modifier = Modifier.graphicsLayer { rotationZ = if (advancedOpen) 180f else 0f })
-                        }
-                        AnimatedVisibility(
-                            visible = advancedOpen,
-                            enter = fadeIn(enterSpec) + expandVertically(motion(animationsEnabled, SizeStd)),
-                            exit = fadeOut(exitSpec) + shrinkVertically(motion(animationsEnabled, SizeStd))
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedTextField(
-                                    value = baseUrlField,
-                                    onValueChange = { baseUrlField = it.trim() },
+                            if (savedForProvider != null) {
+                                OutlinedButton(
+                                    enabled = !modelsLoading,
                                     modifier = Modifier.fillMaxWidth(),
-                                    label = { Text(I18n.get("ai_base_url")) },
-                                    singleLine = true,
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedTextColor = textPrimary, unfocusedTextColor = textPrimary,
-                                        focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f),
-                                        cursorColor = PurpleAccent
-                                    )
-                                )
-                                TextButton(
-                                    enabled = savedForProvider != null,
+                                    shape = RoundedCornerShape(14.dp),
                                     onClick = {
-                                        val clean = baseUrlField.trim().trimEnd('/')
-                                        aiPrefs(context).edit().putString("base_url_$provider", clean).apply()
-                                        val current = keys.lastOrNull { it.provider == provider }
-                                        if (current != null) {
-                                            onKeysChanged(keys.filterNot { it.provider == provider && it.apiKey == current.apiKey } + current.copy(baseUrl = clean))
+                                        modelsLoading = true
+                                        val base = savedForProvider.baseUrl
+                                        val key = savedForProvider.apiKey
+                                        scope.launch {
+                                            val result = withContext(Dispatchers.IO) { runCatching { aiHttp("$base/models", key) }.getOrNull() }
+                                            if (result != null && result.first in 200..299) {
+                                                val parsed = parseModelIds(result.second)
+                                                if (parsed.isNotEmpty()) models = parsed
+                                                modelsOpen = true
+                                            }
+                                            modelsLoading = false
                                         }
                                     }
-                                ) { Text(I18n.get("ai_verify_key"), color = PurpleAccent) }
+                                ) {
+                                    if (modelsLoading) {
+                                        CircularProgressIndicator(Modifier.size(14.dp), color = PurpleAccent, strokeWidth = 2.dp)
+                                        Spacer(Modifier.width(8.dp))
+                                    } else {
+                                        Icon(Icons.Filled.Refresh, contentDescription = null, tint = PurpleAccent, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                    }
+                                    Text(I18n.get("ai_load_models"), color = PurpleAccent)
+                                }
+                            }
+
+                            Row(Modifier.fillMaxWidth().clickable { advancedOpen = !advancedOpen }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(I18n.get("ai_advanced"), color = PurpleAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent, modifier = Modifier.graphicsLayer { rotationZ = if (advancedOpen) 180f else 0f })
+                            }
+                            AnimatedVisibility(visible = advancedOpen, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(150)) + shrinkVertically()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = baseUrlField,
+                                        onValueChange = { baseUrlField = it.trim() },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        label = { Text(I18n.get("ai_base_url")) },
+                                        singleLine = true,
+                                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = textPrimary, unfocusedTextColor = textPrimary, focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f), cursorColor = PurpleAccent)
+                                    )
+                                    TextButton(
+                                        enabled = savedForProvider != null,
+                                        onClick = {
+                                            val clean = baseUrlField.trim().trimEnd('/')
+                                            aiPrefs(context).edit().putString("base_url_$provider", clean).apply()
+                                            val current = keys.lastOrNull { it.provider == provider }
+                                            if (current != null) {
+                                                onKeysChanged(keys.filterNot { it.provider == provider && it.apiKey == current.apiKey } + current.copy(baseUrl = clean))
+                                            }
+                                        }
+                                    ) { Text(I18n.get("ai_verify_key"), color = PurpleAccent) }
+                                }
                             }
                         }
                     }
-                }
 
+                    if (modelsOpen && models.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(I18n.getf("ai_models_loaded", models.size.toString()), color = textSecondary, fontSize = 12.sp)
+                            models.forEach { modelId ->
+                                val active = savedForProvider?.model == modelId
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        val current = keys.lastOrNull { it.provider == provider } ?: return@clickable
+                                        onKeysChanged(keys.filterNot { it.provider == provider && it.apiKey == current.apiKey } + current.copy(model = modelId))
+                                        setActiveProvider(context, provider)
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = if (active) PurplePrimary.copy(alpha = .16f) else Color.Black.copy(alpha = .05f),
+                                    border = BorderStroke(1.dp, if (active) PurpleAccent else Color.Transparent)
+                                ) {
+                                    Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        ProviderBadge(vendorOf(modelId), size = 30.dp)
+                                        Column(Modifier.weight(1f)) {
+                                            Text(modelId, color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(I18n.get("ai_model_id"), color = textSecondary, fontSize = 10.sp)
+                                        }
+                                        if (active) Icon(Icons.Filled.CheckCircle, contentDescription = I18n.get("ai_selected"), tint = PurpleAccent, modifier = Modifier.size(20.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
 
-                AnimatedVisibility(
-                    visible = modelsOpen && models.isNotEmpty(),
-                    enter = fadeIn(enterSpec) + expandVertically(motion(animationsEnabled, SizeStd)),
-                    exit = fadeOut(exitSpec) + shrinkVertically(motion(animationsEnabled, SizeStd))
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(I18n.getf("ai_models_loaded", models.size.toString()), color = textSecondary, fontSize = 12.sp)
-                        models.forEach { modelId ->
-                            val active = savedForProvider?.model == modelId
-                            val modelFill by animateColorAsState(
-                                if (active) PurplePrimary.copy(alpha = .16f) else Color.Black.copy(alpha = .05f), tween(220), label = "modelFill"
-                            )
-                            val modelBorder by animateColorAsState(
-                                if (active) PurpleAccent else Color.Transparent, tween(220), label = "modelBorder"
-                            )
-                            Surface(
-                                modifier = Modifier.fillMaxWidth().clickable {
-                                    val current = keys.lastOrNull { it.provider == provider } ?: return@clickable
-                                    onKeysChanged(keys.filterNot { it.provider == provider && it.apiKey == current.apiKey } + current.copy(model = modelId))
-                                    aiPrefs(context).edit().putString("active_provider", provider).apply()
-                                },
-                                shape = RoundedCornerShape(14.dp),
-                                color = modelFill,
-                                border = BorderStroke(1.dp, modelBorder)
-                            ) {
-                                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    ProviderBadge(vendorOf(modelId), size = 30.dp)
-                                    Column(Modifier.weight(1f)) {
-                                        Text(modelId, color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
-                                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(I18n.get("ai_model_id"), color = textSecondary, fontSize = 10.sp)
-                                    }
-                                    AnimatedVisibility(visible = active, enter = fadeIn(enterSpec), exit = fadeOut(exitSpec)) {
-                                        Icon(Icons.Filled.CheckCircle, contentDescription = I18n.get("ai_selected"), tint = PurpleAccent, modifier = Modifier.size(20.dp))
-                                    }
+                    val current = savedForProvider
+                    if (current != null) {
+                        Text(I18n.get("ai_model_selected").format(current.model), color = textSecondary, fontSize = 12.sp)
+                    } else if (keys.isNotEmpty()) {
+                        Text(I18n.get("ai_pick_model_first"), color = textSecondary, fontSize = 12.sp)
+                    }
+
+                    if (keys.isNotEmpty()) {
+                        Text(I18n.get("ai_saved_keys"), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    }
+                    keys.forEach { saved ->
+                        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp), color = Color.Black.copy(alpha = .06f)) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ProviderBadge(providerVendor(saved.provider), size = 36.dp)
+                                Column(Modifier.weight(1f)) {
+                                    Text(saved.label, color = textPrimary, fontWeight = FontWeight.SemiBold)
+                                    Text("${saved.model} • ••••${saved.apiKey.takeLast(4)}", color = textSecondary, fontSize = 11.sp)
+                                }
+                                TextButton(onClick = { onKeysChanged(keys - saved) }) {
+                                    Text(I18n.get("ai_remove"), color = textSecondary)
                                 }
                             }
                         }
                     }
                 }
 
-
-                val current = savedForProvider
-                if (current != null) {
-                    Text(I18n.get("ai_model_selected").format(current.model), color = textSecondary, fontSize = 12.sp)
-                } else if (keys.isNotEmpty()) {
-                    Text(I18n.get("ai_pick_model_first"), color = textSecondary, fontSize = 12.sp)
-                }
-
-
-                if (keys.isNotEmpty()) {
-                    Text(I18n.get("ai_saved_keys"), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                }
-                keys.forEach { saved ->
-                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp), color = Color.Black.copy(alpha = .06f)) {
-                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            ProviderBadge(providerVendor(saved.provider), size = 36.dp)
-                            Column(Modifier.weight(1f)) {
-                                Text(saved.label, color = textPrimary, fontWeight = FontWeight.SemiBold)
-                                Text("${saved.model} • ••••${saved.apiKey.takeLast(4)}", color = textSecondary, fontSize = 11.sp)
-                            }
-                            TextButton(onClick = { onKeysChanged(keys - saved) }) {
-                                Text(I18n.get("ai_remove"), color = textSecondary)
-                            }
-                        }
-                    }
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(I18n.get("ai_done"), fontWeight = FontWeight.SemiBold)
                 }
             }
-
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text(I18n.get("ai_done"), fontWeight = FontWeight.SemiBold)
-            }
-        }
         }
     }
 }
 
+private fun effectiveKeys(context: Context, keys: List<AiProviderKey>, githubToken: String): List<AiProviderKey> {
+    val active = activeProviderId(context)
+    return keys.sortedBy { if (it.provider == active) 0 else 1 }
+}
+
 private fun sendAiMessage(keys: List<AiProviderKey>, history: List<AiChatMessage>, images: List<AiAttachment>): String {
     if (keys.isEmpty()) return I18n.get("ai_no_provider")
-    val orderedKeys = keys.asReversed()
+    val orderedKeys = keys
     var lastFailure = ""
     for (key in orderedKeys) {
         if (com.apktrial.app.ai.ProviderBalance.canSpend(key.baseUrl, key.apiKey) == false) {
@@ -1282,7 +1143,7 @@ private fun sendAiMessage(keys: List<AiProviderKey>, history: List<AiChatMessage
         }
         try {
             val messagesJson = JSONArray()
-            messagesJson.put(JSONObject().put("role", "system").put("content", AiCommandProtocol.SYSTEM_PROMPT))
+            messagesJson.put(JSONObject().put("role", "system").put("content", com.apktrial.app.ai.AiCommandProtocol.SYSTEM_PROMPT))
             history.takeLast(24).forEachIndexed { index, message ->
                 val role = if (message.role == "assistant") "assistant" else "user"
                 if (index == history.takeLast(24).lastIndex && role == "user" && images.isNotEmpty()) {
@@ -1315,3 +1176,4 @@ private fun sendAiMessage(keys: List<AiProviderKey>, history: List<AiChatMessage
     }
     return I18n.get("ai_all_failed") + if (lastFailure.isNotBlank()) "\n$lastFailure" else ""
 }
+
