@@ -36,9 +36,9 @@ data class BuildState(
     val status: BuildStatus = BuildStatus.IDLE,
     val message: String = "",
     val elapsedSeconds: Long = 0L,
-    /** Реальный прогресс 0..100. -1 означает, что процент неизвестен. */
+
     val progress: Int = -1,
-    /** Реальные этапы локальной сборки. Пустой список для облачной сборки. */
+
     val stages: List<BuildStageProgress> = emptyList()
 )
 
@@ -56,13 +56,13 @@ data class SnapshotEntry(
     val createdAt: Long
 )
 
-/** Где собирается APK: в облаке GitHub Actions или локально на устройстве. */
+
 enum class BuildMode {
     GITHUB,
     LOCAL
 }
 
-/** Проект, сохранённый в локальной папке ApkTrial Workspace. */
+
 data class WorkspaceProject(
     val name: String,
     val path: String,

@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import kotlinx.coroutines.delay
 
-/** Короткие сообщения внутри приложения вместо системного Toast. */
+
 object AppToast {
     private var counter = 0
     val message = mutableStateOf<Pair<Int, String>?>(null)
@@ -29,7 +29,7 @@ object AppToast {
     }
 }
 
-/** Выводит текущее сообщение поверх экрана. Popup — отдельный слой, не влияет на раскладку. */
+
 @Composable
 fun AppToastHost() {
     val current = AppToast.message.value

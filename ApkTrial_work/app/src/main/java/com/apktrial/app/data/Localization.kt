@@ -10,20 +10,7 @@ enum class Language(val code: String, val label: String) {
     JA("ja", "日本語")
 }
 
-/**
- * Раньше только RU и EN были переведены полностью — FR/DE/ES/ZH содержали
- * по 5-6 ключей, а всё остальное молча падало на английский fallback внутри
- * get(). Из-за этого казалось, что "перевод сломан" — часть текста меняла
- * язык, часть нет. Плюс много сообщений (ошибки, статусы "Сохранено в
- * Downloads" и т.п.) были захардкожены прямо в MainViewModel.kt на русском
- * и вообще не проходили через I18n ни при каком языке.
- *
- * Здесь все шесть языков содержат полный набор ключей, а все динамические
- * сообщения теперь собираются через I18n.get(...) + форматирование, а не
- * как сырые русские строки в коде. Имена собственные (ApkTrial, APK, ZIP,
- * GitHub, Downloads, Crowdin и т.п.) намеренно НЕ переводятся ни на одном
- * языке — это общепринятые названия/термины.
- */
+
 object I18n {
     private var currentLang = Language.RU
 
@@ -36,7 +23,7 @@ object I18n {
         return map[key] ?: merged.getValue(Language.EN)[key] ?: key
     }
 
-    /** Достаёт строку и подставляет аргумент через String.format (шаблон использует %s/%d). */
+
     fun getf(key: String, arg: Any): String {
         val template = get(key)
         return try {
@@ -56,10 +43,7 @@ object I18n {
         Language.JA -> ja
     }
 
-    /**
-     * Основная таблица языка + дополнения из I18nExtra. Собирается один раз,
-     * а не на каждом вызове get(): функция дергается из composable-функций часто.
-     */
+
     private val merged: Map<Language, Map<String, String>> by lazy {
         Language.values().associateWith { lang ->
             val extra = when (lang) {

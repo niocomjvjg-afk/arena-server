@@ -19,7 +19,7 @@ class ApkStore(context: Context) {
             ?: emptyList()
     }
 
-    /** Extracts the first APK from a GitHub artifact without trusting archive-controlled paths. */
+
     fun extractApkFromArtifactZip(zipBytes: ByteArray, fileName: String): ApkEntry? {
         require(zipBytes.isNotEmpty()) { "Downloaded artifact is empty" }
         require(zipBytes.size.toLong() <= MAX_ARTIFACT_ZIP_BYTES) { "Artifact archive is too large" }
@@ -66,7 +66,7 @@ class ApkStore(context: Context) {
                             output.fd.sync()
                         }
 
-                        // Atomic same-filesystem replacement: a failed download never leaves a truncated APK.
+
                         Os.rename(tempFile.absolutePath, destination.absolutePath)
                         return ApkEntry(destination.name, destination.absolutePath, destination.length(), destination.lastModified())
                     } finally {
@@ -79,7 +79,7 @@ class ApkStore(context: Context) {
         return null
     }
 
-    /** Добавляет локально собранный APK в хранилище APK атомарно и возвращает запись. */
+
     fun importApk(source: File, displayName: String, deleteSource: Boolean = false): ApkEntry {
         require(source.isFile && source.length() > 0L) { "Собранный APK не найден: ${source.path}" }
         val finalName = safeApkFileName(displayName)

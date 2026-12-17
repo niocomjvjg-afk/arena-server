@@ -82,42 +82,57 @@ fun main(args: Array<String>) {
         }
     }
 
-    // AAPT2 first: it generates R.java which app Java sources use.
+
     val mergedManifest = ManifestMerger.merge(
         File(project, "app/src/main/AndroidManifest.xml"),
-        listOf(File(project, "lib/src/main/AndroidManifest.xml")),
+        listOf(
+            File(project, "lib/src/main/AndroidManifest.xml"),
+            File(project, "feature/src/main/AndroidManifest.xml")
+        ),
         File(work, "merged/AndroidManifest.xml")
     )
+    val mergedText = mergedManifest.readText(Charsets.UTF_8)
+    check("Pipeline: manifest dynamic feature объединён без dist-атрибутов",
+        mergedText.contains("android.hardware.camera") && !mergedText.contains("dist:"), mergedText)
     val generatedDir = File(work, "generated").apply { mkdirs() }
     val baseLinked = File(work, "base-linked.apk")
     val resourceResult = AndroidResourceCompiler.compileAndLink(
         aapt2 = aapt2,
         options = AndroidResourceCompiler.Options(
             manifest = mergedManifest,
-            resourceDirs = listOf(File(project, "app/src/main/res"), File(project, "lib/src/main/res")),
+            resourceDirs = listOf(
+                File(project, "app/src/main/res"),
+                File(project, "lib/src/main/res"),
+                File(project, "feature/src/main/res")
+            ),
             assetDirs = listOf(File(project, "lib/src/main/assets")),
             androidJar = androidJar,
             outputApk = baseLinked,
             generatedSourcesDir = generatedDir,
             packageName = "com.example.multi",
             minSdk = 24,
-            targetSdk = 34
+            targetSdk = 34,
+            extraPackages = listOf("com.example.lib", "com.example.feature")
         ),
         workDir = work,
         log = { println("  | $it") }
     )
-    check("Pipeline: AAPT2 compile+link (app + lib res, assets) и R.java",
+    check("Pipeline: AAPT2 compile+link (app + lib + feature res, assets) и R.java",
         baseLinked.isFile && resourceResult.rJavaFiles.isNotEmpty(), resourceResult.rJavaFiles.toString())
+    check("Pipeline: AAPT2 --extra-packages создал R.java для lib и feature",
+        File(generatedDir, "com/example/lib/R.java").isFile &&
+            File(generatedDir, "com/example/feature/R.java").isFile,
+        generatedDir.walkTopDown().filter { it.isFile }.joinToString { it.path })
     val rClasses = File(work, "r-classes").apply { mkdirs() }
     pipeline.compileJava(resourceResult.rJavaFiles, rClasses, androidJar, { println("  | $it") }, emptyList(), "17", systemHome)
     check("Pipeline: R.java скомпилирован ECJ", File(rClasses, "com/example/multi/R.class").isFile)
 
     val javaSources = ArrayList<File>()
-    for (module in listOf("app", "lib")) {
+    for (module in listOf("app", "lib", "feature")) {
         val srcRoot = File(project, "$module/src/main/java")
         if (srcRoot.isDirectory) srcRoot.walkTopDown().filter { it.isFile && it.extension == "java" }.forEach { javaSources += it }
     }
-    check("Pipeline: тестовые исходники не попали в компиляцию", javaSources.size == 2, javaSources.toString())
+    check("Pipeline: тестовые исходники не попали в компиляцию", javaSources.size == 3, javaSources.toString())
     val classesDir = File(work, "classes").apply { mkdirs() }
     pipeline.compileJava(javaSources, classesDir, androidJar, { println("  | $it") }, listOf(rClasses), "17", systemHome)
     val classFiles = classesDir.walkTopDown().filter { it.isFile && it.extension == "class" }.toList()
@@ -151,6 +166,7 @@ fun main(args: Array<String>) {
         }
     }
     copyTree(File(project, "lib/src/main/assets"), File(baseEntries, "assets"))
+    copyTree(File(project, "app/src/main/jniLibs"), File(baseEntries, "lib"))
     val unsignedApk = File(work, "unsigned.apk")
     pipeline.buildUnsignedApk(baseEntries, dexFiles, unsignedApk)
     val unsignedReport = ApkValidator.validate(unsignedApk, requireDex = true)
@@ -173,7 +189,12 @@ fun main(args: Array<String>) {
         finalReport.valid, (finalReport.errors + finalReport.alignmentErrors).toString())
 
     val entries = ZipFile(finalApk).use { z -> z.entries().asSequence().map { it.name }.toSet() }
-    check("Pipeline: APK содержит manifest, resources, dex, assets", listOf("AndroidManifest.xml", "resources.arsc", "classes.dex", "assets/lib_asset.txt").all { it in entries }, entries.filter { it.contains("dex") || it.contains("asset") || it.contains("Manifest") || it.contains("arsc") }.toString())
+    check("Pipeline: APK содержит manifest, resources, dex, assets, native lib",
+        listOf(
+            "AndroidManifest.xml", "resources.arsc", "classes.dex", "assets/lib_asset.txt",
+            "lib/arm64-v8a/libnativehelper.so"
+        ).all { it in entries },
+        entries.filter { it.contains("dex") || it.contains("asset") || it.contains("Manifest") || it.contains("arsc") || it.contains(".so") }.toString())
 
     val aaptDump = StringBuilder()
     val aaptCode = run(listOf(aapt2.absolutePath, "dump", "badging", finalApk.absolutePath)) { line ->
@@ -192,6 +213,78 @@ fun main(args: Array<String>) {
     }
     check("Pipeline: ресурсы app и library объединены в APK",
         aaptStrings.contains("app_name") && aaptStrings.contains("lib_name"), aaptStrings.toString())
+
+    val procSource = File(work, "processor-src/com/example/GenProcessor.java").apply {
+        parentFile?.mkdirs()
+        writeText(
+            """
+            package com.example;
+            import javax.annotation.processing.AbstractProcessor;
+            import javax.annotation.processing.RoundEnvironment;
+            import javax.annotation.processing.SupportedAnnotationTypes;
+            import javax.annotation.processing.SupportedSourceVersion;
+            import javax.lang.model.SourceVersion;
+            import javax.lang.model.element.TypeElement;
+            import java.io.Writer;
+            import java.util.Set;
+            @SupportedAnnotationTypes("*")
+            @SupportedSourceVersion(SourceVersion.RELEASE_17)
+            public class GenProcessor extends AbstractProcessor {
+                private boolean generated = false;
+                @Override public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
+                    if (roundEnv.processingOver() || generated) return false;
+                    generated = true;
+                    try (Writer writer = processingEnv.getFiler().createSourceFile("com.example.multi.GeneratedInfo").openWriter()) {
+                        writer.write("package com.example.multi; public final class GeneratedInfo { public static final int VALUE = 7; }");
+                    } catch (Exception error) { throw new RuntimeException(error); }
+                    return false;
+                }
+            }
+            """.trimIndent(), Charsets.UTF_8
+        )
+    }
+    val procClasses = File(work, "processor-classes").apply { mkdirs() }
+    val javaCompiler = javax.tools.ToolProvider.getSystemJavaCompiler()
+    val procOk = javaCompiler != null && javaCompiler.getTask(
+        null, null, null, listOf("-d", procClasses.absolutePath), null,
+        javaCompiler.getStandardFileManager(null, null, null).getJavaFileObjects(procSource)
+    ).call()
+    check("Pipeline: тестовый annotation processor скомпилирован", procOk)
+    val procJar = File(work, "gen-processor.jar")
+    java.util.zip.ZipOutputStream(procJar.outputStream()).use { zip ->
+        procClasses.walkTopDown().filter { it.isFile }.forEach { file ->
+            zip.putNextEntry(java.util.zip.ZipEntry(file.relativeTo(procClasses).invariantSeparatorsPath))
+            zip.write(file.readBytes())
+            zip.closeEntry()
+        }
+        zip.putNextEntry(java.util.zip.ZipEntry("META-INF/services/javax.annotation.processing.Processor"))
+        zip.write("com.example.GenProcessor\n".toByteArray(Charsets.UTF_8))
+        zip.closeEntry()
+    }
+    val sampleSource = File(work, "sample-src/com/example/multi/Sample.java").apply {
+        parentFile?.mkdirs()
+        writeText("package com.example.multi;\n@Deprecated\npublic class Sample {}\n", Charsets.UTF_8)
+    }
+    val procGen = File(work, "processor-generated").apply { mkdirs() }
+    val procOut = File(work, "processor-output").apply { mkdirs() }
+    val procLoader = URLClassLoader(arrayOf(ecjJar.toURI().toURL(), procJar.toURI().toURL()), LocalPipeline::class.java.classLoader)
+    pipeline.compileJava(
+        sources = listOf(sampleSource),
+        outDir = procOut,
+        androidJar = androidJar,
+        log = { println("  | $it") },
+        classpath = listOf(rClasses),
+        javaRelease = "17",
+        systemHome = systemHome,
+        processorPath = listOf(procJar),
+        generatedSourcesDir = procGen,
+        generateOnly = true,
+        processorNames = listOf("com.example.GenProcessor"),
+        processorLoader = procLoader
+    )
+    check("Pipeline: annotation processor выполнен и сгенерировал .java",
+        File(procGen, "com/example/multi/GeneratedInfo.java").isFile,
+        procGen.walkTopDown().filter { it.isFile }.joinToString { it.path })
 
     check("Pipeline: APK готов к установке на ARM-устройство (проверка на устройстве не выполнялась)",
         finalApk.isFile && finalApk.length() > 0)

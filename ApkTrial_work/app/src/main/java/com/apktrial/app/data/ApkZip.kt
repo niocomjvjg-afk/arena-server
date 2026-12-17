@@ -9,7 +9,7 @@ import java.util.zip.Deflater
 import java.util.zip.DeflaterOutputStream
 import java.util.zip.ZipFile
 
-/** Один элемент будущего APK. Источником может быть массив или файл. */
+
 class ZipItem private constructor(
     val name: String,
     val bytes: ByteArray?,
@@ -36,7 +36,7 @@ class ZipItem private constructor(
     fun openInput() = bytes?.let(::ByteArrayInputStream) ?: sourceFile!!.inputStream()
 }
 
-/** Потоковый ZIP-писатель с выравниванием ресурсов и native-библиотек APK. */
+
 object ApkZip {
     private const val DOS_DATE_1980 = 0x0021
     private const val ALIGN_EXTRA_ID = 0xD935
@@ -61,10 +61,7 @@ object ApkZip {
         val method: Int
     )
 
-    /**
-     * Не держит весь APK в RAM: каждый элемент копируется/сжимается через буфер 64 КБ,
-     * центральный каталог хранит только метаданные. Результат публикуется атомарно.
-     */
+
     fun write(items: List<ZipItem>, out: File) {
         require(items.isNotEmpty()) { "APK has no entries" }
         require(items.size < 65_535) { "Too many ZIP entries" }
@@ -222,7 +219,7 @@ object ApkZip {
         }
     }
 
-    /** Читает ZIP в память — используется только для небольших архивов настроек/метаданных. */
+
     fun readAll(file: File): LinkedHashMap<String, ByteArray> {
         val result = LinkedHashMap<String, ByteArray>()
         ZipFile(file).use { zip ->

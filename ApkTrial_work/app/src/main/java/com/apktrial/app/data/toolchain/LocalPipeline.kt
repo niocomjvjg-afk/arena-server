@@ -10,17 +10,7 @@ import java.security.PrivateKey
 import java.security.cert.X509Certificate
 import java.util.zip.ZipFile
 
-/**
- * Локальный конвейер APK ↔ исходники. Не содержит Android-импортов: все инструменты
- * вызываются через [loader], который отдаёт ClassLoader нужного инструмента.
- *
- * На устройстве loader строит DexClassLoader из DEX-файлов в filesDir/toolchain.
- * На компьютере его можно подменить URLClassLoader'ом на обычные jar, поэтому
- * эту же логику можно проверить без телефона.
- *
- * Вызовы идут через библиотечный API, а не через main(): main() у smali и baksmali
- * вызывает System.exit и завершил бы приложение.
- */
+
 class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
 
     enum class Tool { SMALI, BAKSMALI, APKSIG, ECJ }
@@ -30,10 +20,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
     private val dexRegex = Regex("""classes(\d*)\.dex""")
     private val smaliDirRegex = Regex("""smali(_classes\d+)?""")
 
-    /**
-     * Декомпиляция: каждый classes*.dex из originalDir превращается в папку smali / smali_classesN
-     * внутри projectDir. Оригинальные файлы APK остаются нетронутыми в originalDir.
-     */
+
     fun disassemble(originalDir: File, projectDir: File, apiLevel: Int, log: (String) -> Unit) {
         val dexFiles = originalDir.listFiles()
             ?.filter { it.isFile && dexRegex.matches(it.name) }
@@ -63,10 +50,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         }
     }
 
-    /**
-     * Сборка smali → DEX. Каждая папка smali* превращается в classes*.dex в outDexDir.
-     * Возвращает список созданных DEX-файлов в порядке classes, classes2, ...
-     */
+
     fun assemble(projectDir: File, apiLevel: Int, outDexDir: File, log: (String) -> Unit): List<File> {
         outDexDir.mkdirs()
         val dirs = projectDir.listFiles()
@@ -97,11 +81,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         return result
     }
 
-    /**
-     * Сборка APK: все записи originalDir кроме classes*.dex переносятся как есть,
-     * DEX заменяются новыми. resources.arsc и .so пишутся несжатыми и выровненными.
-     * Затем файл подписывается схемой v2 (и v1 для minSdk ниже 24).
-     */
+
     fun buildUnsignedApk(originalDir: File, newDex: List<File>, outApk: File) {
         val items = mutableListOf<ZipItem>()
         val originals = originalDir.walkTopDown()
@@ -109,7 +89,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
             .toList()
         for (file in originals) {
             val name = file.relativeTo(originalDir).invariantSeparatorsPath
-            // Старые подписи нельзя переносить: после замены DEX они перестанут совпадать.
+
             if (isOldSignature(name)) continue
             val stored = name == "resources.arsc" || name.endsWith(".so")
             items += ZipItem(name, file, stored = stored, align = if (name.endsWith(".so")) 16384 else 4)
@@ -120,10 +100,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         ApkZip.write(items, outApk)
     }
 
-    /**
-     * Подпись APK. Ключ берётся из KeyStore, который выбрал пользователь.
-     * v1 включается только для minSdk ниже 24, остальное — схема v2.
-     */
+
     fun sign(unsigned: File, signed: File, key: PrivateKey, certs: List<X509Certificate>, alias: String, minSdk: Int) {
         val cl = loader(Tool.APKSIG)
         val cfgBuilderCls = cl.loadClass("com.android.apksig.ApkSigner\$SignerConfig\$Builder")
@@ -143,14 +120,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         call { cl.loadClass("com.android.apksig.ApkSigner").getMethod("sign").invoke(signer) }
     }
 
-    /**
-     * Компиляция Java-исходников через ECJ 3.39 против android.jar. По умолчанию —
-     * язык Java 17 (records, sealed, switch expressions, var, lambdas) в байткод
-     * target 8, который принимает D8. Если передана папка systemHome с минимальным
-     * JDK 17 (lib/modules + lib/jrt-fs.jar), ECJ берёт системные классы оттуда.
-     * Без systemHome используется system image текущей JVM (host) или fallback Java 8.
-     * Результат — .class файлы в outDir.
-     */
+
     fun compileJava(
         sources: List<File>,
         outDir: File,
@@ -158,7 +128,12 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         log: (String) -> Unit,
         classpath: List<File> = emptyList(),
         javaRelease: String = "17",
-        systemHome: File? = null
+        systemHome: File? = null,
+        processorPath: List<File> = emptyList(),
+        generatedSourcesDir: File? = null,
+        generateOnly: Boolean = false,
+        processorNames: List<String> = emptyList(),
+        processorLoader: ClassLoader? = null
     ) {
         if (sources.isEmpty()) throw PipelineException("Нет файлов .java для компиляции")
         if (!androidJar.isFile) throw PipelineException("Не найден android.jar: ${androidJar.path}")
@@ -168,7 +143,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         }
         log("ecj 3.39: ${sources.size} файлов, Java $javaRelease, classpath ${classpath.size} записей" +
             if (usableSystemHome != null) ", system modules: ${usableSystemHome.path}" else ", system modules: runtime JVM")
-        val cl = loader(Tool.ECJ)
+        val cl = processorLoader ?: loader(Tool.ECJ)
         val mainCls = cl.loadClass("org.eclipse.jdt.internal.compiler.batch.Main")
 
         fun invoke(args: Array<String>): Pair<Boolean, String> {
@@ -183,15 +158,29 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
             return ok to output.toString()
         }
 
-        // Современный путь: исходники Java 17 -> байткод target 8 (его принимает D8 и
-        // desugar). android.jar содержит java.*/javax.*, поэтому для module-режима ECJ
-        // передаётся копия без java/, javax/ и module-info.class.
+
         val stripped = strippedAndroidJar(androidJar, outDir.absoluteFile.parentFile)
         val modernClasspath = ArrayList<File>()
         modernClasspath += stripped
         modernClasspath += classpath
+        val procArgs = ArrayList<String>()
+        if (processorPath.isNotEmpty() || processorNames.isNotEmpty()) {
+            if (processorNames.isNotEmpty()) {
+                procArgs += listOf("-processor", processorNames.joinToString(","))
+            } else {
+                procArgs += listOf("-processorpath", processorPath.joinToString(File.pathSeparator) { it.absolutePath })
+            }
+            generatedSourcesDir?.let {
+                it.mkdirs()
+                procArgs += listOf("-s", it.absolutePath)
+            }
+            if (generateOnly) procArgs += "-proc:only"
+        } else {
+            procArgs += "-proc:none"
+        }
         val modernArgs = ArrayList<String>()
-        modernArgs += listOf("-source", javaRelease, "-target", "1.8", "-nowarn", "-proc:none")
+        modernArgs += listOf("-source", javaRelease, "-target", "1.8", "-nowarn")
+        modernArgs += procArgs
         if (usableSystemHome != null) {
             modernArgs += listOf("--system", usableSystemHome.absolutePath)
         }
@@ -212,10 +201,11 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
                 outDir.listFiles()?.forEach { it.deleteRecursively() }
                 val legacyArgs = ArrayList<String>()
                 legacyArgs += listOf(
-                    "-1.8", "-nowarn", "-proc:none",
+                    "-1.8", "-nowarn",
                     "-bootclasspath", androidJar.absolutePath,
                     "-d", outDir.absolutePath
                 )
+                legacyArgs += procArgs
                 if (classpath.isNotEmpty()) {
                     legacyArgs += "-classpath"
                     legacyArgs += classpath.joinToString(File.pathSeparator) { it.absolutePath }
@@ -235,11 +225,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         }
     }
 
-    /**
-     * Копия android.jar без java/, javax/crypto, javax/net, javax/security и
-     * module-info.class для ECJ module-режима. Эти пакеты приходят из system
-     * modules (java.base), остальные javax.* (например javax.xml) остаются из android.jar.
-     */
+
     private fun strippedAndroidJar(androidJar: File, cacheDir: File?): File {
         val target = File(cacheDir ?: androidJar.parentFile, "android-${androidJar.nameWithoutExtension.removePrefix("android-")}-stripped-v2.jar")
         if (target.isFile && target.length() > 0L) return target
@@ -271,7 +257,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
         }
     }
 
-    /** Проверяет подпись готового APK через apksig ApkVerifier. Возвращает список ошибок. */
+
     fun verifyApk(apk: File, minSdk: Int): List<String> {
         val cl = loader(Tool.APKSIG)
         return call {
@@ -281,7 +267,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
                 builderCls.getMethod("setMinCheckedPlatformVersion", Int::class.javaPrimitiveType)
                     .invoke(builder, minSdk)
             } catch (_: NoSuchMethodException) {
-                // Более старые версии apksig не имеют этой настройки.
+
             }
             val verifier = builderCls.getMethod("build").invoke(builder)
             val result = cl.loadClass("com.android.apksig.ApkVerifier").getMethod("verify").invoke(verifier)
@@ -300,7 +286,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
     private fun smaliOrder(name: String): Int =
         Regex("""smali_classes(\d+)""").matchEntire(name)?.groupValues?.get(1)?.toIntOrNull() ?: 0
 
-    /** Не создаём десятки потоков на телефонах с большим числом логических CPU. */
+
     private fun workerCount(): Int = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
 
     private inline fun <T> call(block: () -> T): T {
@@ -320,7 +306,7 @@ class LocalPipeline(private val loader: (Tool) -> ClassLoader) {
             upper.endsWith(".DSA") || upper.endsWith(".EC")
     }
 
-    /** Список записей APK: используется для проверки результата. */
+
     fun listEntries(apk: File): List<String> = ZipFile(apk).use { z ->
         java.util.Collections.list(z.entries()).map { it.name }
     }

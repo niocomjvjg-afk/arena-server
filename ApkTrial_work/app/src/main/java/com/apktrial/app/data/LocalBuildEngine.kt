@@ -13,7 +13,7 @@ import java.lang.reflect.InvocationTargetException
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
 
-/** Диагностика реальной готовности локальной сборки. Никаких фиктивных SUCCESS. */
+
 object LocalBuildEngine {
     data class ToolchainReport(
         val missing: List<String>,
@@ -39,19 +39,15 @@ object LocalBuildEngine {
 
     fun toolchainDir(context: Context): File = File(context.filesDir, "toolchain")
 
-    /** Анализирует ZIP-распакованный проект до запуска инструментов; Gradle-скрипты не исполняются. */
+
     fun analyzeProject(projectDirectory: File): ProjectAnalyzer.Report =
         ProjectAnalyzer.analyze(projectDirectory)
 
-    /** Безопасно анализирует выбранный ZIP во временном cache-каталоге и удаляет распаковку. */
+
     fun analyzeProjectZip(zipBytes: ByteArray, cacheDir: File): ProjectAnalyzer.Report =
         ProjectAnalyzer.analyzeZip(zipBytes, cacheDir)
 
-    /**
-     * Безопасно распаковывает ZIP проекта в cache-каталог и возвращает корень проекта.
-     * Gradlew не обязателен: корень ищется по settings.gradle / gradlew / AndroidManifest.xml
-     * или по единственной верхней папке. Вызывающий обязан удалить папку после сборки.
-     */
+
     fun unpackProjectZip(zipBytes: ByteArray, cacheDir: File): File {
         require(zipBytes.isNotEmpty()) { "ZIP проекта пуст" }
         val staging = File(cacheDir, "local-build-${System.nanoTime()}")
@@ -105,7 +101,7 @@ object LocalBuildEngine {
         }
     }
 
-    /** Проверяет инструменты APK/DEX и отдельно Kotlin/Compose-компиляторы. */
+
     fun probe(context: Context): ToolchainReport {
         val missing = mutableListOf<String>()
         val present = mutableListOf<String>()
@@ -161,8 +157,8 @@ object LocalBuildEngine {
         val dexToolsPresent = listOf("smali.dex", "baksmali.dex", "apksig.dex", ToolchainStore.D8_JAR)
             .all { File(dir, it).isFile && File(dir, it).length() > 0L } && d8Valid
         val canAssembleUnsignedDexApk = dexToolsPresent && File(dir, "android-34.jar").isFile
-        // Java-исходники (включая Java 17 через ECJ 3.39 и встроенный JDK 17 system image)
-        // компилируются без Kotlin DEX. Kotlin/Compose требуют отдельного DEX runtime.
+
+
         val canCompileAndroidSources = canAssembleUnsignedDexApk &&
             File(dir, "ecj.dex").isFile && nativeAapt.isFile
         val canRebuildExistingApk = canAssembleUnsignedDexApk && File(dir, "apksig.dex").isFile
@@ -176,7 +172,7 @@ object LocalBuildEngine {
         )
     }
 
-    /** Запускает AAPT2 и объединяет stdout/stderr для консоли сборки. */
+
     fun runAapt2(context: Context, args: List<String>, log: (String) -> Unit = {}): Int {
         val executable = File(context.applicationInfo.nativeLibraryDir, "libaapt2.so")
         require(executable.isFile) { "AAPT2 не найден: ${executable.absolutePath}" }
@@ -185,7 +181,7 @@ object LocalBuildEngine {
         return run.exitCode
     }
 
-    /** D8 компилирует только готовые .class/JAR в DEX; это не Kotlin-компилятор. */
+
     fun runD8(
         context: Context,
         inputs: List<File>,
@@ -212,15 +208,7 @@ object LocalBuildEngine {
         }
     }
 
-    /**
-     * Stage 9: ограниченный этап Java → DEX.
-     *
-     * Принимает только Java-only проект без Compose, внешних Maven-зависимостей и
-     * локальных JAR/AAR. Компилирует Java через ECJ 3.39 (Java 17 со встроенным
-     * JDK 17 system image, fallback Java 8), преобразует .class в DEX через D8
-     * (с multidex), проверяет DEX magic и публикует результат атомарно. Это НЕ сборка APK.
-     * Полная сборка APK со структурой модулей, Maven/AAR и ресурсами — LocalApkBuilder.
-     */
+
     fun compileJavaSourcesToDex(
         context: Context,
         projectDirectory: File,
@@ -266,7 +254,7 @@ object LocalBuildEngine {
             throw IllegalStateException("Проект содержит неподдерживаемые функции: ${otherUnsupported.joinToString("; ")}")
         }
 
-        // ensureInstalled заново распакует встроенный toolchain, если файл повреждён.
+
         ToolchainStore.ensureInstalled(context)
         val dir = toolchainDir(context)
         val androidJar = File(dir, ToolchainStore.ANDROID_JAR)
@@ -323,7 +311,7 @@ object LocalBuildEngine {
                 Charsets.UTF_8
             )
 
-            // Атомарная публикация: старая успешная сборка сохраняется при любой ошибке.
+
             if (outputDirectory.exists() && !outputDirectory.renameTo(backup)) {
                 throw IllegalStateException("Не удалось сохранить предыдущий результат ${outputDirectory.path}")
             }
@@ -367,7 +355,7 @@ object LocalBuildEngine {
         return true
     }
 
-    /** Безопасный обход каталога проекта: без выхода за корень, build и .git. */
+
     fun findJavaSources(projectDirectory: File): List<File> {
         val root = projectDirectory.canonicalFile
         val result = ArrayList<File>()

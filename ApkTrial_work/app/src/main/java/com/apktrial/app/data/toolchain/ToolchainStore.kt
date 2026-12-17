@@ -6,7 +6,7 @@ import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
 
-/** Хранилище локальных DEX-инструментов с проверкой SHA-256 встроенного набора. */
+
 object ToolchainStore {
     const val VERSION = 6
     const val ANDROID_JAR = "android-34.jar"
@@ -80,10 +80,7 @@ object ToolchainStore {
         }
     }
 
-    /**
-     * Устанавливает комплект во временную папку и публикует его только после проверки
-     * размера и SHA-256 каждого встроенного файла. При прерывании старый комплект остаётся.
-     */
+
     fun install(ctx: Context) = synchronized(installLock) {
         val (manifestBytes, artifacts) = readEmbeddedManifest(ctx)
         val manifestHash = sha256(manifestBytes)
@@ -151,11 +148,7 @@ object ToolchainStore {
         check(isInstalled(ctx)) { "Локальный toolchain повреждён после установки" }
     }
 
-    /**
-     * Папка минимального JDK 17 (lib/modules + lib/jrt-fs.jar + release) для ECJ --system.
-     * Нужна для компиляции Java 9–17 на устройстве без JDK system modules в Runtime.
-     * Возвращает null, если извлечь не удалось — тогда compileJava делает явный fallback Java 8.
-     */
+
     fun javaSystemHome(ctx: Context): File? = synchronized(installLock) {
         val target = File(dir(ctx), JAVA17_HOME)
         if (isJavaSystemHome(target)) return target
@@ -213,7 +206,7 @@ object ToolchainStore {
         }
     }
 
-    /** D8 упакован как ZIP с classes.dex, поэтому загружается DexClassLoader. */
+
     fun d8Loader(ctx: Context): ClassLoader = synchronized(loaders) {
         val file = File(dir(ctx), D8_JAR)
         require(file.isFile && file.length() > 0L) { "D8 не установлен: ${file.name}" }
@@ -224,6 +217,23 @@ object ToolchainStore {
     }
 
     fun pipeline(ctx: Context): LocalPipeline = LocalPipeline { loader(ctx, it) }
+
+    fun ecjLoaderWithProcessors(ctx: Context, processorJars: List<File>, workDir: File): ClassLoader {
+        val dexPaths = ArrayList<String>()
+        dexPaths += File(dir(ctx), dexAssets.getValue(LocalPipeline.Tool.ECJ)).absolutePath
+        val outRoot = File(workDir, "processor-dex").apply { mkdirs() }
+        for ((index, jar) in processorJars.withIndex()) {
+            val out = File(outRoot, "processor-$index").apply { mkdirs() }
+            com.apktrial.app.data.LocalBuildEngine.runD8(ctx, listOf(jar), out, 24)
+            val dexFiles = out.listFiles()?.filter {
+                it.isFile && Regex("""classes\d*\.dex""").matches(it.name)
+            }?.sortedBy { it.name }.orEmpty()
+            if (dexFiles.isEmpty()) throw IllegalStateException("D8 не преобразовал processor ${jar.name} в DEX")
+            dexFiles.forEach { dexPaths += it.absolutePath }
+        }
+        val optimized = File(ctx.codeCacheDir, "toolchain-opt-ecj-processors").apply { mkdirs() }
+        return DexClassLoader(dexPaths.joinToString(File.pathSeparator), optimized.absolutePath, null, ctx.classLoader)
+    }
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")

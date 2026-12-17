@@ -2,20 +2,14 @@ package com.apktrial.app.ai
 
 import java.io.File
 
-/**
- * Исправление мелких ошибок без ИИ. Только два безопасных случая:
- * 1. Невидимые символы (нулевой пробел, BOM и похожие) в исходниках — удаляются.
- * 2. Опечатка в идентификаторе, на которую сообщила сборка: исправляем, только если в том же файле
- *    есть ровно один похожий идентификатор (расстояние Левенштейна 1–2) и имя достаточно длинное.
- * Всё остальное не трогаем: возвращается пустой список, и решает модель или пользователь.
- */
+
 object AiMicroFixer {
     private val invisible = Regex("[\u200B\u200C\u200D\u2060\uFEFF]")
     private val identifier = Regex("\\b[A-Za-z_][A-Za-z0-9_]*\\b")
-    // Формат строки из BuildLogFilter: «MainScreen.kt:812 — Unresolved reference: foo»
+
     private val unresolved = Regex("""([A-Za-z0-9_./-]+\.kt):(\d+)\s+—\s+Unresolved reference:\s*([A-Za-z_][A-Za-z0-9_]*)""")
 
-    /** Список выполненных исправлений. Пустой список означает, что приложение ничего не исправило. */
+
     fun fix(projectDir: File, buildResult: String): List<String> {
         val done = mutableListOf<String>()
         val sources = projectDir.walkTopDown()
@@ -52,7 +46,7 @@ object AiMicroFixer {
         return done
     }
 
-    /** Расстояние Левенштейна между двумя строками. */
+
     private fun distance(a: String, b: String): Int {
         val dp = IntArray(b.length + 1) { it }
         for (i in 1..a.length) {

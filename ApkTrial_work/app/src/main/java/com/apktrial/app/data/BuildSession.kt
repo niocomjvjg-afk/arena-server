@@ -14,18 +14,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
-/**
- * Состояние сборки на уровне процесса.
- *
- * Раньше сборка жила в viewModelScope. Когда экран закрывался, ViewModel очищался,
- * опрос GitHub и таймер отменялись, а уведомление продолжало показывать «сборка идёт».
- * Теперь опрос, таймер и уведомление работают в [scope], который живёт, пока процесс
- * жив (сервис переднего плана держит процесс). ViewModel только читает [state].
- */
+
 object BuildSession {
     private val supervisor = SupervisorJob()
 
-    /** Область для сборки. Не привязана к экрану и не отменяется при закрытии приложения. */
+
     val scope: CoroutineScope = CoroutineScope(supervisor + Dispatchers.IO)
 
     val state = MutableStateFlow(BuildState())
@@ -37,7 +30,7 @@ object BuildSession {
     private var startMillis = 0L
     private var timerJob: Job? = null
 
-    /** Подключает уведомление к состоянию. Безопасно вызывать много раз. */
+
     fun attach(context: Context) {
         synchronized(lock) {
             if (appContext != null) return
@@ -46,7 +39,7 @@ object BuildSession {
         scope.launch { state.collect { onStateChanged(it) } }
     }
 
-    /** Вызывается из UI перед запуском сборки, пока приложение на переднем плане. */
+
     fun begin(context: Context) {
         attach(context)
         active = true
@@ -57,7 +50,7 @@ object BuildSession {
         )
     }
 
-    /** Сборка сейчас идёт (загрузка, опрос или скачивание). */
+
     val isRunning: Boolean
         get() = state.value.status == BuildStatus.UPLOADING ||
             state.value.status == BuildStatus.BUILDING ||
@@ -97,11 +90,11 @@ object BuildSession {
                 )
             }
         } catch (_: Exception) {
-            // Система может запретить запуск сервиса из фона. Сама сборка от этого не страдает.
+
         }
     }
 
-    /** Переводит ключи вида "i18n:key" или "i18n:key|аргумент" в текст текущего языка. */
+
     fun localize(message: String): String {
         if (!message.startsWith("i18n:")) return message
         val raw = message.removePrefix("i18n:")

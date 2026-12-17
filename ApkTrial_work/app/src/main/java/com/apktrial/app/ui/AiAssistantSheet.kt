@@ -147,7 +147,7 @@ private const val GITHUB_PROVIDER = "GitHub"
 private const val GITHUB_BASE_URL = "https://models.inference.ai.azure.com"
 private const val GITHUB_DEFAULT_MODEL = "gpt-4o-mini"
 
-/** Пакует папку проекта агента в zip в cacheDir (его разрешает FileProvider) и возвращает путь. */
+
 private fun exportWorkspaceZip(context: Context, workspace: AiWorkspace): String? {
     val bytes = workspace.packZip("project") ?: return null
     val dir = java.io.File(context.cacheDir, "ai_export").apply { mkdirs() }
@@ -156,7 +156,7 @@ private fun exportWorkspaceZip(context: Context, workspace: AiWorkspace): String
     return file.absolutePath
 }
 
-/** Открывает системное меню «Поделиться»: там пользователь сохраняет файл в Загрузки или другое место. */
+
 private fun shareExport(context: Context, path: String) {
     val file = java.io.File(path)
     if (!file.exists()) return
@@ -187,7 +187,7 @@ private object AiBackgroundScope { val scope = CoroutineScope(SupervisorJob() + 
 
 private fun aiPrefs(context: Context) = context.getSharedPreferences("apktrial_ai", Context.MODE_PRIVATE)
 
-/** Активный провайдер. Если пользователь ничего не выбирал — это встроенный GitHub Copilot / Models. */
+
 private fun activeProviderId(context: Context): String =
     aiPrefs(context).getString("active_provider", "")?.takeIf { it.isNotBlank() }
         ?: readAiKeys(context).firstOrNull()?.provider
@@ -230,7 +230,7 @@ private fun aiHttp(url: String, key: String, method: String = "GET", body: Strin
     }
 }
 
-/** Разбирает ответ /models: поддерживает массив и объект с полем data или models. */
+
 private fun parseModelIds(body: String): List<String> {
     return try {
         val json = org.json.JSONTokener(body).nextValue()
@@ -253,7 +253,7 @@ private fun parseModelIds(body: String): List<String> {
     }
 }
 
-/** Бренд модели по её ID — для значка рядом с моделью. */
+
 private fun vendorOf(modelId: String): String {
     val id = modelId.lowercase()
     return when {
@@ -271,14 +271,10 @@ private fun vendorOf(modelId: String): String {
     }
 }
 
-/**
- * Значок провайдера/модели: цветная плашка с монограммой фирменного цвета.
- * Официальные векторные логотипы брендов не входят в проект — их можно положить
- * в res/drawable и подставить сюда вместо монограммы.
- */
+
 @Composable
 private fun ProviderBadge(vendor: String, size: androidx.compose.ui.unit.Dp = 34.dp) {
-    // Настоящий логотип: файл res/drawable/logo_<vendor>.png (или .xml). Если его нет, показываем заглушку.
+
     val logoContext = LocalContext.current
     val logoId = remember(vendor) {
         logoContext.resources.getIdentifier("logo_$vendor", "drawable", logoContext.packageName)
@@ -320,7 +316,7 @@ private fun providerVendor(id: String): String = when (id) {
     "OpenAI" -> "openai"
     "Groq" -> "groq"
     "OpenRouter" -> "openrouter"
-    // Идентификаторы справочника уже совпадают с именами логотипов (logo_<id>).
+
     else -> id.lowercase()
 }
 
@@ -330,7 +326,7 @@ private fun providerDescription(option: AiProviderOption): String = when (option
     "Groq" -> I18n.get("ai_desc_groq")
     "OpenRouter" -> I18n.get("ai_desc_openrouter")
     "Cursor AI" -> I18n.get("ai_desc_cursor")
-    // Вместо одинакового текста показываем адрес API провайдера, а для своего адреса — общий текст.
+
     else -> option.description.ifBlank {
         option.baseUrl.removePrefix("https://").substringBefore("/").ifBlank { I18n.get("ai_desc_custom") }
     }
@@ -373,11 +369,11 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
     val messages = remember { mutableStateListOf<AiChatMessage>() }
     val aiWorkspace = remember { AiWorkspace(java.io.File(context.filesDir, "ai_workspace")) }
     LaunchedEffect(Unit) {
-        // История и хеш архива читаются в фоне, а не на главном потоке при открытии экрана.
+
         val loaded = withContext(Dispatchers.IO) { readAiHistory(context) }
         messages.addAll(loaded)
         withContext(Dispatchers.IO) {
-            // Проект распаковывается в папку агента, если там его нет или выбран другой архив.
+
             projectBytes()?.let { bytes ->
                 val stamp = java.util.Arrays.hashCode(bytes).toString()
                 val marker = java.io.File(context.filesDir, "ai_project.hash")
@@ -439,7 +435,7 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
     var dragDistance by remember { mutableStateOf(0f) }
     val clipboard = LocalClipboardManager.current
 
-    // Закрытие: сначала плавно уезжаем вверх, потом снимаем диалог.
+
     val requestClose: () -> Unit = {
         sheetVisible = false
         uiScope.launch {
@@ -474,7 +470,7 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
 
     val canSend = !busy && (prompt.isNotBlank() || attachments.isNotEmpty())
 
-    /** Замена исходника в приложении на исправленный — только после подтверждения человека. */
+
     fun replaceFromExport(path: String) {
         scope.launch {
             val answer = CompletableDeferred<Boolean>()
@@ -486,7 +482,7 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
         }
     }
 
-    /** Один ход агента: запрос к модели, команды, затем исправления и пересборка по результату сборки. */
+
     fun runAgentTurn(autoApprove: Boolean, attemptsLeft: Int, images: List<AiAttachment>) {
         autoApproveWrites.value = autoApprove
         scope.launch {
@@ -536,7 +532,7 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
 
             var attempts = attemptsLeft
             var buildFailed = results.firstOrNull { it.startsWith("FAILED: сборка упала") }
-            // Мелкие ошибки исправляет приложение без ИИ, после каждой правки — пересборка.
+
             while (buildFailed != null && attempts > 0) {
                 val projectDir = aiWorkspace.resolve("project") ?: break
                 val failed: String = buildFailed
@@ -552,8 +548,7 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                 buildFailed = rebuild.takeIf { it.startsWith("FAILED: сборка упала") }
             }
 
-            // Ошибки кода, которые приложение не исправило, показываются человеку в результате сборки.
-            // Модель сама в цикле их не правит: писать и исправлять код по своей инициативе она не будет.
+
             autoApproveWrites.value = false
             busy = false
         }
@@ -683,8 +678,8 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                         .windowInsetsPadding(WindowInsets.displayCutout)
                         .navigationBarsPadding()
                         .imePadding()
-                        // Нижний отступ компактнее: поле ввода ближе к краю экрана,
-                        // при этом navigationBarsPadding/imePadding сохраняют системную безопасную зону.
+
+
                         .padding(start = 17.dp, end = 17.dp, top = 6.dp, bottom = 3.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
@@ -783,7 +778,7 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                                 animationSpec = motion(animationsEnabled, MotionStd),
                                 label = "plusToClose"
                             )
-                            // Всплывающее меню не участвует в раскладке и не сдвигает поле ввода.
+
                             androidx.compose.material3.DropdownMenu(
                                 expanded = showAttachmentMenu,
                                 onDismissRequest = { showAttachmentMenu = false },
@@ -814,7 +809,7 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                             value = prompt,
                             onValueChange = { prompt = it },
                             modifier = Modifier.weight(1f).heightIn(min = 50.dp, max = 112.dp),
-                            // Подсказка в одну строку: иначе она переносится и поле растягивается до трёх строк.
+
                             placeholder = {
                                 Text(
                                     I18n.get("ai_input_placeholder"),
@@ -828,9 +823,8 @@ fun AiAssistantSheet(textPrimary: Color, textSecondary: Color, surfaceElevated: 
                             shape = RoundedCornerShape(17.dp),
                             colors = OutlinedTextFieldDefaults.colors(focusedTextColor = textPrimary, unfocusedTextColor = textPrimary, focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f), cursorColor = PurpleAccent)
                         )
-                        // Кнопка отправки не использует Material Button: у disabled-кнопки Material
-                        // гасит фон почти до чёрного и прячет иконку. Здесь цвет меняется явно:
-                        // пустое поле — приглушённый фиолетовый, но иконка всегда видна.
+
+
                         val sendBackground by animateColorAsState(
                             targetValue = if (canSend) PurplePrimary else PurplePrimary.copy(alpha = .16f),
                             animationSpec = motion(animationsEnabled, ColorChange),
@@ -887,12 +881,12 @@ private fun AttachmentMenuItem(icon: androidx.compose.ui.graphics.vector.ImageVe
     }
 }
 
-/** Ключ текущего провайдера тоже нужен, если пользователь не выбирал провайдер явно: тогда используется GitHub. */
+
 private fun effectiveKeys(context: Context, keys: List<AiProviderKey>, githubToken: String): List<AiProviderKey> {
-    // GitHub Models закрыт: GitHub-токен не используется как ключ ИИ. Ключи берутся только из списка провайдеров.
+
     val withFallback = keys
     val active = activeProviderId(context)
-    // sendAiMessage пробует ключи с конца списка, поэтому активный провайдер ставим в конец.
+
     return withFallback.sortedBy { if (it.provider == active) 1 else 0 }
 }
 
@@ -927,7 +921,7 @@ private fun AiSettingsDialog(
     var shownStatus by remember { mutableStateOf("") }
     if (status.isNotBlank()) shownStatus = status
 
-    // Общая кривая для всех переходов этого экрана: быстрый приход, мягкий уход.
+
     val enterSpec = tween<Float>(240, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f))
     val exitSpec = tween<Float>(170, easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f))
 
@@ -938,7 +932,7 @@ private fun AiSettingsDialog(
                 .windowInsetsPadding(WindowInsets.navigationBars).imePadding().padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Шапка: назад, заголовок и подпись.
+
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Filled.ArrowBack, contentDescription = I18n.get("ai_back"), tint = textPrimary)
@@ -953,7 +947,7 @@ private fun AiSettingsDialog(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Кнопка «Добавить ИИ» раскрывает каталог провайдеров.
+
                 val addInteraction = remember { MutableInteractionSource() }
                 val addPressed by addInteraction.collectIsPressedAsState()
                 val addScale by animateFloatAsState(if (addPressed) 0.975f else 1f, tween(120), label = "addScale")
@@ -974,7 +968,7 @@ private fun AiSettingsDialog(
                     }
                 }
 
-                // Каталог провайдеров: появляется плавно, выбранный подсвечивается.
+
                 AnimatedVisibility(
                     visible = providerPickerOpen,
                     enter = fadeIn(enterSpec) + expandVertically(motion(animationsEnabled, SizeStd)),
@@ -1016,7 +1010,7 @@ private fun AiSettingsDialog(
                     }
                 }
 
-                // Карточка выбранного провайдера: ключ, проверка, модели.
+
                 Surface(
                     Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -1030,7 +1024,7 @@ private fun AiSettingsDialog(
                                 fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
 
-                        // Поле ключа с переключателем видимости и подсказкой.
+
                         OutlinedTextField(
                             value = keyField,
                             onValueChange = { keyField = it; status = "" },
@@ -1055,7 +1049,7 @@ private fun AiSettingsDialog(
                             )
                         )
 
-                        // Кнопка проверки: при работе показывает индикатор и не нажимается повторно.
+
                         val verifyInteraction = remember { MutableInteractionSource() }
                         val verifyPressed by verifyInteraction.collectIsPressedAsState()
                         val verifyScale by animateFloatAsState(if (verifyPressed) 0.975f else 1f, tween(120), label = "verifyScale")
@@ -1098,7 +1092,7 @@ private fun AiSettingsDialog(
                             Text(I18n.get("ai_verify_key"))
                         }
 
-                        // Статус: плавно появляется и уходит, держит последний текст во время ухода.
+
                         AnimatedVisibility(
                             visible = status.isNotBlank(),
                             enter = fadeIn(enterSpec) + expandVertically(motion(animationsEnabled, SizeStd)),
@@ -1112,7 +1106,7 @@ private fun AiSettingsDialog(
                             )
                         }
 
-                        // Модели: доступны только после сохранённого ключа.
+
                         if (savedForProvider != null) {
                             OutlinedButton(
                                 enabled = !modelsLoading,
@@ -1146,7 +1140,7 @@ private fun AiSettingsDialog(
                             }
                         }
 
-                        // Расширенные настройки: адрес API, по умолчанию скрыт.
+
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable { advancedOpen = !advancedOpen }.padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -1189,7 +1183,7 @@ private fun AiSettingsDialog(
                     }
                 }
 
-                // Список моделей с сервера.
+
                 AnimatedVisibility(
                     visible = modelsOpen && models.isNotEmpty(),
                     enter = fadeIn(enterSpec) + expandVertically(motion(animationsEnabled, SizeStd)),
@@ -1232,7 +1226,7 @@ private fun AiSettingsDialog(
                     }
                 }
 
-                // Итог по выбранной модели.
+
                 val current = savedForProvider
                 if (current != null) {
                     Text(I18n.get("ai_model_selected").format(current.model), color = textSecondary, fontSize = 12.sp)
@@ -1240,7 +1234,7 @@ private fun AiSettingsDialog(
                     Text(I18n.get("ai_pick_model_first"), color = textSecondary, fontSize = 12.sp)
                 }
 
-                // Сохранённые ключи: заголовок только когда ключи есть.
+
                 if (keys.isNotEmpty()) {
                     Text(I18n.get("ai_saved_keys"), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 }

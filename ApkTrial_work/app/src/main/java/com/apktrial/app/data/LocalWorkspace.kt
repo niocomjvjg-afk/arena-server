@@ -3,19 +3,7 @@ package com.apktrial.app.data
 import android.content.Context
 import java.io.File
 
-/**
- * Локальная рабочая среда «ApkTrial Workspace».
- *
- * Структура на устройстве:
- *   <external files>/ApkTrial Workspace/
- *       Projects/      — исходные ZIP-проекты, которые пользователь выбрал или собрал
- *       Unpacked/      — проекты, распакованные из APK (см. ApkImporter)
- *
- * Папка лежит во внешнем хранилище приложения, поэтому не требует разрешений
- * на чтение/запись всего хранилища. Если внешнее хранилище недоступно, используется
- * внутреннее (filesDir). Чтение списка — это обычный listFiles(), поэтому
- * главный экран получает проекты мгновенно, без сети.
- */
+
 class LocalWorkspace(context: Context) {
 
     val root: File = run {
@@ -31,7 +19,7 @@ class LocalWorkspace(context: Context) {
         unpackedDir.mkdirs()
     }
 
-    /** Список проектов из Projects/, самые свежие — первыми. Работает без сети. */
+
     fun listProjects(): List<WorkspaceProject> {
         return projectsDir.listFiles { f -> f.isFile && f.extension.equals("zip", ignoreCase = true) }
             ?.map { WorkspaceProject(it.nameWithoutExtension, it.absolutePath, it.length(), it.lastModified()) }
@@ -39,11 +27,7 @@ class LocalWorkspace(context: Context) {
             ?: emptyList()
     }
 
-    /**
-     * Сохраняет ZIP проекта в Projects/. Одноимённый проект перезаписывается:
-     * в workspace храниться одна актуальная версия проекта, а историю даёт
-     * отдельный механизм точек восстановления.
-     */
+
     fun saveProject(bytes: ByteArray, displayName: String): WorkspaceProject {
         projectsDir.mkdirs()
         val file = File(projectsDir, "${safeName(displayName)}.zip")
@@ -64,7 +48,7 @@ class LocalWorkspace(context: Context) {
     companion object {
         const val FOLDER_NAME = "ApkTrial Workspace"
 
-        /** Безопасное имя файла: буквы, цифры, точка, подчёркивание, дефис и пробел. */
+
         fun safeName(raw: String): String {
             return raw.substringAfterLast('/')
                 .substringAfterLast('\\')

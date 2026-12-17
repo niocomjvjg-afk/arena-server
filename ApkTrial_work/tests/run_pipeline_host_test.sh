@@ -12,6 +12,7 @@ kotlinc \
   app/src/main/java/com/apktrial/app/data/toolchain/OfflineMavenResolver.kt \
   app/src/main/java/com/apktrial/app/data/toolchain/AndroidResourceCompiler.kt \
   app/src/main/java/com/apktrial/app/data/toolchain/ProjectAnalyzer.kt \
+  app/src/main/java/com/apktrial/app/data/toolchain/NativeBuildSupport.kt \
   app/src/main/java/com/apktrial/app/data/toolchain/ApkValidator.kt \
   app/src/main/java/com/apktrial/app/data/toolchain/ManifestMerger.kt \
   app/src/main/java/com/apktrial/app/data/toolchain/LocalPipeline.kt \

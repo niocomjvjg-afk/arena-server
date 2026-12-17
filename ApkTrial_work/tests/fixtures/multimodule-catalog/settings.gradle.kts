@@ -1,2 +1,3 @@
 rootProject.name = "MultiFixture"
-include(":app", ":lib")
+include(":app", ":lib", ":feature")
+includeBuild("shared")

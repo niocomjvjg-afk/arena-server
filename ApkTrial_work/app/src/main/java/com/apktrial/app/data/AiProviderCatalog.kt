@@ -1,20 +1,12 @@
 package com.apktrial.app.data
 
-/**
- * Провайдер ИИ, который работает по API-ключу.
- *
- * Логотип ищется в ресурсах по имени `logo_<id>` (res/drawable). Если файла нет,
- * показывается буквенная заглушка.
- *
- * [baseUrlVerified] = true только для адресов, которые сверены с документацией провайдера.
- * Остальные адреса нужно проверить перед выпуском.
- */
+
 data class AiProviderSpec(
     val id: String,
     val name: String,
     val baseUrl: String,
     val baseUrlVerified: Boolean,
-    /** false — провайдер использует собственный формат запросов, а не схему OpenAI. */
+
     val openAiCompatible: Boolean = true
 )
 

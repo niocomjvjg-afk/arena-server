@@ -42,7 +42,7 @@ class GitHubClient(private val token: String) {
             if (body != null) {
                 conn.doOutput = true
                 val bytes = body.toByteArray()
-                // Фиксированная длина + куски по 16 КБ: процент отражает реально отправленные байты.
+
                 conn.setFixedLengthStreamingMode(bytes.size)
                 conn.outputStream.use { out ->
                     var sent = 0
@@ -66,16 +66,7 @@ class GitHubClient(private val token: String) {
         }
     }
 
-    /**
-     * Возвращает текущее время СЕРВЕРА GitHub (из заголовка Date ответа), а не
-     * телефона. Раньше waitForRunCompletion сравнивал created_at запусков с
-     * System.currentTimeMillis() телефона, и если часы устройства спешили или
-     * отставали (даже на минуту — обычное дело у части Android-прошивок с
-     * выключенной автосинхронизацией времени), свежесозданный run считался
-     * "слишком старым" и терялся — та самая ошибка "Не удалось найти
-     * запущенную сборку". Используя время самого GitHub, рассинхрон часов
-     * телефона больше ни на что не влияет.
-     */
+
     fun getServerTimeMillis(): Long? {
         return try {
             val conn = URL("$apiBase/rate_limit").openConnection() as HttpURLConnection
@@ -84,7 +75,7 @@ class GitHubClient(private val token: String) {
             conn.setRequestProperty("User-Agent", "ApkTrial-App")
             conn.connectTimeout = 10000
             conn.readTimeout = 10000
-            conn.responseCode // triggers connection, headers become available
+            conn.responseCode
             val dateHeader = conn.getHeaderField("Date")
             conn.disconnect()
             if (dateHeader != null) {
@@ -107,12 +98,7 @@ class GitHubClient(private val token: String) {
         }
     }
 
-    /**
-     * Проверка совместимости токена перед стартом сборки: валиден ли токен,
-     * есть ли права на repo и на Actions (workflow). Возвращает понятную
-     * причину, если что-то не так, чтобы показать её сразу, не тратя время
-     * на долгую сборку, которая всё равно упадёт на первом шаге.
-     */
+
     fun checkTokenCompatibility(): Result<String> {
         val conn = try {
             URL("$apiBase/user").openConnection() as HttpURLConnection
@@ -140,9 +126,7 @@ class GitHubClient(private val token: String) {
         val username = try { gson.fromJson(body, JsonObject::class.java).get("login")?.asString ?: "" } catch (_: Exception) { "" }
         if (username.isBlank()) return Result.Err(com.apktrial.app.data.I18n.get("net_username_unknown"))
 
-        // Fine-grained токены не всегда отдают X-OAuth-Scopes — в этом случае
-        // просто пропускаем проверку скоупов и полагаемся на реальные вызовы API,
-        // которые дадут понятную ошибку 403/404, если прав не хватает.
+
         if (scopes.isNotBlank() && !scopes.contains("repo") && !scopes.contains("workflow")) {
             return Result.Err(com.apktrial.app.data.I18n.getf("net_no_scopes", scopes))
         }
@@ -235,17 +219,17 @@ class GitHubClient(private val token: String) {
         }
     }
 
-    /** Создаёт (или переиспользует, если уже есть) репозиторий для сборки. Возвращает full_name "owner/repo". */
+
     fun createRepo(name: String = "APKTrial-Workspace"): Result<String> {
         val username = getUserLogin()
         if (username.isBlank()) return Result.Err(com.apktrial.app.data.I18n.get("net_username_unknown_check_token"))
         val fullName = "$username/$name"
 
-        // Проверяем, существует ли репозиторий
+
         val existing = request("GET", "/repos/$fullName")
         if (existing is Result.Ok) return Result.Ok(fullName)
 
-        // Создаём новый приватный репозиторий
+
         val body = """{"name":"$name","private":true,"auto_init":true}"""
         return when (val created = request("POST", "/user/repos", body)) {
             is Result.Ok -> Result.Ok(fullName)
@@ -253,12 +237,12 @@ class GitHubClient(private val token: String) {
         }
     }
 
-    /** Кладёт (или обновляет) workflow-файл .github/workflows/build.yml */
+
     fun putWorkflow(repo: String, yml: String): Result<Unit> {
         val path = "/repos/$repo/contents/.github/workflows/build.yml"
         val contentB64 = android.util.Base64.encodeToString(yml.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
 
-        // Узнаём sha текущего файла, если он уже есть (для обновления обязателен sha)
+
         val existingSha = when (val existing = request("GET", path)) {
             is Result.Ok -> try {
                 gson.fromJson(existing.value, JsonObject::class.java).get("sha")?.takeIf { !it.isJsonNull }?.asString
@@ -277,7 +261,7 @@ class GitHubClient(private val token: String) {
         }
     }
 
-    /** Загружает ZIP проекта в репозиторий как project.zip (в base64, через Contents API) */
+
     fun uploadZipToRepo(repo: String, zipBytes: ByteArray, onBytes: ((Float) -> Unit)? = null): Result<Unit> {
         val path = "/repos/$repo/contents/project.zip"
         val contentB64 = android.util.Base64.encodeToString(zipBytes, android.util.Base64.NO_WRAP)
@@ -322,7 +306,7 @@ class GitHubClient(private val token: String) {
         return "$base.zip"
     }
 
-    /** Uploads a source project into the shared workspace Projects directory. */
+
     fun storeWorkspaceProject(repo: String, zipBytes: ByteArray, displayName: String): Result<String> {
         val fileName = safeProjectFileName(displayName)
         return when (val result = uploadFileToRepo(repo, "Projects/$fileName", zipBytes, "Store source project: $fileName")) {
@@ -331,13 +315,13 @@ class GitHubClient(private val token: String) {
         }
     }
 
-    /** Writes a unique source backup before every build. */
+
     fun backupWorkspaceProject(repo: String, zipBytes: ByteArray, displayName: String, timestampMillis: Long = System.currentTimeMillis()): Result<Unit> {
         val fileName = "${timestampMillis}__${safeProjectFileName(displayName)}"
         return uploadFileToRepo(repo, "Backups/$fileName", zipBytes, "Backup sources before build: $fileName")
     }
 
-    /** Stores a project archive under Delete/<timestamp>__<original-name>.zip. */
+
     fun moveProjectToTrash(
         repo: String,
         zipBytes: ByteArray,
@@ -349,7 +333,7 @@ class GitHubClient(private val token: String) {
         return when (val upload = uploadFileToRepo(repo, trashPath, zipBytes, "Move project to trash: $originalFileName")) {
             is Result.Err -> upload
             is Result.Ok -> {
-                // A project may not have been stored in Projects yet; deleting a missing file is harmless.
+
                 when (val delete = deleteRepoFile(repo, "Projects/$originalFileName")) {
                     is Result.Err -> Result.Err(delete.message)
                     is Result.Ok -> Result.Ok(WorkspaceTrashItem(
@@ -365,7 +349,7 @@ class GitHubClient(private val token: String) {
         }
     }
 
-    /** Lists Trash and permanently removes ZIPs older than five days. */
+
     fun listWorkspaceTrash(repo: String, nowMillis: Long = System.currentTimeMillis()): Result<List<WorkspaceTrashItem>> {
         val response = request("GET", "/repos/$repo/contents/Delete")
         if (response is Result.Err) {
@@ -407,7 +391,7 @@ class GitHubClient(private val token: String) {
 
     fun permanentlyDeleteTrashItem(repo: String, item: WorkspaceTrashItem): Result<Unit> = deleteRepoFile(repo, item.path)
 
-    /** Restores a ZIP to Projects, deletes its trash entry, and returns bytes for immediate build use. */
+
     fun restoreWorkspaceProject(repo: String, item: WorkspaceTrashItem): Result<RestoredProject> {
         val bytes = when (val content = request("GET", "/repos/$repo/contents/${item.path}")) {
             is Result.Err -> return content
@@ -435,7 +419,7 @@ class GitHubClient(private val token: String) {
         return Result.Ok(RestoredProject(fileName, bytes))
     }
 
-    /** Contents API upload helper. File sizes are subject to GitHub's API payload limits. */
+
     fun uploadFileToRepo(repo: String, path: String, bytes: ByteArray, commitMessage: String): Result<Unit> {
         val encoded = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
         val filePath = path.split('/').joinToString("/") { segment ->
@@ -456,7 +440,7 @@ class GitHubClient(private val token: String) {
         }
     }
 
-    /** Deletes a single Contents API file; a 404 means that it was already absent. */
+
     fun deleteRepoFile(repo: String, path: String): Result<Unit> {
         val filePath = path.split('/').joinToString("/") { segment ->
             java.net.URLEncoder.encode(segment, "UTF-8").replace("+", "%20")
@@ -479,7 +463,6 @@ class GitHubClient(private val token: String) {
     }
 
 
-    /** Запускает workflow_dispatch для build.yml */
     fun dispatchWorkflow(repo: String): Result<Unit> {
         val branch = try {
             when (val repoResp = request("GET", "/repos/$repo")) {
@@ -495,15 +478,9 @@ class GitHubClient(private val token: String) {
         }
     }
 
-    /**
-     * Собирает предположительную причину, почему после push не появился новый
-     * workflow run, и показывает её пользователю вместо голого "не найдено".
-     * Проверяет по порядку самые частые причины: Actions выключены в репо,
-     * workflow-файл отсутствует/битый, workflow есть но ни разу не запускался,
-     * или запуск есть но был раньше startTime (гонка времени с сервером).
-     */
+
     private fun diagnoseNoRunFound(repo: String, startTime: Long): String {
-        // 1. Есть ли вообще workflow-файл в репозитории
+
         val workflowExists = when (request("GET", "/repos/$repo/contents/.github/workflows/build.yml")) {
             is Result.Ok -> true
             is Result.Err -> false
@@ -512,7 +489,7 @@ class GitHubClient(private val token: String) {
             return com.apktrial.app.data.I18n.get("net_no_workflow_file")
         }
 
-        // 2. Включены ли GitHub Actions в этом репозитории
+
         val actionsPermission = when (val resp = request("GET", "/repos/$repo/actions/permissions")) {
             is Result.Ok -> try {
                 gson.fromJson(resp.value, JsonObject::class.java).get("enabled")?.asBoolean
@@ -523,7 +500,7 @@ class GitHubClient(private val token: String) {
             return com.apktrial.app.data.I18n.get("net_actions_disabled")
         }
 
-        // 3. Есть ли вообще какие-то runs (и когда был последний)
+
         val runsInfo = when (val resp = request("GET", "/repos/$repo/actions/runs?per_page=5")) {
             is Result.Ok -> try {
                 val obj = gson.fromJson(resp.value, JsonObject::class.java)
@@ -543,7 +520,7 @@ class GitHubClient(private val token: String) {
         return String.format(com.apktrial.app.data.I18n.get("net_run_not_found"), runsInfo)
     }
 
-    /** Парсит поле created_at из ответа GitHub API (формат ISO-8601 UTC) в миллисекунды. */
+
     private fun parseGitHubTimestamp(isoDate: String): Long {
         return try {
             java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
@@ -554,7 +531,7 @@ class GitHubClient(private val token: String) {
         }
     }
 
-    /** Ищет среди последних запусков workflow тот, что был создан не раньше startTime. */
+
     private fun findRunCreatedAfter(repo: String, startTime: Long): Result<Long?> {
         return when (val resp = request("GET", "/repos/$repo/actions/runs?per_page=10")) {
             is Result.Err -> Result.Err(com.apktrial.app.data.I18n.getf("net_run_search_error", resp.message))
@@ -566,15 +543,15 @@ class GitHubClient(private val token: String) {
                 }
                 Result.Ok(match?.asJsonObject?.get("id")?.asLong)
             } catch (_: Exception) {
-                Result.Ok(null) // не смогли распарсить ответ — считаем, что подходящего run пока нет, попробуем ещё раз
+                Result.Ok(null)
             }
         }
     }
 
-    /** Ждёт завершения самого свежего запуска workflow, запущенного после startTime (millis). Возвращает run_id. */
+
     data class StepStatus(val current: Int, val total: Int, val name: String)
 
-    /** Реальный счётчик шагов запуска: номер текущего шага, их общее число и название шага. */
+
     private fun runStepStatus(repo: String, runId: Long): StepStatus? {
         return try {
             val resp = request("GET", "/repos/$repo/actions/runs/$runId/jobs?per_page=100")
@@ -615,13 +592,10 @@ class GitHubClient(private val token: String) {
         smartLogFilter: Boolean = true,
         onProgress: (String, Float) -> Unit
     ): Result<Long> {
-        val maxAttempts = 90 // ~7.5 минут при паузе 5с
+        val maxAttempts = 90
         val maxSearchAttempts = 15
 
-        // Шаг 1: находим run, который мы только что запустили.
-        // startTime уже приходит посчитанным по времени СЕРВЕРА GitHub
-        // (см. getServerTimeMillis), поэтому рассинхрон часов телефона
-        // здесь больше ни на что не влияет.
+
         var runId: Long? = null
         var searchAttempt = 0
         var dispatched = false
@@ -634,8 +608,7 @@ class GitHubClient(private val token: String) {
                 is Result.Ok -> runId = found.value
             }
 
-            // push не запускает workflow, если project.zip не изменился (нового commit нет).
-            // Тогда запускаем workflow вручную один раз, а не ждём впустую.
+
             if (runId == null && !dispatched && searchAttempt == 4) {
                 dispatched = true
                 when (val d = dispatchWorkflow(repo)) {
@@ -649,7 +622,7 @@ class GitHubClient(private val token: String) {
 
         val finalRunId = runId ?: return Result.Err(diagnoseNoRunFound(repo, startTime))
 
-        // Шаг 2: ждём, пока статус запуска станет completed
+
         var attempts = 0
         while (attempts < maxAttempts) {
             attempts++
@@ -691,11 +664,7 @@ class GitHubClient(private val token: String) {
         return Result.Err(com.apktrial.app.data.I18n.get("net_build_timeout"))
     }
 
-    /**
-     * Находит упавший job в run'е, скачивает его текстовый лог и возвращает
-     * содержательный хвост (последние строки, где обычно и есть текст ошибки),
-     * чтобы показать его прямо в приложении без похода на сайт GitHub.
-     */
+
     private fun fetchFailedStepLog(repo: String, runId: Long, smartFilter: Boolean): String {
         val failedJob = try {
             when (val jobsResp = request("GET", "/repos/$repo/actions/runs/$runId/jobs")) {
@@ -714,8 +683,8 @@ class GitHubClient(private val token: String) {
         val jobName = try { failedJob.get("name").asString } catch (_: Exception) { "job" }
 
         val logText = try {
-            // Use the redirect-safe downloader: GitHub often redirects this endpoint to a
-            // signed temporary URL on another host, which must not receive the API token.
+
+
             val bytes = downloadArtifactZipDirect("$apiBase/repos/$repo/actions/jobs/$jobId/logs") ?: byteArrayOf()
             if (bytes.size >= 2 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()) {
                 val textParts = mutableListOf<String>()
@@ -738,14 +707,14 @@ class GitHubClient(private val token: String) {
         if (logText.isBlank()) return com.apktrial.app.data.I18n.getf("net_log_unavailable", jobName)
 
         val lines = logText.lines().filter { it.isNotBlank() }
-        // Умные логи включены: только причина ошибки (см. BuildLogFilter).
-        // Выключены: полный лог целиком, без обрезки.
+
+
         val tail = (if (smartFilter) BuildLogFilter.summarize(logText) else logText.trimEnd())
             .ifBlank { lines.takeLast(5).joinToString("\n") }
         return String.format(com.apktrial.app.data.I18n.get("net_log_tail"), jobName, tail)
     }
 
-    /** Скачивает артефакт (APK) готовой сборки по run_id */
+
     fun downloadArtifactZip(repo: String, runId: Long, onBytes: (Float) -> Unit = {}, onProgress: (String) -> Unit): Result<ByteArray> {
         onProgress(com.apktrial.app.data.I18n.get("net_searching_artifact"))
         val artifactUrl = when (val resp = request("GET", "/repos/$repo/actions/runs/$runId/artifacts")) {

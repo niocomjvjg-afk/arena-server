@@ -5,11 +5,7 @@ import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
 
-/**
- * Stores the offline artifacts supplied for ApkTrial inside the installed app's private files.
- * Raw JVM JARs and candidate AARs are deliberately kept separate from executable DEX tools.
- * This class does not pretend that a desktop JAR can be loaded directly by Android.
- */
+
 object OfflineArtifactStore {
     private const val ASSET_ROOT = "offline-artifacts"
     private const val MANIFEST_NAME = "ARTIFACT_MANIFEST.json"
@@ -33,7 +29,7 @@ object OfflineArtifactStore {
 
     fun directory(context: Context): File = File(context.filesDir, "offline-artifacts")
 
-    /** Installs embedded files once, validates SHA-256, and publishes atomically. No network. */
+
     @Synchronized
     fun ensureInstalled(context: Context): Report {
         val manifestBytes = context.assets.open("$ASSET_ROOT/$MANIFEST_NAME").use { it.readBytes() }

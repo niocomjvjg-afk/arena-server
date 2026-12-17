@@ -6,19 +6,7 @@ import java.security.MessageDigest
 import java.util.zip.ZipFile
 import javax.xml.parsers.DocumentBuilderFactory
 
-/**
- * Offline Maven repository resolver for ApkTrial.
- *
- * Reads real Maven repository layout: group/artifact/version/artifact-version.pom,
- * .jar and .aar. It implements parent inheritance, property interpolation,
- * dependencyManagement, BOM imports, exclusions, scopes, transitive dependencies,
- * version conflict detection (nearest-wins), AAR unpacking (classes.jar, res,
- * assets, jni, AndroidManifest.xml, R.txt) and SHA-256 verification when a
- * .sha256 file exists next to an artifact.
- *
- * It never accesses the network. Missing POM or artifact files are hard errors.
- * No Android imports: the same code runs in host JVM tests.
- */
+
 object OfflineMavenResolver {
 
     class ResolutionException(message: String) : Exception(message)
@@ -102,7 +90,6 @@ object OfflineMavenResolver {
         val requestedBy: String
     )
 
-    private val includedScopes = setOf("compile", "runtime")
     private val xmlFactory: DocumentBuilderFactory = DocumentBuilderFactory.newInstance().apply {
         isNamespaceAware = false
         isExpandEntityReferences = false
@@ -111,7 +98,13 @@ object OfflineMavenResolver {
         setFeature("http://xml.org/sax/features/external-parameter-entities", false)
     }
 
-    /** Converts ProjectAnalyzer dependencies into Maven requests. */
+    fun isProcessorConfiguration(configuration: String): Boolean {
+        val lower = configuration.lowercase()
+        if (lower.startsWith("test") || lower.startsWith("androidtest")) return false
+        return lower.contains("kapt") || lower.contains("ksp") || lower.contains("annotationprocessor")
+    }
+
+
     fun requestsFrom(analyzer: List<ProjectAnalyzer.Dependency>): List<Request> =
         analyzer.mapNotNull { dependency ->
             if (dependency.configuration.startsWith("test") ||
@@ -121,11 +114,7 @@ object OfflineMavenResolver {
             Request(group, artifact, dependency.version, dependency.configuration)
         }
 
-    /**
-     * Resolves [requests] only from [repositories]. Every repository is a local Maven
-     * root. AAR/JAR archives are unpacked into [workDir]/maven. The returned classpath,
-     * resource, asset and JNI directories are real files ready for the compilers.
-     */
+
     fun resolve(
         repositories: List<File>,
         requests: List<Request>,
@@ -148,7 +137,7 @@ object OfflineMavenResolver {
                 if (!dep.version.isNullOrBlank()) managedVersions[key] = interpolate(dep.version!!, bom.properties)
             }
         }
-        // Project BOMs may declare versions for versionless dependencies in build.gradle.
+
         for (platform in platformRequests) {
             val version = platform.version ?: continue
             val bom = effectivePom(roots, platform.group, platform.artifact, version, pomCache, 0)
@@ -168,11 +157,11 @@ object OfflineMavenResolver {
                 continue
             }
             val key = Key(request.group, request.artifact)
-            val version = request.version?.takeIf { it.isNotBlank() } ?: managedVersions[key]
+            val rawVersion = request.version?.takeIf { it.isNotBlank() } ?: managedVersions[key]
                 ?: throw ResolutionException(
-                    "Не указана версия зависимости $key; BOM (platform) в offline repository её не задаёт. " +
-                        "Динамические версии не поддерживаются offline"
+                    "Не указана версия зависимости $key; BOM (platform) в offline repository её не задаёт"
                 )
+            val version = concreteVersion(roots, key, rawVersion, warnings, log)
             queue.add(QueueItem(key, version, scope, request.exclusions, "project"))
         }
 
@@ -220,11 +209,12 @@ object OfflineMavenResolver {
                     continue
                 }
                 val managed = management[depKey]
-                val version = interpolate(dependency.version ?: managed?.version ?: "", pom.properties)
-                if (version.isBlank()) {
+                val rawVersion = interpolate(dependency.version ?: managed?.version ?: "", pom.properties)
+                if (rawVersion.isBlank()) {
                     warnings += "Не удалось определить версию ${depKey} (родитель ${item.key}:${item.version}); зависимость пропущена"
                     continue
                 }
+                val version = concreteVersion(roots, depKey, rawVersion, warnings, log)
                 val mergedExclusions = item.exclusions + dependency.exclusions +
                     (managed?.exclusions ?: emptySet())
                 queue.add(QueueItem(depKey, version, depScope, mergedExclusions, "${item.key}:${item.version}"))
@@ -262,15 +252,99 @@ object OfflineMavenResolver {
         )
     }
 
-    private fun mapScope(scope: String?): String? = when (scope?.trim()?.lowercase().orEmpty()) {
-        "", "compile", "implementation", "api" -> "compile"
-        "runtime", "runtimeonly" -> "runtime"
-        "test", "testimplementation", "androidtestimplementation", "provided", "system", "import" -> null
-        else -> null
+    private fun mapScope(scope: String?): String? {
+        val normalized = scope?.trim()?.lowercase().orEmpty()
+        if (isProcessorConfiguration(normalized) && normalized.isNotEmpty()) return "compile"
+        return when (normalized) {
+            "", "compile", "implementation", "api" -> "compile"
+            "runtime", "runtimeonly" -> "runtime"
+            "test", "testimplementation", "androidtestimplementation", "provided", "system", "import" -> null
+            else -> null
+        }
     }
 
     private fun isExcluded(key: Key, exclusions: Set<String>): Boolean =
         exclusions.any { it == key.toString() || it == key.group }
+
+    private fun isDynamicVersion(version: String): Boolean {
+        val value = version.trim()
+        if (value.isEmpty()) return false
+        if (value == "+" || value.endsWith("+")) return true
+        if (value.equals("latest.release", true) || value.equals("latest.integration", true)) return true
+        return (value.startsWith("[") || value.startsWith("(")) && value.contains(",") &&
+            (value.endsWith("]") || value.endsWith(")"))
+    }
+
+    private fun concreteVersion(
+        roots: List<File>,
+        key: Key,
+        requested: String,
+        warnings: MutableSet<String>,
+        log: (String) -> Unit
+    ): String {
+        val raw = requested.trim()
+        if (!isDynamicVersion(raw)) return raw
+        val dirs = roots.map { File(it, "${key.group.replace('.', '/')}/${key.artifact}") }.filter { it.isDirectory }
+        val available = dirs.flatMap { dir ->
+            dir.listFiles { file -> file.isDirectory && File(file, "${key.artifact}-${file.name}.pom").isFile ||
+                file.isDirectory && File(file, "${key.artifact}-${file.name}.aar").isFile ||
+                file.isDirectory && File(file, "${key.artifact}-${file.name}.jar").isFile }
+                ?.map { it.name }.orEmpty()
+        }.distinct()
+        val matching = available.filter { matchesVersion(it, raw) }
+        val chosen = matching.maxWithOrNull(::compareVersions)
+            ?: throw ResolutionException(
+                "Не найдена версия $key, подходящая под '$raw', в offline repository. " +
+                    "Доступные версии: ${available.sortedWith(::compareVersions).joinToString().ifBlank { "нет" }}"
+            )
+        if (chosen != raw) {
+            warnings += "Динамическая версия $key: '$raw' → $chosen"
+            log("Maven: $key '$raw' → $chosen")
+        }
+        return chosen
+    }
+
+    private fun matchesVersion(version: String, spec: String): Boolean {
+        val normalized = spec.trim()
+        return when {
+            normalized.equals("latest.release", true) -> !version.contains("SNAPSHOT", true)
+            normalized.equals("latest.integration", true) -> true
+            normalized == "+" -> true
+            normalized.endsWith("+") -> version.startsWith(normalized.dropLast(1))
+            normalized.contains(",") && (normalized.startsWith("[") || normalized.startsWith("(")) -> {
+                val lowerInclusive = normalized.startsWith("[")
+                val upperInclusive = normalized.endsWith("]")
+                val body = normalized.drop(1).dropLast(1).trim()
+                val parts = body.split(',')
+                if (parts.size != 2) return false
+                val lower = parts[0].trim().takeIf { it.isNotEmpty() }
+                val upper = parts[1].trim().takeIf { it.isNotEmpty() }
+                val lowerOk = lower == null || compareVersions(version, lower).let { if (lowerInclusive) it >= 0 else it > 0 }
+                val upperOk = upper == null || compareVersions(version, upper).let { if (upperInclusive) it <= 0 else it < 0 }
+                lowerOk && upperOk
+            }
+            else -> version == normalized
+        }
+    }
+
+    private fun compareVersions(a: String, b: String): Int {
+        val left = Regex("""[0-9]+|[^0-9]+""").findAll(a.lowercase().removePrefix("v")).map { it.value }.toList()
+        val right = Regex("""[0-9]+|[^0-9]+""").findAll(b.lowercase().removePrefix("v")).map { it.value }.toList()
+        val size = maxOf(left.size, right.size)
+        for (index in 0 until size) {
+            val l = left.getOrNull(index) ?: ""
+            val r = right.getOrNull(index) ?: ""
+            if (l == r) continue
+            val lNum = l.toBigIntegerOrNull()
+            val rNum = r.toBigIntegerOrNull()
+            if (lNum != null && rNum != null) return lNum.compareTo(rNum)
+            if (lNum != null) return 1
+            if (rNum != null) return -1
+            val compare = l.compareTo(r)
+            if (compare != 0) return compare
+        }
+        return 0
+    }
 
     private fun findPom(roots: List<File>, key: Key, version: String): File? {
         val relative = "${key.group.replace('.', '/')}/${key.artifact}/$version/${key.artifact}-$version.pom"
@@ -293,7 +367,7 @@ object OfflineMavenResolver {
             val file = File(root, relative)
             if (file.isFile) return file
         }
-        // Some POMs use packaging "jar" but only an AAR is present in the offline repo.
+
         if (extension == "jar") {
             val aar = File(roots[0], "${key.group.replace('.', '/')}/${key.artifact}/$version/${key.artifact}-$version.aar")
             if (aar.isFile) return aar
@@ -395,7 +469,7 @@ object OfflineMavenResolver {
             val bomManagement = dependencyManagementIndex(bom, roots, cache, depth + 1)
             for (entry in bomManagement.values) out += entry
         }
-        // Later entries override earlier ones, as in Maven dependencyManagement.
+
         val indexed = LinkedHashMap<Key, RawDependency>()
         for (entry in out) indexed[Key(entry.group, entry.artifact)] = entry
         return indexed.values.toList()
@@ -508,7 +582,7 @@ object OfflineMavenResolver {
         return current
     }
 
-    /** Unpacks a local project AAR outside a Maven repository (libs directory). */
+
     fun unpackLocalAar(aar: File, workDir: File, index: Int): ResolvedArtifact {
         if (!aar.isFile) throw ResolutionException("Локальный AAR не найден: ${aar.path}")
         val target = File(workDir, "local-aar-$index").apply { mkdirs() }
@@ -575,7 +649,7 @@ object OfflineMavenResolver {
             jniRoot.listFiles { f -> f.isDirectory }?.sortedBy { it.name }?.forEach { abiDir ->
                 val names = abiDir.listFiles()?.joinToString { it.name }.orEmpty()
                 if (names.isNotBlank()) {
-                    // Multiple AARs can contribute different .so files to one ABI. Extract to per-ABI merge dir.
+
                     val merged = File(aarRoot, "jni-merged/$abiDir.name").apply { mkdirs() }
                     abiDir.listFiles()?.forEach { so ->
                         if (so.isFile) so.copyTo(File(merged, so.name), overwrite = true)

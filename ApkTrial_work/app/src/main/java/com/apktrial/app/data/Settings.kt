@@ -33,7 +33,7 @@ class SettingsRepository(private val context: Context) {
     }
     val animationsEnabled: Flow<Boolean> = context.dataStore.data.map { it[Keys.ANIMATIONS_ENABLED] ?: true }
     val smartLogFilterEnabled: Flow<Boolean> = context.dataStore.data.map { it[Keys.SMART_LOG_FILTER] ?: true }
-    /** По умолчанию сборка идёт через GitHub: локальный режим требует toolchain на устройстве. */
+
     val buildMode: Flow<BuildMode> = context.dataStore.data.map {
         val raw = it[Keys.BUILD_MODE] ?: BuildMode.GITHUB.name
         try { BuildMode.valueOf(raw) } catch (_: Exception) { BuildMode.GITHUB }

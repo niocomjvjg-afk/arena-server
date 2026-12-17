@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(nativehelper C)
+add_library(nativehelper SHARED nativehelper.c)
+target_include_directories(nativehelper PRIVATE include)
+target_compile_definitions(nativehelper PRIVATE NATIVE_HELPER=1)
+target_link_libraries(nativehelper log)

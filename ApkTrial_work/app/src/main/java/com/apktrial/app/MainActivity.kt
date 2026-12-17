@@ -25,29 +25,18 @@ import com.apktrial.app.ui.BgLight
 import com.apktrial.app.ui.MainScreen
 import com.apktrial.app.ui.MainViewModel
 
-/**
- * ПОЛНОЭКРАННЫЙ IMMERSIVE РЕЖИМ.
- *
- * Статус-бар и навигационная панель полностью скрыты через
- * WindowInsetsControllerCompat с поведением BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE:
- * панели прячутся сразу при старте и при каждом возврате фокуса на Activity,
- * а свайпом от края экрана пользователь может временно их вызвать
- * (стандартное системное поведение), после чего они снова скрываются.
- */
+
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
-    /** Прячет статус-бар и навигацию; свайп от края показывает их на короткое время. */
+
     private fun hideSystemBars() {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.hide(WindowInsetsCompat.Type.systemBars())
     }
 
-    /**
-     * Просит систему использовать режим экрана с максимальной частотой обновления
-     * (120 или 240 Гц), сохраняя текущее разрешение. Если устройство не отдаёт режимы, остаётся системный выбор.
-     */
+
     @Suppress("DEPRECATION")
     private fun preferHighRefreshRate() {
         try {
@@ -60,7 +49,7 @@ class MainActivity : ComponentActivity() {
             params.preferredDisplayModeId = best.modeId
             window.attributes = params
         } catch (_: Exception) {
-            // Режимы недоступны на этом устройстве: используем системный выбор.
+
         }
     }
 
@@ -91,8 +80,8 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = false
         }
         hideSystemBars()
-        // Смена режима экрана и запрос разрешения — после первого кадра: иначе система
-        // перестраивает окно прямо во время запуска и вход в приложение задерживается.
+
+
         window.decorView.post {
             preferHighRefreshRate()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

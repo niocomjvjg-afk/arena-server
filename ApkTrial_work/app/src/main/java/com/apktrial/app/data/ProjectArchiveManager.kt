@@ -6,7 +6,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
-/** Reads and edits actual Android project files; no sidecar marker files are used. */
+
 object ProjectArchiveManager {
     data class Metadata(
         val appName: String = "",
@@ -121,7 +121,7 @@ object ProjectArchiveManager {
         return Metadata(appName, appId, versionName, versionCode)
     }
 
-    /** Returns a changed ZIP only after a valid standard Gradle project has been verified. */
+
     fun configure(zipBytes: ByteArray, config: Configuration): ByteArray {
         val validation = validate(zipBytes)
         require(validation.valid) { validation.message }

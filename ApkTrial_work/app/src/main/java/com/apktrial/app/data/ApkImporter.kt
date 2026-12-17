@@ -7,20 +7,7 @@ import java.nio.ByteOrder
 import java.security.MessageDigest
 import java.util.zip.ZipFile
 
-/**
- * Распаковка APK в папку проекта внутри ApkTrial Workspace/Unpacked.
- *
- * Что делает:
- *  - сохраняет все файлы APK без изменений в original/ (включая classes*.dex и res/);
- *  - декодирует бинарный AndroidManifest.xml в обычный текстовый XML;
- *  - пишет SHA256SUMS.txt и provenance.json — хэши каждого файла и APK целиком,
- *    чтобы позже можно было проверить, что проект соответствует исходному APK.
- *
- * Чего НЕ делает: не превращает classes*.dex в smali или Java. Такое декомпилирование
- * требует отдельного движка (baksmali / jadx) и отдельной проверки повторной сборки.
- * Поэтому результат — это точная распаковка и основа для анализа, а не готовый
- * исходный код, который гарантированно соберётся в тот же APK.
- */
+
 object ApkImporter {
 
     data class UnpackResult(
@@ -79,7 +66,7 @@ object ApkImporter {
                             }
                         }
                     }
-                    
+
                     val hash = entryDigest.digest().joinToString("") { "%02x".format(it) }
                     sums.append(hash).append("  ").append(entry.name).append('\n')
                     entries.add(mapOf("path" to entry.name, "size" to target.length(), "sha256" to hash))
@@ -116,8 +103,7 @@ object ApkImporter {
                 """.trimIndent() + "\n"
             )
 
-            // Publish the new directory only after every file and checksum was written.
-            // Keep the previous import until the replacement directory is ready.
+
             val backupDir = File(rootCanonical, ".${projectDir.name}.previous-${System.nanoTime()}")
             val hadPrevious = projectDir.exists()
             if (hadPrevious && !projectDir.renameTo(backupDir)) {
@@ -135,7 +121,7 @@ object ApkImporter {
         }
     }
 
-    /** Защита от zip-slip: имя записи не может выйти за пределы папки original/. */
+
     private fun safeChild(dir: File, entryName: String): File? {
         val normalized = entryName.replace('\\', '/')
         if (normalized.isBlank() || normalized.startsWith('/') || Regex("""^[A-Za-z]:""").containsMatchIn(normalized)) return null
@@ -162,11 +148,7 @@ object ApkImporter {
     private const val MAX_ENTRY_BYTES = 512L * 1024L * 1024L
     private const val MAX_TOTAL_UNPACKED_BYTES = 1024L * 1024L * 1024L
 
-    /**
-     * Декодер бинарного Android XML (AXML) в текст.
-     * Формат: заголовок, таблица строк (UTF-8 или UTF-16), узлы начала/конца
-     * пространства имён и элемента, атрибуты с типизированными значениями.
-     */
+
     private object AxmlDecoder {
         private const val RES_XML_TYPE = 0x0003
         private const val RES_STRING_POOL = 0x0001
@@ -187,8 +169,8 @@ object ApkImporter {
             require(u16(buf, 0) == RES_XML_TYPE) { "Not a binary XML file" }
             var pos = u16(buf, 2)
             var strings: List<String> = emptyList()
-            val pendingNs = ArrayList<Pair<String, String>>()   // prefix to uri, ждут первого элемента
-            val activeNs = ArrayList<Pair<String, String>>()    // все открытые пространства имён
+            val pendingNs = ArrayList<Pair<String, String>>()
+            val activeNs = ArrayList<Pair<String, String>>()
             val out = StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n")
             var depth = 0
             val names = ArrayList<String>()
@@ -268,7 +250,7 @@ object ApkImporter {
 
         private fun readUtf8(buf: ByteBuffer, start: Int): String {
             var p = start
-            p = skipLength8(buf, p)            // длина в символах — не нужна для декодирования
+            p = skipLength8(buf, p)
             val byteLen = readLength8(buf, p)
             p = skipLength8(buf, p)
             val data = ByteArray(byteLen) { i -> buf.get(p + i) }

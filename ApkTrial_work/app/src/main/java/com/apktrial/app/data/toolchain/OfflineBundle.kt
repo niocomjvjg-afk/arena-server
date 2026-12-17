@@ -5,11 +5,7 @@ import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
 
-/**
- * Проверка офлайн-пакета инструментов. Пакет ставится один раз; при каждом запуске
- * сборки SHA-256 каждого файла сверяется с PACK_MANIFEST.json, и повреждённый файл
- * не используется (вместо тихой ошибки компиляции).
- */
+
 object OfflineBundle {
     const val DIR_NAME = "kotlin-toolchain"
     const val MANIFEST = "PACK_MANIFEST.json"
@@ -18,7 +14,7 @@ object OfflineBundle {
 
     fun dir(context: Context): File = File(context.filesDir, DIR_NAME)
 
-    /** Пустой список — пакет целый. Иначе перечислены файлы с проблемами. */
+
     fun verify(context: Context): List<Problem> {
         val base = dir(context)
         val manifest = File(base, MANIFEST)

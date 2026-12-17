@@ -10,7 +10,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
-/** Растягивает окно диалога на весь экран. Вызывать только внутри Dialog { }. */
+
 @Composable
 internal fun FullScreenDialogWindow() {
     val view = LocalView.current

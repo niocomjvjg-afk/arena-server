@@ -1,4 +1,5 @@
 import com.apktrial.app.data.toolchain.ApkValidator
+import com.apktrial.app.data.toolchain.NativeBuildSupport
 import com.apktrial.app.data.toolchain.OfflineMavenResolver
 import com.apktrial.app.data.toolchain.ProjectAnalyzer
 import java.io.ByteArrayOutputStream
@@ -80,7 +81,7 @@ fun aarWith(file: File, className: String, res: Boolean = true, assets: Boolean 
     }
 }
 
-/** Builds a minimal aligned ZIP (stored entries) for ApkValidator tests. */
+
 fun buildTestApk(file: File, dexMagic: ByteArray = "dex\n035\u0000".toByteArray(Charsets.ISO_8859_1), broken: Boolean = false) {
     file.parentFile?.mkdirs()
     val records = mutableListOf<Pair<String, ByteArray>>()
@@ -132,13 +133,13 @@ fun main(args: Array<String>) {
     }
     val projectRoot = File(args.getOrNull(1) ?: ".")
 
-    // 1. ProjectAnalyzer: Java-only fixture
+
     val fixture = File(projectRoot, "tests/fixtures/java-only-project")
     val report = ProjectAnalyzer.analyze(fixture)
     check("ProjectAnalyzer: Java-only распознан", report.structurallyValid && report.language == ProjectAnalyzer.Language.JAVA && report.javaFiles == 1, report.summary())
     check("ProjectAnalyzer: Java subset поддержан", report.hasJavaOnlyCompileSubset, report.summary())
 
-    // 2. Kotlin project analysis
+
     val ktProject = File(work, "kt-project").apply { mkdirs() }
     writeText(File(ktProject, "gradlew"), "#!/bin/sh")
     writeText(File(ktProject, "settings.gradle"), "include ':app'\n")
@@ -148,7 +149,7 @@ fun main(args: Array<String>) {
     val ktReport = ProjectAnalyzer.analyze(ktProject)
     check("ProjectAnalyzer: Kotlin распознан", ktReport.language == ProjectAnalyzer.Language.KOTLIN && !ktReport.hasJavaOnlyCompileSubset)
 
-    // 3. OfflineMavenResolver: BOM + transitive + exclusion + AAR + conflict
+
     val repo = File(work, "repo")
     fun pom(path: String, group: String, artifact: String, version: String, packaging: String = "jar",
             deps: String = "", depMgmt: String = "", parent: String = "", props: String = "") {
@@ -193,24 +194,53 @@ fun main(args: Array<String>) {
     check("Maven: SHA-256 записан", resolved.artifacts.all { it.sha256.length == 64 })
     check("Maven: конфликт версий обнаружен", resolved.warnings.any { it.contains("Конфликт версий") }, resolved.warnings.toString())
 
-    // exclusions
+
     val requests2 = listOf(OfflineMavenResolver.Request("com.test", "lib", "2.0", "implementation", setOf("com.test:excluded")))
     val excluded = OfflineMavenResolver.resolve(listOf(repo), requests2, File(work, "resolve2"))
     check("Maven: exclusion работает", excluded.artifacts.none { it.artifact == "excluded" })
     check("Maven: test scope пропущен", excluded.artifacts.none { it.artifact == "testonly" })
 
-    // missing dependency
+
     expectFailure("Maven: отсутствующая зависимость — ошибка") {
         OfflineMavenResolver.resolve(listOf(repo), listOf(OfflineMavenResolver.Request("com.test", "missing", "1.0")), File(work, "resolve3"))
     }
-    // sha256 sidecar mismatch
+
     writeText(File(repo, "com/test/trans/3.0/trans-3.0.jar.sha256"), "0".repeat(64) + "  trans-3.0.jar")
     expectFailure("Maven: SHA-256 sidecar mismatch — ошибка") {
         OfflineMavenResolver.resolve(listOf(repo), listOf(OfflineMavenResolver.Request("com.test", "trans", "3.0")), File(work, "resolve4"))
     }
     File(repo, "com/test/trans/3.0/trans-3.0.jar.sha256").delete()
 
-    // 4. ApkValidator
+    pom("com/test/dyn/1.0/dyn-1.0.pom", "com.test", "dyn", "1.0", "jar")
+    jarWithClass(File(repo, "com/test/dyn/1.0/dyn-1.0.jar"), "com.test.Dyn")
+    pom("com/test/dyn/1.2/dyn-1.2.pom", "com.test", "dyn", "1.2", "jar")
+    jarWithClass(File(repo, "com/test/dyn/1.2/dyn-1.2.jar"), "com.test.Dyn")
+    pom("com/test/dyn/2.0/dyn-2.0.pom", "com.test", "dyn", "2.0", "jar")
+    jarWithClass(File(repo, "com/test/dyn/2.0/dyn-2.0.jar"), "com.test.Dyn")
+    val dynamicResolved = OfflineMavenResolver.resolve(
+        listOf(repo), listOf(OfflineMavenResolver.Request("com.test", "dyn", "1.+")), File(work, "resolve-dyn")
+    )
+    check("Maven: динамическая версия 1.+ выбрала 1.2",
+        dynamicResolved.artifacts.any { it.version == "1.2" } && dynamicResolved.warnings.any { it.contains("1.+") },
+        dynamicResolved.artifacts.joinToString { "${it.artifact}:${it.version}" })
+    val latestResolved = OfflineMavenResolver.resolve(
+        listOf(repo), listOf(OfflineMavenResolver.Request("com.test", "dyn", "latest.release")), File(work, "resolve-latest")
+    )
+    check("Maven: latest.release выбрал 2.0", latestResolved.artifacts.any { it.version == "2.0" },
+        latestResolved.artifacts.joinToString { "${it.artifact}:${it.version}" })
+    check("Maven: конфигурации ksp/kapt распознаются как processor classpath",
+        OfflineMavenResolver.isProcessorConfiguration("ksp") &&
+            OfflineMavenResolver.isProcessorConfiguration("kapt") &&
+            OfflineMavenResolver.isProcessorConfiguration("annotationProcessor") &&
+            !OfflineMavenResolver.isProcessorConfiguration("implementation") &&
+            !OfflineMavenResolver.isProcessorConfiguration("testKapt"))
+    val processorResolved = OfflineMavenResolver.resolve(
+        listOf(repo), listOf(OfflineMavenResolver.Request("com.test", "dyn", "1.0", "ksp")), File(work, "resolve-proc")
+    )
+    check("Maven: ksp-запрос разрешается в classpath процессоров",
+        processorResolved.classpath.any { it.name == "dyn-1.0.jar" }, processorResolved.classpath.toString())
+
+
     val goodApk = File(work, "good.apk")
     buildTestApk(goodApk)
     val good = ApkValidator.validate(goodApk)
@@ -227,7 +257,7 @@ fun main(args: Array<String>) {
     check("APK: повреждённый ZIP отклонён", !ApkValidator.validate(corrupt).valid)
     val multidexApk = File(work, "multidex.apk")
     buildTestApk(multidexApk)
-    // Append classes2.dex via a tiny stored ZIP rebuild is covered by LocalBuildEngine; structural multidex checked on device tests.
+
 
     val fx = File(projectRoot, "tests/fixtures")
     val ktOnly = ProjectAnalyzer.analyze(File(fx, "kotlin-only"))
@@ -239,7 +269,7 @@ fun main(args: Array<String>) {
     val androidx = ProjectAnalyzer.analyze(File(fx, "androidx"))
     check("Fixture androidx: Maven-зависимость найдена", androidx.dependencies.any { it.notation == "androidx.core:core:1.12.0" }, androidx.summary())
 
-    // 5. Different project structures, version catalog, multi-module, plain project
+
     val plain = ProjectAnalyzer.analyze(File(fx, "plain-no-gradle"))
     check("Structure: проект без gradle/ gradlew распознан",
         plain.structurallyValid && plain.language == ProjectAnalyzer.Language.JAVA &&
@@ -250,11 +280,53 @@ fun main(args: Array<String>) {
     val multi = ProjectAnalyzer.analyze(File(fx, "multimodule-catalog"))
     val multiDeps = multi.dependencies.map { it.notation }.toSet()
     val libModule = multi.androidModules.firstOrNull { it.relativePath == "lib" }
-    check("Structure: multi-module app + library, тесты исключены из исходников",
-        multi.structurallyValid && multi.javaFiles == 2 && multi.kotlinFiles == 0 &&
-            multi.modules.containsAll(listOf("app", "lib")) &&
-            multi.applicationModule?.relativePath == "app" && libModule != null && !libModule.isApplication,
+    val featureModule = multi.androidModules.firstOrNull { it.relativePath == "feature" }
+    check("Structure: multi-module app + library + dynamic feature, тесты исключены из исходников",
+        multi.structurallyValid && multi.javaFiles == 3 && multi.kotlinFiles == 0 &&
+            multi.modules.containsAll(listOf("app", "lib", "feature")) &&
+            multi.applicationModule?.relativePath == "app" && libModule != null && !libModule.isApplication &&
+            featureModule != null && featureModule.isDynamicFeature && !featureModule.isApplication,
         multi.summary())
+    check("KSP/KAPT, NDK/CMake, dynamic feature, includeBuild больше не отклоняются",
+        multi.unsupported.none {
+            it.contains("KSP") || it.contains("NDK") || it.contains("CMake") ||
+                it.contains("dynamic") || it.contains("includeBuild") || it.contains("Динамические")
+        }, multi.unsupported.toString())
+    check("KSP/KAPT зависимости распознаны",
+        multi.dependencies.any { it.configuration == "ksp" && it.notation == "com.example:auto:2.0" } &&
+            multi.dependencies.any { it.configuration == "kapt" && it.notation == "com.example:legacy:1.5" },
+        multi.dependencies.joinToString { "${it.configuration}:${it.notation}" })
+    val nativeConfig = multi.nativeConfig
+    check("NDK/CMake config: path, abiFilters, ndkVersion",
+        nativeConfig.hasNativeBuild &&
+            nativeConfig.cmakePaths.any { it.endsWith("src/main/cpp/CMakeLists.txt") } &&
+            nativeConfig.abiFilters == listOf("arm64-v8a") &&
+            nativeConfig.ndkVersion == "26.1.10909125",
+        nativeConfig.toString())
+    check("includeBuild: build.gradle вложенной сборки прочитан",
+        multi.gradleFiles.any { it.startsWith("shared/") }, multi.gradleFiles.toString())
+    val cmakeModel = NativeBuildSupport.parseCmake(
+        File(projectRoot, "tests/fixtures/multimodule-catalog/app/src/main/cpp/CMakeLists.txt")
+    )
+    val cmakeLib = cmakeModel.libraries.firstOrNull { it.name == "nativehelper" }
+    check("CMake: add_library и параметры разобраны",
+        cmakeLib != null && cmakeLib.type == "SHARED" && cmakeLib.sources.any { it.endsWith("nativehelper.c") } &&
+            cmakeLib.includeDirs.any { it.endsWith("include") } && cmakeLib.definitions.contains("NATIVE_HELPER=1") &&
+            cmakeLib.linkLibraries.contains("log"),
+        cmakeModel.toString())
+    val nativePrepared = NativeBuildSupport.prepare(
+        moduleRoots = listOf(File(fx, "multimodule-catalog/app")),
+        config = nativeConfig,
+        jniLibSourceDirs = listOf(File(fx, "multimodule-catalog/app/src/main/jniLibs")),
+        aarJniDirs = emptyList(),
+        workDir = File(work, "native-prepare"),
+        minSdk = 24,
+        ndkDir = null,
+        log = {}
+    )
+    check("NDK/CMake: предсобранная .so найдена без NDK",
+        nativePrepared.compiledLibDirs.isEmpty() && nativePrepared.abiFilters == setOf("arm64-v8a"),
+        nativePrepared.toString())
     check("Catalog: версии AGP/Kotlin/SDK и зависимости из libs.versions.toml",
         multi.agp == "8.2.0" && multi.kotlinPlugin == "1.9.0" &&
             multi.compileSdk == 34 && multi.minSdk == 24 && multi.targetSdk == 34 &&

@@ -78,16 +78,15 @@ private fun localizeRemoteStatus(value: String): String {
 fun MainScreen(vm: MainViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    
+
     val language by vm.settings.language.collectAsState(initial = null)
     val themeMode by vm.settings.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
     val animationsEnabled by vm.settings.animationsEnabled.collectAsState(initial = true)
 
-    // Render immediately with a safe fallback instead of returning an empty first frame
-    // while DataStore emits the persisted language; this avoids a visible splash-to-UI jump.
+
     val savedLanguage = language ?: Language.RU
     I18n.setLanguage(savedLanguage)
-    
+
     var screenState by remember { mutableStateOf(Screen.LIST) }
 
     val apks by vm.apks.collectAsState()
@@ -131,14 +130,8 @@ fun MainScreen(vm: MainViewModel) {
     val bg = if (isLight) BgLight else BgDark
 
     Box(modifier = Modifier.fillMaxSize().background(bg)) {
-        // Раньше переход был на tween(220) и ощущался с задержкой перед стартом
-        // анимации (нажал — и почти полсекунды ничего не происходит, пока не
-        // сработает press-эффект кнопки + сама 220мс анимация). Сократили до 120мс
-        // и убрали лишний сдвиг по X, чтобы экран настроек открывался сразу же.
-        // Переход между экранами: мягкое появление с небольшим сдвигом снизу (ease-out),
-        // уход — короткое затухание. Без резкого старта.
-        // Контейнер занимает весь экран и имеет фон темы: во время перехода главный экран
-        // не просвечивает сквозь открывающийся экран.
+
+
         AnimatedContent(
             modifier = Modifier.fillMaxSize().background(bg),
             targetState = screenState,
@@ -392,13 +385,12 @@ private fun ListScreenContent(
     var showAiAssistant by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Top bar — отступ под статус-бар (edge-to-edge, панель прозрачная поверх контента)
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                // safeDrawing = статус-бар + вырез камеры. Верх панели поднят почти вплотную,
-                // но ниже этих зон, поэтому логотип и кнопки не залезают под фронтальную камеру.
-                // Сверху отступ не нужен: статус-бар скрыт, верх панели идёт до края экрана.
+
+
                 .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
                 .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -407,11 +399,10 @@ private fun ListScreenContent(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(androidx.compose.ui.res.stringResource(com.apktrial.app.R.string.app_name), color = textPrimary, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
             }
-            
+
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Кнопка обновления списка — единственная кнопка, которая крутится
-                // во время подтягивания APK с GitHub. Кнопка "Собрать APK" при этом
-                // никогда не меняется (см. AnimatedButton ниже — там нет вращения).
+
+
                 val refreshRotation = remember { Animatable(0f) }
                 LaunchedEffect(loadingRemote, animationsEnabled) {
                     if (loadingRemote && animationsEnabled) {
@@ -446,7 +437,7 @@ private fun ListScreenContent(
                     }
                 }
 
-                // Styled Settings Button in the top right corner
+
                 AnimatedSurfaceButton(
                     onClick = { showAiAssistant = true },
                     modifier = Modifier.size(44.dp),
@@ -471,7 +462,7 @@ private fun ListScreenContent(
             }
         }
 
-        // Selection Section
+
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
             AnimatedSurfaceButton(
                 onClick = onPickZip,
@@ -488,7 +479,7 @@ private fun ListScreenContent(
             }
         }
 
-        // ApkTrial Workspace: проекты читаются из локальной папки сразу при запуске.
+
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -550,10 +541,7 @@ private fun ListScreenContent(
 
         Spacer(Modifier.height(12.dp))
 
-        // Статус фоновой загрузки списка с GitHub — показывается отдельной
-        // тонкой строкой и НИКОГДА не задевает консоль сборки/кнопку "Собрать
-        // APK" (buildState для этого больше не используется, см. remoteStatus
-        // в ViewModel). Показываем только когда реальная сборка не идёт.
+
         if (remoteStatus.isNotBlank() && buildState.status == BuildStatus.IDLE) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
@@ -565,7 +553,7 @@ private fun ListScreenContent(
             }
         }
 
-        // Тонкая полоска вместо крутящейся иконки: видна только пока список тянется с GitHub.
+
         if (loadingRemote) {
             androidx.compose.material3.LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp),
@@ -574,11 +562,7 @@ private fun ListScreenContent(
             )
         }
 
-        // APK List — загрузка с GitHub идёт в фоне и никогда не блокирует список
-        // и не блокирует кнопку "Собрать APK": пользователь может начать сборку
-        // в любой момент, даже пока обновляется список готовых APK.
-        // Три состояния списка (загрузка / пусто / есть APK) сменяют друг друга плавно,
-        // а не резким скачком. Ключ перехода — само состояние, а не список целиком.
+
         val listPhase = when {
             apks.isEmpty() && loadingRemote -> ListPhase.LOADING
             apks.isEmpty() -> ListPhase.EMPTY
@@ -630,14 +614,12 @@ private fun ListScreenContent(
             }
         }
 
-        // Console / Status
+
         if (buildState.status != BuildStatus.IDLE || selectedZip != null) {
             ConsolePanel(vm, buildState, selectedZip, onClearZip, textPrimary, textSecondary, surfaceElevated, animationsEnabled)
         }
 
-        // Build Button — отступ под навигационную панель (edge-to-edge).
-        // Во время сборки кнопка просто ждёт (без крутящейся анимации) — единственная
-        // анимация теперь только press-эффект нажатия самой кнопки.
+
         AnimatedButton(
             onClick = onCreateApk,
             enabled = buildState.status in listOf(BuildStatus.IDLE, BuildStatus.FAILED, BuildStatus.SUCCESS),
@@ -681,12 +663,7 @@ private fun ListScreenContent(
     }
 }
 
-/**
- * Изолированный composable для текста кнопки во время сборки: подписывается
- * на elapsedSeconds напрямую из ViewModel, поэтому тик раз в секунду
- * пересобирает только эту маленькую надпись, а не весь экран целиком.
- * Это устраняет подлагивание анимаций во время сборки APK.
- */
+
 @Composable
 private fun BuildingButtonLabel(vm: MainViewModel, message: String) {
     val elapsedSeconds by vm.elapsedSeconds.collectAsState()
@@ -703,7 +680,7 @@ private fun BuildingButtonLabel(vm: MainViewModel, message: String) {
     )
 }
 
-/** Изолированный таймер консоли — тик раз в секунду не трогает остальной экран. */
+
 @Composable
 private fun ConsoleTimerText(vm: MainViewModel, textSecondary: Color) {
     val elapsedSeconds by vm.elapsedSeconds.collectAsState()
@@ -723,7 +700,7 @@ fun ConsolePanel(vm: MainViewModel, buildState: com.apktrial.app.data.BuildState
         BuildStatus.SUCCESS -> SuccessGreen
         else -> PurpleAccent
     }
-    // Цвет точки плавно меняется при переходе между статусами, а не скачком.
+
     val dotColor by androidx.compose.animation.animateColorAsState(
         targetValue = targetColor,
         animationSpec = motion(animationsEnabled, ColorChange),
@@ -765,8 +742,8 @@ fun ConsolePanel(vm: MainViewModel, buildState: com.apktrial.app.data.BuildState
             Row(verticalAlignment = Alignment.Top) {
                 Box(modifier = Modifier.padding(top = 4.dp).size(8.dp).clip(RoundedCornerShape(4.dp)).background(dotColor))
                 Spacer(Modifier.width(8.dp))
-                // Для ошибок показываем полный лог со скроллом (не обрезаем текст),
-                // чтобы причину сбоя было видно прямо в приложении, без похода на GitHub.
+
+
                 if (status == BuildStatus.FAILED) {
                     val clipboard = LocalClipboardManager.current
                     val errorText = localizeRemoteStatus(buildState.message.ifBlank { I18n.get("error_generic") })
@@ -803,7 +780,7 @@ fun ConsolePanel(vm: MainViewModel, buildState: com.apktrial.app.data.BuildState
                         )
                     }
                 } else {
-                    // Смена текста статуса плавно сменяется (вверх-вниз + затухание), а не моргает.
+
                     AnimatedContent(
                         targetState = statusText,
                         modifier = Modifier.weight(1f),
@@ -827,7 +804,7 @@ fun ConsolePanel(vm: MainViewModel, buildState: com.apktrial.app.data.BuildState
                     ConsoleTimerText(vm = vm, textSecondary = textSecondary)
                 }
             }
-            // Реальные этапы локальной сборки: статус каждого этапа без фиктивных процентов.
+
             if (buildState.stages.isNotEmpty()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
                     buildState.stages.forEach { stage ->
@@ -859,7 +836,7 @@ fun ConsolePanel(vm: MainViewModel, buildState: com.apktrial.app.data.BuildState
                     }
                 }
             }
-            // Полоса показывается во время работы: реальный процент из этапов сборки.
+
             AnimatedVisibility(
                 visible = inProgress,
                 enter = enterFade + expandVertically(animationSpec = motion(animationsEnabled, SizeStd)),
@@ -955,9 +932,9 @@ fun ApkCard(
                     Icon(Icons.Outlined.Delete, contentDescription = I18n.get("delete"), tint = textSecondary)
                 }
             }
-            
+
             Spacer(Modifier.height(12.dp))
-            
+
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AnimatedButton(
                     onClick = onInstall,
@@ -966,15 +943,11 @@ fun ApkCard(
                 ) {
                     Icon(Icons.Filled.InstallMobile, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    // Раньше был жёстко зашит русский текст "Установить" — не переводился,
-                    // а на длинных переводах (fr/de/es) слово не помещалось в кнопку и
-                    // обрезалось (softWrap=false просто выталкивал лишние буквы за пределы
-                    // кнопки, не уменьшая шрифт). Заменили на автоуменьшение кегля через
-                    // BasicText+autoSize из foundation — работает в любой версии Compose,
-                    // без зависимости от material3 1.4+.
+
+
                     AutoSizeButtonText(I18n.get("install"), maxFontSize = 12.sp, minFontSize = 9.sp, bold = true)
                 }
-                
+
                 val interactionSource = remember { MutableInteractionSource() }
                 val isPressed by interactionSource.collectIsPressedAsState()
                 val scale by animateFloatAsState(
@@ -1041,7 +1014,7 @@ fun EmptyState(textSecondary: Color) {
 
 @Composable
 fun LoadingState(textSecondary: Color) {
-    // Без крутящейся анимации — анимация оставлена только на кнопке "Собрать APK".
+
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1162,25 +1135,25 @@ fun SettingsScreenContent(
     var selectedLang by remember(language) { mutableStateOf(language) }
     var selectedAnims by remember(anims) { mutableStateOf(anims) }
     var selectedSmartLogs by remember(smartLogs) { mutableStateOf(smartLogs) }
-    // Сборка только в облаке GitHub: старое сохранённое значение «на устройстве» игнорируем.
+
     var selectedBuildMode by remember(buildMode) { mutableStateOf(BuildMode.GITHUB) }
     var tokenField by remember(currentToken) { mutableStateOf(currentToken) }
     val panel = RoundedCornerShape(22.dp)
-    // Все семь языков, включая японский (раньше японского не было в выборе).
+
     val options = listOf(Language.EN, Language.RU, Language.FR, Language.DE, Language.ES, Language.ZH, Language.JA)
 
     Column(
         modifier = Modifier.fillMaxSize()
             .background(if (isLight) BgLight else BgDark)
-            // Статус-бар скрыт: вырез камеры сверху не добавляем, только по бокам и снизу.
+
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-            // Клавиатура уменьшает доступную высоту экрана, список настроек остаётся прокручиваемым.
+
             .imePadding()
             .padding(horizontal = 18.dp)
     ) {
         Row(
-            // Статус-бар скрыт в MainActivity, поэтому большой верхний inset не нужен.
-            // Оставляем только небольшой визуальный зазор от физического края экрана.
+
+
             modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -1291,8 +1264,8 @@ fun SettingsScreenContent(
                 )
             }
             item {
-                // Корзина: та же структура, что и блок точек восстановления — иконка слева,
-                // заголовок и статус, стрелка перехода. Всё целиком нажимается.
+
+
                 SettingsPanel(surfaceElevated, panel) {
                     SettingsNavRow(
                         icon = Icons.Outlined.DeleteSweep,
@@ -1319,7 +1292,7 @@ fun SettingsScreenContent(
                 }
             }
             item {
-                // Точки восстановления: такой же блок, как у корзины. Открывается отдельным меню.
+
                 SettingsPanel(surfaceElevated, panel) {
                     SettingsNavRow(
                         icon = Icons.Outlined.History,
@@ -1335,7 +1308,7 @@ fun SettingsScreenContent(
     }
 }
 
-/** Строка-переход: иконка слева, заголовок и статус, стрелка справа. Нажимается целиком. */
+
 @Composable
 private fun SettingsNavRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -1362,7 +1335,7 @@ private fun SettingsNavRow(
     }
 }
 
-/** Отдельный экран точек восстановления: список ZIP-снимков, восстановление, удаление, создание. */
+
 @Composable
 private fun SnapshotsScreenContent(
     vm: MainViewModel,
@@ -1381,7 +1354,7 @@ private fun SnapshotsScreenContent(
     Column(
         modifier = Modifier.fillMaxSize()
             .background(if (isLight) BgLight else BgDark)
-            // Статус-бар скрыт: вырез камеры сверху не добавляем, только по бокам и снизу.
+
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
             .padding(horizontal = 18.dp)
     ) {
@@ -1470,7 +1443,7 @@ private fun SnapshotsScreenContent(
     }
 }
 
-/** Чип проекта из ApkTrial Workspace. Нажатие выбирает проект для сборки. */
+
 @Composable
 private fun WorkspaceProjectChip(
     project: WorkspaceProject,
@@ -1555,7 +1528,7 @@ private fun SettingsToggleCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 SettingsHeading(title, textPrimary)
                 Text(description, color = textSecondary, fontSize = 12.sp, lineHeight = 17.sp)
-                // Подпись «Вкл/Выкл» (или режим логов) плавно сменяется при переключении.
+
                 AnimatedContent(
                     targetState = labelText,
                     transitionSpec = {
@@ -1602,7 +1575,7 @@ private fun TrashScreenContent(
             }
             IconButton(onClick = { vm.loadTrashProjects() }) { Icon(Icons.Filled.Refresh, contentDescription = I18n.get("update_versions"), tint = PurpleAccent) }
         }
-        // Пустая корзина уже показана по центру; сверху выводим только ошибки и статусы загрузки.
+
         if (status.isNotBlank() && status != I18n.get("trash_empty")) Text(status, color = textSecondary, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
         if (items.isEmpty()) {
             Column(Modifier.fillMaxWidth().weight(1f).padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -1654,11 +1627,7 @@ private fun TrashScreenContent(
     }
 }
 
-// Текст кнопки, который сам уменьшает кегль, если целое слово не влезает в
-// одну строку на выделенной ширине (актуально для длинных переводов install/
-// share на fr/de/es и т.п.). Не зависит от material3 1.4+ autoSize API —
-// сделан вручную поверх обычного Text + onTextLayout, чтобы работать в
-// текущей версии Compose BOM проекта.
+
 @Composable
 fun AutoSizeButtonText(
     text: String,
@@ -1676,7 +1645,7 @@ fun AutoSizeButtonText(
         maxLines = 1,
         softWrap = false,
         overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
-        // fillMaxWidth даёт тексту реальное ограничение по ширине: без него автоподгонка не срабатывает и текст обрезается.
+
         modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = if (readyToDraw) 1f else 0f },
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         onTextLayout = { result ->

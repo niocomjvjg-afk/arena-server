@@ -7,13 +7,7 @@ import java.io.File
 import java.io.PrintStream
 import java.util.zip.ZipFile
 
-/**
- * Первый шаг конвейера: проверить, что компилятор Kotlin запускается на телефоне и
- * компилирует один файл. Ничего больше не делает. Не проверено на устройстве.
- *
- * Компилятор вызывается через exec(), а не main(): main() завершает процесс через System.exit,
- * и приложение бы закрылось.
- */
+
 object KotlinProbe {
     private const val COMPILER_DEX = "kotlin-compiler-embeddable-1.9.0.dex.jar"
     private const val STDLIB_DEX = "kotlin-stdlib-1.9.0.dex.jar"

@@ -4,13 +4,7 @@ import java.io.File
 import java.io.ByteArrayInputStream
 import java.util.zip.ZipInputStream
 
-/**
- * Read-only Android project inspection. Does not execute Gradle scripts or access the network.
- * Supports different project structures: root module or app/ module, arbitrary module names,
- * Android library modules, Groovy and Kotlin DSL build files, version catalogs
- * (gradle/libs.versions.toml), local JAR/AAR files, custom source sets and plain
- * Android projects without Gradle scripts.
- */
+
 object ProjectAnalyzer {
     enum class Language { JAVA, KOTLIN, MIXED, NONE }
 
@@ -26,7 +20,8 @@ object ProjectAnalyzer {
         val relativePath: String,
         val manifest: String,
         val isApplication: Boolean,
-        val namespace: String? = null
+        val namespace: String? = null,
+        val isDynamicFeature: Boolean = false
     )
 
     data class Report(
@@ -52,7 +47,8 @@ object ProjectAnalyzer {
         val structurallyValid: Boolean,
         val hasJavaOnlyCompileSubset: Boolean,
         val androidModules: List<AndroidModule> = emptyList(),
-        val applicationModule: AndroidModule? = null
+        val applicationModule: AndroidModule? = null,
+        val nativeConfig: NativeBuildSupport.Config = NativeBuildSupport.Config()
     ) {
         fun summary(): String = buildString {
             appendLine("Язык: $language; Kotlin: $kotlinFiles; Java: $javaFiles")
@@ -74,7 +70,9 @@ object ProjectAnalyzer {
         "debugCompileOnly", "releaseCompileOnly", "debugRuntimeOnly", "releaseRuntimeOnly",
         "testImplementation", "androidTestImplementation", "testRuntimeOnly",
         "androidTestRuntimeOnly", "testCompileOnly", "androidTestCompileOnly",
-        "testApi", "androidTestApi", "debugImplementation", "profileImplementation"
+        "testApi", "androidTestApi", "debugImplementation", "profileImplementation",
+        "annotationProcessor", "kapt", "ksp", "debugAnnotationProcessor", "releaseAnnotationProcessor",
+        "debugKapt", "releaseKapt", "debugKsp", "releaseKsp"
     )
     private val coordinateRegex = Regex("""^([^:\s]+):([^:\s]+):([^:\s]+)$""")
     private val coordinateNoVersionRegex = Regex("""^([^:\s]+):([^:\s]+)$""")
@@ -99,10 +97,7 @@ object ProjectAnalyzer {
         val declared: Boolean
     )
 
-    /**
-     * Safely expands a selected project ZIP into cache, analyzes it, and always removes
-     * the temporary tree. Limits mirror ProjectArchiveManager's ZIP validation limits.
-     */
+
     fun analyzeZip(zipBytes: ByteArray, cacheDirectory: File): Report {
         require(zipBytes.isNotEmpty()) { "ZIP проекта пуст" }
         val staging = File(cacheDirectory, "project-analysis-${System.nanoTime()}")
@@ -154,10 +149,7 @@ object ProjectAnalyzer {
         }
     }
 
-    /**
-     * Finds the project root inside an extracted tree. The project does not need gradlew:
-     * settings.gradle, gradlew, AndroidManifest.xml or a single top-level folder are enough.
-     */
+
     fun findProjectRoot(staging: File): File {
         val root = staging.canonicalFile
         fun isSkipped(name: String) = name.startsWith(".") || name in setOf("build", "node_modules")
@@ -217,21 +209,36 @@ object ProjectAnalyzer {
     fun analyze(directory: File): Report {
         require(directory.isDirectory) { "Папка проекта не найдена: ${directory.path}" }
         val root = directory.canonicalFile
-        fun included(dir: File) = dir == root ||
-            (!dir.name.startsWith(".") && dir.name !in setOf("build", ".gradle", ".git", "node_modules", "buildSrc"))
 
-        val gradleFiles = root.walkTopDown().onEnter(::included)
-            .filter { it.isFile && (it.name == "build.gradle" || it.name == "build.gradle.kts") }
-            .toList().sortedBy { it.relativeTo(root).invariantSeparatorsPath }
         val settingsFiles = listOf(File(root, "settings.gradle"), File(root, "settings.gradle.kts"))
             .filter { it.isFile }
         val settings = settingsFiles.joinToString("\n") { it.readSafely() }
+        val warnings = linkedSetOf<String>()
+        val includedBuildDirs = parseIncludeBuilds(root, settings)
+        for (path in includeBuildPaths(settings)) {
+            if (includedBuildDirs.none { it == File(root, path).canonicalFile }) {
+                warnings += "includeBuild не найден: $path"
+            }
+        }
+        val scanRoots = (listOf(root) + includedBuildDirs).distinctBy { it.canonicalPath }
+        fun scan(base: File, predicate: (File) -> Boolean): List<File> =
+            base.walkTopDown().onEnter { dir ->
+                dir == base || (!dir.name.startsWith(".") && dir.name !in setOf("build", ".gradle", ".git", "node_modules", "buildSrc"))
+            }.filter(predicate).toList()
+        val gradleFiles = scanRoots.flatMap { base ->
+            scan(base) { it.isFile && (it.name == "build.gradle" || it.name == "build.gradle.kts") }
+        }.distinctBy { it.canonicalPath }.sortedBy { it.relativeTo(root).invariantSeparatorsPath }
+        val includedSettingsText = includedBuildDirs.joinToString("\n") { dir ->
+            listOf(File(dir, "settings.gradle"), File(dir, "settings.gradle.kts"))
+                .filter { it.isFile }.joinToString("\n") { it.readSafely() }
+        }
         val gradleText = gradleFiles.joinToString("\n") { it.readSafely() }
         val propertiesText = File(root, "gradle.properties").takeIf { it.isFile }?.readSafely().orEmpty()
-        val allText = "$settings\n$gradleText"
+        val allText = "$settings\n$includedSettingsText\n$gradleText"
 
-        val tomlFile = findVersionCatalog(root)
-        val catalog = if (tomlFile != null) parseCatalog(tomlFile.readSafely()) else Catalog(emptyMap(), emptyMap(), emptyMap(), emptyMap(), false)
+        val catalogFiles = (listOfNotNull(findVersionCatalog(root)) +
+            includedBuildDirs.mapNotNull { findVersionCatalog(it) }).distinctBy { it.canonicalPath }
+        val catalog = mergeCatalogs(catalogFiles.map { parseCatalog(it.readSafely()) })
         val properties = HashMap<String, String>()
         properties += parseKeyValues(propertiesText)
         properties += parseKeyValues(gradleText)
@@ -252,10 +259,10 @@ object ProjectAnalyzer {
             return result
         }
 
-        val sources = root.walkTopDown().onEnter(::included)
-            .filter { it.isFile && (it.extension.equals("kt", true) || it.extension.equals("java", true)) }
-            .filter { !isTestSourcePath(it.relativeTo(root).invariantSeparatorsPath) }
-            .toList()
+        val sources = scanRoots.flatMap { base ->
+            scan(base) { it.isFile && (it.extension.equals("kt", true) || it.extension.equals("java", true)) }
+                .filter { !isTestSourcePath(it.relativeTo(base).invariantSeparatorsPath) }
+        }.distinctBy { it.canonicalPath }
         val kt = sources.count { it.extension.equals("kt", true) }
         val java = sources.size - kt
         val language = when {
@@ -265,9 +272,9 @@ object ProjectAnalyzer {
             else -> Language.NONE
         }
 
-        val manifestFiles = root.walkTopDown().onEnter(::included)
-            .filter { it.isFile && it.name == "AndroidManifest.xml" }
-            .toList().sortedBy { it.relativeTo(root).invariantSeparatorsPath }
+        val manifestFiles = scanRoots.flatMap { base ->
+            scan(base) { it.isFile && it.name == "AndroidManifest.xml" }
+        }.distinctBy { it.canonicalPath }.sortedBy { it.relativeTo(root).invariantSeparatorsPath }
         val manifestText = manifestFiles.joinToString("\n") { it.readSafely() }
 
         val androidModules = discoverModules(root, manifestFiles)
@@ -339,29 +346,20 @@ object ProjectAnalyzer {
         val wrapper = File(root, "gradle/wrapper/gradle-wrapper.properties").takeIf { it.isFile }
             ?.readSafely()?.let { Regex("""gradle-([0-9][A-Za-z0-9.+-]*)-(?:bin|all)\.zip""").find(it)?.groupValues?.get(1) }
 
-        val jars = root.walkTopDown().onEnter(::included)
-            .filter { it.isFile && it.extension.equals("jar", true) }
-            .map { it.relativeTo(root).invariantSeparatorsPath }.toList()
-        val aars = root.walkTopDown().onEnter(::included)
-            .filter { it.isFile && it.extension.equals("aar", true) }
-            .map { it.relativeTo(root).invariantSeparatorsPath }.toList()
+        val jars = scanRoots.flatMap { base ->
+            scan(base) { it.isFile && it.extension.equals("jar", true) }
+        }.map { it.relativeTo(root).invariantSeparatorsPath }.distinct()
+        val aars = scanRoots.flatMap { base ->
+            scan(base) { it.isFile && it.extension.equals("aar", true) }
+        }.map { it.relativeTo(root).invariantSeparatorsPath }.distinct()
+        val nativeConfig = NativeBuildSupport.parseConfig(allText)
 
         val unsupported = linkedSetOf<String>()
-        val warnings = linkedSetOf<String>()
         if (gradleFiles.isEmpty() && manifestFiles.isEmpty()) {
             unsupported += "Не найден build.gradle/build.gradle.kts или AndroidManifest.xml"
         }
         if (manifestFiles.isEmpty()) unsupported += "Не найден AndroidManifest.xml"
         if (language == Language.NONE) unsupported += "Не найдены Java/Kotlin исходники"
-        if (Regex("""includeBuild\s*\(""").containsMatchIn(settings)) unsupported += "Composite build / includeBuild"
-        if (Regex("""com\.google\.devtools\.ksp|kotlin-kapt|id\s*\(?["']kotlin-kapt|kapt\s*\(""").containsMatchIn(allText))
-            unsupported += "KSP/KAPT annotation processing"
-        if (Regex("""externalNativeBuild|cmake\s*\{|ndkVersion|ndkBuild""").containsMatchIn(allText))
-            unsupported += "NDK/CMake native build"
-        if (Regex("""com\.android\.dynamic-feature""").containsMatchIn(allText))
-            unsupported += "Android dynamic-feature module"
-        if (Regex("""\d+\.\d+\.\+|latest\.(?:release|integration)""").containsMatchIn(allText))
-            unsupported += "Динамические версии зависимостей"
         if (dependencies.any { it.group == null }) {
             warnings += "Есть зависимости, не распознанные как обычные Maven-координаты"
         }
@@ -409,8 +407,32 @@ object ProjectAnalyzer {
             structurallyValid = valid,
             hasJavaOnlyCompileSubset = supported,
             androidModules = androidModules,
-            applicationModule = applicationModule
+            applicationModule = applicationModule,
+            nativeConfig = nativeConfig
         )
+    }
+
+    private fun includeBuildPaths(settings: String): List<String> =
+        Regex("""includeBuild\s*\(?\s*["']([^"']+)["']""").findAll(settings)
+            .map { it.groupValues[1] }.distinct().toList()
+
+    private fun parseIncludeBuilds(root: File, settings: String): List<File> =
+        includeBuildPaths(settings).map { File(root, it).canonicalFile }.filter { it.isDirectory }
+
+    private fun mergeCatalogs(catalogs: List<Catalog>): Catalog {
+        if (catalogs.isEmpty()) return Catalog(emptyMap(), emptyMap(), emptyMap(), emptyMap(), false)
+        if (catalogs.size == 1) return catalogs.first()
+        val versions = LinkedHashMap<String, String>()
+        val libraries = LinkedHashMap<String, String>()
+        val bundles = LinkedHashMap<String, List<String>>()
+        val plugins = LinkedHashMap<String, Pair<String, String?>>()
+        for (catalog in catalogs) {
+            catalog.versions.forEach { (key, value) -> versions.putIfAbsent(key, value) }
+            catalog.libraries.forEach { (key, value) -> libraries.putIfAbsent(key, value) }
+            catalog.bundles.forEach { (key, value) -> bundles.putIfAbsent(key, value) }
+            catalog.plugins.forEach { (key, value) -> plugins.putIfAbsent(key, value) }
+        }
+        return Catalog(versions, libraries, bundles, plugins, catalogs.any { it.declared })
     }
 
     private fun manifestsNotEmpty(files: List<File>): Boolean = files.isNotEmpty()
@@ -444,12 +466,14 @@ object ProjectAnalyzer {
             val gradleText = listOf("build.gradle", "build.gradle.kts")
                 .map { File(moduleDir, it) }
                 .firstOrNull { it.isFile }?.readSafely().orEmpty()
-            val isApplication = gradleText.contains("com.android.application") ||
-                gradleText.contains("com.android.dynamic-feature") ||
-                (gradleText.isBlank() && text.contains("<application"))
+            val dynamicFeature = gradleText.contains("com.android.dynamic-feature")
+            val isApplication = !dynamicFeature && (
+                gradleText.contains("com.android.application") ||
+                    (gradleText.isBlank() && text.contains("<application"))
+                )
             val namespace = Regex("""namespace\s*=?\s*["']([^"']+)["']""").find(gradleText)?.groupValues?.get(1)
                 ?: AndroidResourceCompiler.readPackageName(canonical)
-            result += AndroidModule(rel, manifestRel, isApplication, namespace)
+            result += AndroidModule(rel, manifestRel, isApplication, namespace, dynamicFeature)
         }
         val distinct = result.distinctBy { it.relativePath }
             .sortedWith(compareBy({ if (it.relativePath == "app") 0 else if (it.relativePath == ".") 1 else 2 }, { it.relativePath }))
@@ -619,7 +643,6 @@ object ProjectAnalyzer {
         for (match in aliasDependencyRegex.findAll(gradleText)) {
             val configuration = match.groupValues[1]
             if (configuration !in dependencyConfigurations) continue
-            if (configuration.contains("kapt") || configuration.contains("ksp")) continue
             val platform = match.groupValues[2].isNotBlank()
             val resolved = resolveAlias(match.groupValues[3])
             if (resolved.isEmpty()) {

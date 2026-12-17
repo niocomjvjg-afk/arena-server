@@ -2,19 +2,12 @@ package com.apktrial.app.ai
 
 import android.content.Context
 
-/**
- * Проверенные цены провайдеров. Каждая цена взята из официальной документации, а не из статей.
- * Модели без записи здесь не отправляются: иначе токены APK Trial не совпадали бы с реальной стоимостью.
- */
+
 object ApkPricing {
-    /**
-     * Стоимость одного токена APK Trial в USD = стоимость одного кредита Manus.
-     * $20 за 4000 кредитов (тарифы Standard и Pro Entry, сходится по нескольким источникам) → $0,005.
-     * Перед выпуском сверить на manus.im/pricing: курс зависит от этого значения.
-     */
+
     const val APK_TOKEN_USD = 0.005
 
-    /** Цены за 1 000 000 токенов в USD. */
+
     data class Price(val cacheMissPerM: Double, val cacheHitPerM: Double, val outputPerM: Double, val source: String)
 
     private val verified: Map<String, Price> = mapOf(
@@ -32,10 +25,7 @@ object ApkPricing {
 }
 
 object ApkTokens {
-    /**
-     * Списанные токены APK Trial за один запрос. Дробные значения сохраняются точно, без округления.
-     * Попадания в кэш провайдера считаются отдельно: DeepSeek отдаёт их в usage.prompt_cache_hit_tokens.
-     */
+
     fun cost(model: String, promptTokens: Long, completionTokens: Long, cacheHitTokens: Long): Double {
         val price = ApkPricing.price(model) ?: return 0.0
         val hit = cacheHitTokens.coerceIn(0L, promptTokens)
@@ -45,7 +35,7 @@ object ApkTokens {
     }
 }
 
-/** Данные о последнем успешном запросе: заполняет sendAiMessage, читает ход агента. */
+
 object AiUsageTracker {
     @Volatile var model: String = ""
     @Volatile var prompt: Long = 0L
@@ -62,12 +52,10 @@ object AiUsageTracker {
     }
 }
 
-/** Одна запись журнала: точные токены провайдера и списанные токены APK Trial. */
+
 data class ApkUsageEntry(val timeMillis: Long, val model: String, val prompt: Long, val completion: Long, val apk: Double)
 
-/**
- * Журнал расхода. Каждый успешный запрос записывается сразу. Остаток считается по журналу.
- */
+
 object ApkUsageLog {
     private const val FILE = "apk_usage.log"
 
@@ -96,9 +84,9 @@ object ApkUsageLog {
     }
 }
 
-/** Остаток токенов APK Trial. Лимит пока заглушка: настоящий лимит выдаёт сервер. */
+
 object ApkTokenStore {
-    /** Пока сервер не выдаёт токены, лимит нулевой. Его задаёт сервер, а не приложение. */
+
     const val TRIAL_LIMIT = 0.0
 
     fun used(context: Context): Double = ApkUsageLog.entries(context).sumOf { it.apk }
@@ -107,7 +95,6 @@ object ApkTokenStore {
 }
 
 
-/** Короткие числа для счётчика: 500, 1k, 1.5k, 10M, 1B, 1T. Дробная часть сохраняется до сотых. */
 object ApkNumberFormat {
     fun format(value: Double): String {
         val v = kotlin.math.abs(value)
@@ -124,10 +111,7 @@ object ApkNumberFormat {
     }
 }
 
-/**
- * Правило подтверждения цены: цена принимается, только если её подтвердили минимум два разных
- * доверенных источника, и значения совпадают в пределах допуска. Сбор цен из источников пока не подключён.
- */
+
 data class PriceQuote(val model: String, val usdPerMillion: Double, val source: String, val trusted: Boolean)
 
 object PriceConsensus {

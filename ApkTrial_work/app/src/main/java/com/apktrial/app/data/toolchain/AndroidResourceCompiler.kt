@@ -4,15 +4,7 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipFile
 
-/**
- * Real AAPT2 resource pipeline: `aapt2 compile` for each resource directory and
- * `aapt2 link` against android.jar and AndroidManifest.xml.
- *
- * The executable is the bundled ARM64 libaapt2.so (nativeLibraryDir) on Android.
- * On a host JVM the caller can pass a desktop aapt2 executable. This class never
- * imitates a successful run: a non-zero exit code or a missing output entry is an
- * error with the real tool output.
- */
+
 object AndroidResourceCompiler {
 
     class ResourceException(message: String) : Exception(message)
@@ -27,6 +19,7 @@ object AndroidResourceCompiler {
         val packageName: String? = null,
         val minSdk: Int = 24,
         val targetSdk: Int = 34,
+        val extraPackages: List<String> = emptyList(),
         val extraCompileArgs: List<String> = emptyList(),
         val extraLinkArgs: List<String> = emptyList()
     )
@@ -110,6 +103,11 @@ object AndroidResourceCompiler {
             "--target-sdk-version", options.targetSdk.toString(),
             "--auto-add-overlay"
         )
+        val extraPackages = options.extraPackages
+            .map { it.trim() }.filter { it.isNotEmpty() && it != packageName }.distinct()
+        if (extraPackages.isNotEmpty()) {
+            args += listOf("--extra-packages", extraPackages.joinToString(":"))
+        }
         for (assets in options.assetDirs) {
             if (assets.isDirectory) args += listOf("-A", assets.canonicalPath)
         }
@@ -184,7 +182,7 @@ object AndroidResourceCompiler {
         return link(aapt2, options, archives, log, timeoutSeconds)
     }
 
-    /** Runs the real executable and returns exit code with combined stdout/stderr. */
+
     fun runTool(executable: File, args: List<String>, timeoutSeconds: Long = 300): ToolRun {
         requireTool(executable)
         val command = ArrayList<String>(args.size + 1)
@@ -224,10 +222,7 @@ object AndroidResourceCompiler {
         return ToolRun(process.exitValue(), output.toString())
     }
 
-    /**
-     * Reads the package attribute from a text AndroidManifest.xml. Binary AXML
-     * manifests are rejected here; project sources must contain a text manifest.
-     */
+
     fun readPackageName(manifest: File): String? {
         val text = try {
             manifest.readText(Charsets.UTF_8)

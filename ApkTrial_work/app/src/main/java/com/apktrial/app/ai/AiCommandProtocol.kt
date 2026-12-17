@@ -1,6 +1,6 @@
 package com.apktrial.app.ai
 
-/** Инструкция для модели: какие команды писать и как. Одна и та же для всех провайдеров. */
+
 object AiCommandProtocol {
     val SYSTEM_PROMPT: String = """
         Ты работаешь внутри приложения ApkTrial. Чтобы создать файл, прочитать его, показать список,

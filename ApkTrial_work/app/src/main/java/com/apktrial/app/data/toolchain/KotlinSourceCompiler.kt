@@ -7,26 +7,7 @@ import java.io.File
 import java.io.PrintStream
 import java.util.zip.ZipFile
 
-/**
- * Real Kotlin 1.9.0 source compiler entry point for Android Runtime.
- *
- * Architecture and its limits:
- *  - A JVM JAR such as kotlin-compiler-embeddable-1.9.0.jar cannot be loaded by
- *    ART directly. It must be converted to DEX (classes.dex inside a ZIP) first.
- *    This class refuses raw JVM JARs and reports the missing DEX artifact.
- *  - The converted compiler, stdlib, script-runtime, reflect, trove4j, coroutines
- *    and annotations are loaded together through a single DexClassLoader.
- *    K2JVMCompiler is called through exec(PrintStream, String[]) so the process
- *    is not terminated by System.exit.
- *  - The Compose Compiler 1.5.1 plugin is a JVM compiler plugin. On a host JVM
- *    it is passed with -Xplugin. K2JVMCompiler loads plugins through a URL
- *    class loader, which reads .class entries, not classes.dex. Therefore a
- *    DEX-converted plugin alone is not proof of Compose support on ART; this
- *    implementation passes the plugin and exposes the real compiler result.
- *    It never reports Compose compilation as successful without real output.
- *  - None of this is tested on an ARM64 device in this repository state unless
- *    the report says so. The code does not claim untested compatibility.
- */
+
 object KotlinSourceCompiler {
 
     const val KOTLIN_VERSION = "1.9.0"
@@ -52,7 +33,7 @@ object KotlinSourceCompiler {
         val composePluginUsed: File?
     )
 
-    /** Official Kotlin <-> Compose compiler compatibility matrix entries used by ApkTrial. */
+
     private val composeCompatibility = mapOf(
         "1.9.0" to "1.5.1"
     )
@@ -110,10 +91,7 @@ object KotlinSourceCompiler {
     fun composePluginFile(context: Context): File =
         File(OfflineBundle.dir(context), "compiler-$COMPOSE_COMPILER_VERSION.dex.jar")
 
-    /**
-     * Checks that the Kotlin runtime and Compose plugin exist in DEX form and pass
-     * SHA-256 manifest verification. Raw JVM JARs are never accepted.
-     */
+
     fun audit(context: Context): RuntimeAudit {
         val problems = ArrayList<String>()
         val notes = ArrayList<String>()
@@ -195,7 +173,8 @@ object KotlinSourceCompiler {
         compose: Boolean,
         log: (String) -> Unit = {},
         jvmTarget: String = "1.8",
-        extraArgs: List<String> = emptyList()
+        extraArgs: List<String> = emptyList(),
+        javaSources: List<File> = emptyList()
     ): CompileResult {
         if (sources.isEmpty()) throw KotlinCompilationException("Нет файлов .kt для компиляции")
         val audit = audit(context)
@@ -242,9 +221,8 @@ object KotlinSourceCompiler {
         }
 
         val args = ArrayList<String>()
-        // K2JVMCompiler читает classpath как JVM .class-архивы. Kotlin stdlib для
-        // компиляции берётся из исходного JVM JAR (его читает JavaFileManager компилятора),
-        // а сам compiler исполняется из DEX-архива через DexClassLoader.
+
+
         val rawStdlib = File(
             context.filesDir,
             "offline-artifacts/kotlin/kotlin-stdlib-$KOTLIN_VERSION.jar"
@@ -264,6 +242,7 @@ object KotlinSourceCompiler {
         }
         args += extraArgs
         args += sources.map { it.absolutePath }
+        args += javaSources.map { it.absolutePath }
 
         val buffer = ByteArrayOutputStream()
         log("Kotlin: ${sources.size} исходников, classpath ${classpath.size} файлов")

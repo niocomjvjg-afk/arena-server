@@ -4,11 +4,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.util.zip.ZipFile
 
-/**
- * Structural APK validation used after APK assembly and after signing.
- * Checks required entries, DEX magic, multidex numbering and ZIP alignment
- * from the real central directory and local file headers.
- */
+
 object ApkValidator {
 
     data class Report(
@@ -43,7 +39,7 @@ object ApkValidator {
                 val dex = entries.filter { dexName.matches(it) }.sortedBy { dexIndex(it) }
                 if (requireDex && "classes.dex" !in dex) errors += "В APK нет classes.dex"
                 if (dex.isNotEmpty() && dex.first() != "classes.dex") errors += "Нет classes.dex при наличии ${dex.first()}"
-                // Multidex numbering must be contiguous: classes.dex, classes2.dex, classes3.dex...
+
                 val expected = (0 until dex.size).map { index ->
                     if (index == 0) "classes.dex" else "classes${index + 1}.dex"
                 }
@@ -79,7 +75,7 @@ object ApkValidator {
         return Report(entries, false, false, emptyList(), false, emptyList(), errors)
     }
 
-    /** Returns alignment problems for stored resources.arsc (4 bytes) and .so (16384 bytes). */
+
     fun checkAlignment(apk: File): List<String> {
         val problems = ArrayList<String>()
         try {

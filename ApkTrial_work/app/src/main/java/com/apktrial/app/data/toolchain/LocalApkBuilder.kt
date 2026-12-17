@@ -8,7 +8,7 @@ import java.security.PrivateKey
 import java.security.cert.X509Certificate
 import java.util.zip.ZipFile
 
-/** Загружает ключ подписи из filesDir/signing. По умолчанию — встроенный debug-ключ. */
+
 object SigningKeyLoader {
     data class SigningKey(
         val alias: String,
@@ -77,20 +77,15 @@ object SigningKeyLoader {
     }
 }
 
-/**
- * Полный офлайн-конвейер сборки APK:
- * Project Analyzer → Offline Maven Resolver → Kotlin → Compose → Java (ECJ) →
- * Android Resources (AAPT2) → D8 → APK Assembly → ZIP Alignment → Signing → Validation.
- *
- * Каждый этап либо реально выполняется, либо завершается с настоящей ошибкой.
- * Пропущенные этапы (например Kotlin для Java-only проекта) помечаются SKIPPED.
- */
+
 object LocalApkBuilder {
 
     enum class Stage(val title: String) {
         ANALYZE("Анализ проекта"),
         RESOLVE_DEPENDENCIES("Разрешение зависимостей"),
         RESOURCES("Android Resources"),
+        ANNOTATION_PROCESSING("Обработка аннотаций"),
+        NATIVE("Native / CMake"),
         KOTLIN("Kotlin"),
         COMPOSE("Compose"),
         JAVA("Java"),
@@ -158,7 +153,7 @@ object LocalApkBuilder {
             workDir.mkdirs()
             check(workDir.isDirectory) { "Не удалось создать рабочую папку: ${workDir.path}" }
 
-            // 1. Project Analyzer
+
             begin(Stage.ANALYZE)
             val report = ProjectAnalyzer.analyze(projectDirectory)
             if (!report.structurallyValid) {
@@ -210,7 +205,7 @@ object LocalApkBuilder {
                 ?: throw IllegalStateException("Не удалось определить package/namespace приложения")
             done(Stage.ANALYZE, "Java=${report.javaFiles}, Kotlin=${report.kotlinFiles}, Compose=${report.compose}, package=$packageName")
 
-            // Проверяем встроенный toolchain; ensureInstalled восстанавливает повреждённые файлы.
+
             ToolchainStore.ensureInstalled(context)
             val toolDir = LocalBuildEngine.toolchainDir(context)
             val androidJar = File(toolDir, ToolchainStore.ANDROID_JAR)
@@ -219,31 +214,45 @@ object LocalApkBuilder {
             require(d8Jar.isFile && containsDex(d8Jar)) { "D8 недоступен или повреждён" }
             val aapt2 = aapt2Override ?: File(context.applicationInfo.nativeLibraryDir, "libaapt2.so")
 
-            // 2. Dependency Resolver
+
             begin(Stage.RESOLVE_DEPENDENCIES)
             val repositories = repositoriesOverride ?: defaultRepositories(context)
             val workResolveDir = File(workDir, "resolve")
             val gradleText = report.gradleFiles.joinToString("\n") {
                 File(projectDirectory, it).let { f -> if (f.isFile) f.readText(Charsets.UTF_8) else "" }
             }
-            val requests = OfflineMavenResolver.requestsFrom(report.dependencies)
-            val resolved: OfflineMavenResolver.Result = if (requests.isEmpty()) {
-                OfflineMavenResolver.Result(emptyList(), emptyList(), emptyList(), emptyList(), emptyMap(), emptyList(), repositories)
-            } else {
-                val available = repositories.filter { it.isDirectory }
-                if (available.isEmpty()) {
+            val availableRepositories = repositories.filter { it.isDirectory }
+            val processorRequests = OfflineMavenResolver.requestsFrom(
+                report.dependencies.filter { OfflineMavenResolver.isProcessorConfiguration(it.configuration) }
+            )
+            val appRequests = OfflineMavenResolver.requestsFrom(
+                report.dependencies.filterNot { OfflineMavenResolver.isProcessorConfiguration(it.configuration) }
+            )
+            fun resolveRequests(requests: List<OfflineMavenResolver.Request>, dir: File): OfflineMavenResolver.Result {
+                if (requests.isEmpty()) {
+                    return OfflineMavenResolver.Result(emptyList(), emptyList(), emptyList(), emptyList(), emptyMap(), emptyList(), repositories)
+                }
+                if (availableRepositories.isEmpty()) {
                     throw OfflineMavenResolver.ResolutionException(
                         "Проекту нужны Maven-зависимости (${requests.size}), но локальный Maven repository пуст. " +
                             "Ожидается ${defaultRepositoryDir(context).path}"
                     )
                 }
-                OfflineMavenResolver.resolve(available, requests, workResolveDir) { line -> log(line) }
+                return OfflineMavenResolver.resolve(availableRepositories, requests, dir) { line -> log(line) }
             }
-            warnings += resolved.warnings
+            val resolved = resolveRequests(appRequests, workResolveDir)
+            val processorResolved = if (processorRequests.isEmpty()) null else
+                resolveRequests(processorRequests, File(workDir, "resolve-processors"))
+            val processorClasspath = processorResolved?.classpath.orEmpty()
+            warnings += resolved.warnings + processorResolved?.warnings.orEmpty()
             resolved.warnings.forEach { log("Maven: $it") }
-            done(Stage.RESOLVE_DEPENDENCIES, "артефактов: ${resolved.artifacts.size}, classpath: ${resolved.classpath.size}")
+            processorResolved?.warnings?.forEach { log("Maven processor: $it") }
+            done(
+                Stage.RESOLVE_DEPENDENCIES,
+                "артефактов: ${resolved.artifacts.size}, classpath: ${resolved.classpath.size}, processors: ${processorClasspath.size}"
+            )
 
-            // Локальные AAR проекта (libs/*.aar): распаковка и подключение к classpath.
+
             val localAarArtifacts = report.localAars.mapIndexed { index, relative ->
                 OfflineMavenResolver.unpackLocalAar(File(projectDirectory, relative), File(workDir, "local-aars"), index)
             }
@@ -259,10 +268,7 @@ object LocalApkBuilder {
             val pipeline = ToolchainStore.pipeline(context)
             val javaSystemHome = ToolchainStore.javaSystemHome(context)
 
-            // 3. Android Resources (AAPT2 compile + link) — до Java/Kotlin, потому что
-            // AAPT2 создаёт R.java, на который ссылаются исходники приложения.
-            // Собираем res/assets/jniLibs из app-модуля и всех library-модулей, включая
-            // main, debug/release и custom sourceSets (кроме test/androidTest).
+
             val allModuleRoots = (report.androidModules
                 .filter { !it.isApplication || it.manifest == appModule?.manifest }
                 .map { File(projectDirectory, it.relativePath).let { d -> if (d.name == ".") projectDirectory else d } } +
@@ -273,7 +279,11 @@ object LocalApkBuilder {
                     val srcDir = File(rootDir, "src")
                     val sets = srcDir.listFiles { f -> f.isDirectory }?.sortedBy { it.name } ?: continue
                     for (set in sets) {
-                        val setRelative = set.relativeTo(projectDirectory).invariantSeparatorsPath
+                        val setRelative = try {
+                            set.relativeTo(projectDirectory).invariantSeparatorsPath
+                        } catch (_: Exception) {
+                            set.name
+                        }
                         if (isExcludedSourceSet(setRelative + "/")) continue
                         val dir = File(set, kind)
                         if (dir.isDirectory) result += dir
@@ -281,11 +291,26 @@ object LocalApkBuilder {
                 }
                 return result.distinctBy { it.canonicalPath }
             }
+            fun collectAllSources(extension: String): List<File> {
+                val root = projectDirectory.canonicalFile
+                val extraRoots = allModuleRoots.filter {
+                    it.isDirectory && it.canonicalPath != root.path &&
+                        !it.canonicalPath.startsWith(root.path + File.separator)
+                }
+                val files = ArrayList<File>()
+                files += collectSources(projectDirectory, extension)
+                for (extra in extraRoots) files += collectSources(extra, extension)
+                files += collectGeneratedSources(allModuleRoots, extension)
+                return files.distinctBy { it.canonicalPath }.sortedBy { it.path }
+            }
+            val javaSourcesBase = collectAllSources("java")
+            val kotlinSourcesBase = collectAllSources("kt")
+            val jniLibsDirs = moduleDirs("jniLibs") + moduleDirs("jni")
             val resourceDirs = ArrayList<File>()
             resourceDirs += moduleDirs("res").filter { it.listFiles()?.any { f -> !f.name.startsWith(".") } == true }
             resourceDirs += allResourceDirs.filter { it.isDirectory && it.listFiles()?.isNotEmpty() == true }
             if (resourceDirs.isEmpty()) {
-                // Проект без res: AAPT2 всё равно должен собрать resources.arsc и R.java.
+
                 val emptyRes = File(workDir, "empty-res/values").apply { mkdirs() }
                 File(emptyRes, "__apktrial_empty.xml").writeText("<resources/>\n", Charsets.UTF_8)
                 resourceDirs += File(workDir, "empty-res")
@@ -324,42 +349,138 @@ object LocalApkBuilder {
                     generatedSourcesDir = generatedDir,
                     packageName = packageName,
                     minSdk = minSdk,
-                    targetSdk = targetSdk
+                    targetSdk = targetSdk,
+                    extraPackages = report.androidModules
+                        .filter { it.manifest != appModule?.manifest && it.namespace != null && it.namespace != packageName }
+                        .mapNotNull { it.namespace }.distinct()
                 ),
                 workDir = workDir,
                 log = { line -> log(line) }
             )
-            // R.java создаётся AAPT2 и сразу компилируется ECJ, чтобы R был доступен
-            // компиляторам Kotlin и Java на следующем шаге.
+
+
             pipeline.compileJava(resourceResult.rJavaFiles, rClassesDir, androidJar, { line -> log(line) }, emptyList(), systemHome = javaSystemHome)
             done(Stage.RESOURCES, "res dirs=${resourceDirs.size}, R.java=${resourceResult.rJavaFiles.size}")
 
-            // 4. Kotlin Compiler
-            val kotlinSources = collectSources(projectDirectory, "kt")
+            val generatedJavaDir = File(workDir, "annotation-generated").apply { mkdirs() }
+            val generatedJavaSources = ArrayList<File>()
+            begin(Stage.ANNOTATION_PROCESSING)
+            if (processorRequests.isEmpty()) {
+                skip(Stage.ANNOTATION_PROCESSING, "KSP/KAPT не настроены")
+            } else {
+                val javaProcessorJars = processorClasspath.filter {
+                    zipContainsEntry(it, "META-INF/services/javax.annotation.processing.Processor")
+                }
+                val javaProcessorNames = javaProcessorJars.flatMap {
+                    readServiceEntries(it, "javax.annotation.processing.Processor")
+                }.distinct()
+                val kspConfigured = report.dependencies.any {
+                    OfflineMavenResolver.isProcessorConfiguration(it.configuration) &&
+                        it.configuration.lowercase().contains("ksp")
+                }
+                val preGeneratedKotlin = collectGeneratedSources(allModuleRoots, "kt")
+                val preGeneratedJava = collectGeneratedSources(allModuleRoots, "java")
+                when {
+                    javaProcessorJars.isNotEmpty() && javaSourcesBase.isNotEmpty() -> {
+                        val processorClasses = File(workDir, "annotation-classes").apply { mkdirs() }
+                        val processorClasspathEntries = (listOf(androidJar) +
+                            rClassesDir.takeIf { hasClasses(it) }?.let { listOf(it) }.orEmpty() +
+                            allClasspath).distinctBy { it.absolutePath }
+                        val processorLoader = ToolchainStore.ecjLoaderWithProcessors(context, javaProcessorJars, workDir)
+                        pipeline.compileJava(
+                            sources = javaSourcesBase,
+                            outDir = processorClasses,
+                            androidJar = androidJar,
+                            log = { line -> log(line) },
+                            classpath = processorClasspathEntries,
+                            systemHome = javaSystemHome,
+                            processorPath = javaProcessorJars,
+                            generatedSourcesDir = generatedJavaDir,
+                            generateOnly = true,
+                            processorNames = javaProcessorNames,
+                            processorLoader = processorLoader
+                        )
+                        generatedJavaSources += generatedJavaDir.walkTopDown()
+                            .filter { it.isFile && it.extension.equals("java", true) }.toList()
+                        done(
+                            Stage.ANNOTATION_PROCESSING,
+                            "Java processors: ${javaProcessorJars.size}, .java сгенерировано: ${generatedJavaSources.size}"
+                        )
+                    }
+                    javaProcessorJars.isNotEmpty() && kotlinSourcesBase.isNotEmpty() -> {
+                        throw IllegalStateException(
+                            "KSP/KAPT: Java annotation processors требуют .java исходники; для Kotlin нужен KSP/KAPT runtime"
+                        )
+                    }
+                    kspConfigured && (preGeneratedJava.isNotEmpty() || preGeneratedKotlin.isNotEmpty()) -> {
+                        done(
+                            Stage.ANNOTATION_PROCESSING,
+                            "использованы pre-generated KSP источники: java=${preGeneratedJava.size}, kt=${preGeneratedKotlin.size}"
+                        )
+                    }
+                    else -> {
+                        throw IllegalStateException(
+                            "KSP/KAPT: processor classpath содержит ${processorClasspath.size} архивов без javax.annotation.processing.Processor; " +
+                                "нужен KSP/KAPT compiler plugin DEX"
+                        )
+                    }
+                }
+            }
+
+            begin(Stage.NATIVE)
+            val nativePrepared: NativeBuildSupport.Prepared
+            if (!report.nativeConfig.hasNativeBuild) {
+                nativePrepared = NativeBuildSupport.Prepared(emptySet(), emptyMap(), emptyList())
+                skip(Stage.NATIVE, "NDK/CMake не настроены")
+            } else {
+                val ndkDir = listOfNotNull(
+                    File(context.filesDir, "toolchain/ndk"),
+                    File(context.filesDir, "ndk"),
+                    System.getenv("ANDROID_NDK_HOME")?.takeIf { it.isNotBlank() }?.let { File(it) }
+                ).firstOrNull { it.isDirectory }
+                nativePrepared = NativeBuildSupport.prepare(
+                    moduleRoots = allModuleRoots,
+                    config = report.nativeConfig,
+                    jniLibSourceDirs = jniLibsDirs,
+                    aarJniDirs = allJniMaps,
+                    workDir = workDir,
+                    minSdk = minSdk,
+                    ndkDir = ndkDir,
+                    log = { line -> log(line) }
+                )
+                warnings += nativePrepared.warnings
+                val abiText = if (nativePrepared.abiFilters.isEmpty()) "все ABI" else nativePrepared.abiFilters.joinToString()
+                if (nativePrepared.compiledLibDirs.isEmpty()) {
+                    done(Stage.NATIVE, "предсобранные native-библиотеки, ABI: $abiText")
+                } else {
+                    done(Stage.NATIVE, "NDK/CMake: собрано ABI ${nativePrepared.compiledLibDirs.keys.joinToString()}, фильтр: $abiText")
+                }
+            }
+
             val kotlinClassesDir = File(workDir, "kotlin-classes").apply { mkdirs() }
             begin(Stage.KOTLIN)
             val kotlinClasspath = (listOf(androidJar) +
                 rClassesDir.takeIf { hasClasses(it) }?.let { listOf(it) }.orEmpty() +
                 allClasspath).distinctBy { it.absolutePath }
-            if (kotlinSources.isEmpty()) {
+            if (kotlinSourcesBase.isEmpty()) {
                 skip(Stage.KOTLIN, "нет .kt файлов")
             } else {
                 val result = KotlinSourceCompiler.compile(
                     context = context,
-                    sources = kotlinSources,
+                    sources = kotlinSourcesBase,
                     outputDir = kotlinClassesDir,
                     classpath = kotlinClasspath,
                     compose = report.compose,
-                    log = { line -> log(line) }
+                    log = { line -> log(line) },
+                    javaSources = (javaSourcesBase + generatedJavaSources).distinctBy { it.canonicalPath }
                 )
                 done(Stage.KOTLIN, ".class файлов: ${result.classFiles.size}")
             }
 
-            // 5. Compose Compiler
             begin(Stage.COMPOSE)
             if (!report.compose) {
                 skip(Stage.COMPOSE, "Compose не используется")
-            } else if (kotlinSources.isEmpty()) {
+            } else if (kotlinSourcesBase.isEmpty()) {
                 throw IllegalStateException("Проект помечен как Compose, но не содержит .kt исходников")
             } else {
                 if (report.composeCompiler != KotlinSourceCompiler.COMPOSE_COMPILER_VERSION) {
@@ -383,8 +504,7 @@ object LocalApkBuilder {
                 done(Stage.COMPOSE, "plugin ${plugin.name}, runtime ${composeRuntime.group}:${composeRuntime.artifact}:${composeRuntime.version}")
             }
 
-            // 6. Java (ECJ) — только для .java, никогда для Kotlin
-            val javaSources = collectSources(projectDirectory, "java")
+            val javaSources = (javaSourcesBase + generatedJavaSources).distinctBy { it.canonicalPath }
             val javaClassesDir = File(workDir, "java-classes").apply { mkdirs() }
             val localJars = report.localJars.map { File(projectDirectory, it) }.filter { it.isFile }
             begin(Stage.JAVA)
@@ -401,7 +521,6 @@ object LocalApkBuilder {
             }
 
 
-            // 7. DEX (D8 получает только .class, никогда исходники)
             begin(Stage.DEX)
             val classFiles = ArrayList<File>()
             classFiles += kotlinClassesDir.walkTopDown().filter { it.isFile && it.extension == "class" }
@@ -418,30 +537,36 @@ object LocalApkBuilder {
             dexFiles.forEach { LocalBuildEngine.validateDex(it) }
             done(Stage.DEX, "${dexFiles.joinToString { it.name }} (${if (dexFiles.size > 1) "multidex" else "single dex"})")
 
-            // 8. APK Assembly из настоящих результатов этапов
+
             begin(Stage.APK_ASSEMBLY)
             val baseEntries = File(workDir, "base-entries").apply { mkdirs() }
             extractZipSafely(baseLinkedApk, baseEntries)
-            // AAR assets и native libraries
+
             for (assetDir in allAssetDirs) {
                 copyTreeIfAbsent(assetDir, File(baseEntries, "assets"))
             }
+            val allowedAbis = nativePrepared.abiFilters
             for (jniMap in allJniMaps) {
                 for ((abi, dir) in jniMap) {
+                    if (allowedAbis.isNotEmpty() && abi !in allowedAbis) continue
                     copyTree(dir, File(File(baseEntries, "lib"), abi), overwrite = true)
                 }
             }
-            for (jniLibs in moduleDirs("jniLibs") + moduleDirs("jni")) {
+            for (jniLibs in jniLibsDirs) {
                 if (!jniLibs.isDirectory) continue
                 jniLibs.listFiles { f -> f.isDirectory }?.forEach { abiDir ->
+                    if (allowedAbis.isNotEmpty() && abiDir.name !in allowedAbis) return@forEach
                     copyTree(abiDir, File(File(baseEntries, "lib"), abiDir.name), overwrite = true)
                 }
+            }
+            for ((abi, dir) in nativePrepared.compiledLibDirs) {
+                copyTree(dir, File(File(baseEntries, "lib"), abi), overwrite = true)
             }
             val unsignedApk = File(workDir, "unsigned.apk")
             pipeline.buildUnsignedApk(baseEntries, dexFiles, unsignedApk)
             done(Stage.APK_ASSEMBLY, "записей: ${ApkValidator.validate(unsignedApk, requireDex = false).entries.size}")
 
-            // 9. ZIP alignment check (ApkZip выравнивает сразу при записи)
+
             begin(Stage.ZIP_ALIGN)
             val alignmentErrors = ApkValidator.checkAlignment(unsignedApk)
             if (alignmentErrors.isNotEmpty()) {
@@ -449,7 +574,7 @@ object LocalApkBuilder {
             }
             done(Stage.ZIP_ALIGN, "resources.arsc: 4 байта, .so: 16384 байта")
 
-            // 10. APK Signing
+
             begin(Stage.SIGNING)
             val signingKey = SigningKeyLoader.load(context)
             val outDir = File(workDir, "out").apply { mkdirs() }
@@ -467,7 +592,7 @@ object LocalApkBuilder {
             }
             done(Stage.SIGNING, "ключ: ${signingKey.source}, alias=${signingKey.alias}, minSdk=$minSdk")
 
-            // 11. Validation: ZIP, DEX, resources, signature
+
             begin(Stage.VERIFY)
             val structural = ApkValidator.validate(finalApk, requireDex = true)
             if (!structural.valid) {
@@ -514,6 +639,37 @@ object LocalApkBuilder {
         File(context.filesDir, "offline-artifacts/repository")
     ).filter { it.isDirectory }
 
+    private fun zipContainsEntry(file: File, entry: String): Boolean = try {
+        ZipFile(file).use { it.getEntry(entry) != null }
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun readServiceEntries(file: File, service: String): List<String> = try {
+        ZipFile(file).use { zip ->
+            val entry = zip.getEntry("META-INF/services/$service") ?: return emptyList()
+            zip.getInputStream(entry).bufferedReader(Charsets.UTF_8).readLines()
+                .map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    private fun collectGeneratedSources(moduleRoots: List<File>, extension: String): List<File> {
+        val result = ArrayList<File>()
+        val generatedRoots = listOf("build/generated/ksp", "build/generated/source/kapt")
+        for (module in moduleRoots) {
+            for (relative in generatedRoots) {
+                val dir = File(module, relative)
+                if (!dir.isDirectory) continue
+                dir.walkTopDown()
+                    .filter { it.isFile && it.extension.equals(extension, true) }
+                    .forEach { result += it }
+            }
+        }
+        return result.distinctBy { it.canonicalPath }
+    }
+
     private fun collectSources(projectDirectory: File, extension: String): List<File> {
         val root = projectDirectory.canonicalFile
         val result = ArrayList<File>()
@@ -537,7 +693,7 @@ object LocalApkBuilder {
         return result.sortedBy { it.relativeTo(root).invariantSeparatorsPath }
     }
 
-    /** Test/androidTest sourceSets не компилируются в основной APK. */
+
     private fun isExcludedSourceSet(relative: String): Boolean {
         val normalized = relative.replace('\\', '/')
         return Regex("""(^|/)src/(test[^/]*|androidTest[^/]*|[^/]+Test)/""").containsMatchIn(normalized)

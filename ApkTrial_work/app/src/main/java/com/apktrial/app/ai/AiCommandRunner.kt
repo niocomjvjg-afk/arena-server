@@ -1,9 +1,6 @@
 package com.apktrial.app.ai
 
-/**
- * Выполняет команды модели. Запись и удаление сначала спрашивают подтверждение пользователя.
- * Результат каждой команды возвращается текстом, чтобы его можно было передать модели.
- */
+
 class AiCommandRunner(
     private val workspace: AiWorkspace,
     private val requestConfirm: suspend (String) -> Boolean,
@@ -25,7 +22,7 @@ class AiCommandRunner(
                 } else {
                     "CANCELLED: удаление отклонено пользователем: ${cmd.path}"
                 }
-            // Передача файла пользователю делает интерфейс по этой метке.
+
             is AiCommand.ShareFile -> "SHARE: ${cmd.path}"
             AiCommand.StartBuild -> startBuild()
         }

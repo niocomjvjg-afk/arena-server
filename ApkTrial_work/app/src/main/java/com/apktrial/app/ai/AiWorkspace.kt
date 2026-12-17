@@ -2,13 +2,11 @@ package com.apktrial.app.ai
 
 import java.io.File
 
-/**
- * Рабочая папка агента. Любой путь проверяется: выйти за пределы папки нельзя.
- */
+
 class AiWorkspace(root: File) {
     private val rootDir: File = root.apply { mkdirs() }.canonicalFile
 
-    /** Относительный путь → файл внутри папки, или null, если путь небезопасен. */
+
     fun resolve(relative: String): File? {
         val clean = relative.trim().replace('\\', '/').trimEnd('/')
         if (clean.startsWith("/") || clean.contains('\u0000')) return null
@@ -56,10 +54,10 @@ class AiWorkspace(root: File) {
         return if (f.deleteRecursively()) "OK: удалено $relative" else "ERROR: не удалось удалить $relative"
     }
 
-    /** Есть ли распакованный проект в папке агента. */
+
     fun hasProject(folder: String = "project"): Boolean = resolve(folder)?.isDirectory == true
 
-    /** Распаковывает архив в папку, старое содержимое заменяется. Пути из архива проверяются. */
+
     fun unpackZip(zipBytes: ByteArray, folder: String): Boolean {
         val target = resolve(folder) ?: return false
         if (target == rootDir) return false
@@ -79,7 +77,7 @@ class AiWorkspace(root: File) {
         return true
     }
 
-    /** Упаковывает папку в zip без build и .gradle. Возвращает null, если папки нет. */
+
     fun packZip(folder: String): ByteArray? {
         val dir = resolve(folder)?.takeIf { it.isDirectory } ?: return null
         val bytes = java.io.ByteArrayOutputStream()

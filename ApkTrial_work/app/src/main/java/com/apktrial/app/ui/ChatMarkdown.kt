@@ -21,13 +21,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Простая разметка ответов: блоки кода, заголовки, списки, **жирный**. */
+
 @Composable
 internal fun ChatMarkdown(text: String, color: Color) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         text.split("```").forEachIndexed { index, part ->
             if (index % 2 == 1) {
-                // Первая строка блока: название языка.
+
                 val code = part.substringAfter('\n', part).trimEnd()
                 Text(
                     code, color = color, fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp, softWrap = false,
@@ -58,7 +58,7 @@ internal fun ChatMarkdown(text: String, color: Color) {
 
 private fun bold(line: String): AnnotatedString = buildAnnotatedString {
     val parts = line.split("**")
-    // Непарные звёздочки оставляем как есть.
+
     if (parts.size % 2 == 0) append(line)
     else parts.forEachIndexed { i, p ->
         if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(p) } else append(p)

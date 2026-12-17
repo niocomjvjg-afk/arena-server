@@ -6,31 +6,22 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-/**
- * Клиент серверной части APK Trial. Сервер — источник истины по балансу и списаниям.
- * Пока [BASE_URL] пустой, клиент ничего не делает, и приложение работает локально.
- * Адрес должен быть https. Токен аккаунта приложение НЕ выдаёт себе само: его получает пользователь
- * при регистрации и сохраняет в настройках.
- */
+
 object ApkServerClient {
-    /** Адрес API за HTTPS, например https://api.example.com. Пусто — сервер не подключён. */
+
     const val BASE_URL = ""
 
     data class UsageResult(val costApk: BigDecimal, val balanceApk: BigDecimal)
 
     val enabled: Boolean get() = BASE_URL.startsWith("https://")
 
-    /** Баланс аккаунта или null, если сервер недоступен или токен неверный. */
+
     fun balance(token: String): BigDecimal? {
         val json = request("GET", "/v1/balance", token, null) ?: return null
         return try { BigDecimal(json.getString("balance_apk")) } catch (e: Exception) { null }
     }
 
-    /**
-     * Списание за запрос. Сервер сам пересчитывает стоимость по своей таблице цен.
-     * Возвращает null, если сервер недоступен; при нехватке токенов сервер вернёт 402, и
-     * тогда тоже null — приложение покажет остаток, полученный при проверке баланса.
-     */
+
     fun usage(token: String, model: String, prompt: Long, completion: Long, cacheHit: Long): UsageResult? {
         val body = JSONObject()
             .put("request_id", UUID.randomUUID().toString())

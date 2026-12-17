@@ -2,15 +2,7 @@ package com.apktrial.app.data.toolchain
 
 import java.io.File
 
-/**
- * Простое текстовое слияние AndroidManifest.xml приложения с манифестами
- * библиотек (AAR). Добавляет uses-permission/uses-feature и компоненты
- * <application> из библиотек, переписывая относительные имена (.Foo) в
- * полные имена пакета библиотеки. Существующие записи приложения не удаляются.
- *
- * Это не полный Gradle Manifest Merger (нет placeholders, tools:node, overlay
- * приоритетов и т.д.); результат проверяется AAPT2 link на реальных ошибках.
- */
+
 object ManifestMerger {
 
     fun merge(appManifest: File, libraryManifests: List<File>, output: File): File {
@@ -61,6 +53,9 @@ object ManifestMerger {
             for (component in components) {
                 var element = component.value.trim()
                 if (element.contains("tools:node=\"remove\"")) continue
+                element = element.replace(
+                    Regex("""\s+dist:[A-Za-z0-9_]+\s*=\s*["'][^"']*["']"""), ""
+                )
                 element = element.replace(
                     Regex("""(android:name\s*=\s*["'])\.([^"']+)(["'])""")
                 ) { match ->
