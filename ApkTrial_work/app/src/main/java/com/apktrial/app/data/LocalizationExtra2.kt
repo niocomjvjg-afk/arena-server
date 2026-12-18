@@ -14,7 +14,9 @@ internal object I18nExtra2 {
         "ai_suggest_review" to "Review code",
         "ai_trial" to "trial",
         "ai_pick_model_title" to "Choose model",
-        "ai_no_models" to "No models found for this key"
+        "ai_no_models" to "No models found for this key",
+        "ai_auto_approve" to "Allow AI to change the project without confirmation",
+        "ai_auto_approve_hint" to "Saved for this specific key"
     )
 
     val ru: Map<String, String> = mapOf(
@@ -28,7 +30,9 @@ internal object I18nExtra2 {
         "ai_suggest_review" to "Проверь код",
         "ai_trial" to "trial",
         "ai_pick_model_title" to "Выбрать модель",
-        "ai_no_models" to "Модели для этого ключа не найдены"
+        "ai_no_models" to "Модели для этого ключа не найдены",
+        "ai_auto_approve" to "Разрешить ИИ менять проект без подтверждения",
+        "ai_auto_approve_hint" to "Сохраняется для этого конкретного ключа"
     )
 
     val fr: Map<String, String> = mapOf(
@@ -42,7 +46,9 @@ internal object I18nExtra2 {
         "ai_suggest_review" to "Vérifier le code",
         "ai_trial" to "essai",
         "ai_pick_model_title" to "Choisir un modèle",
-        "ai_no_models" to "Aucun modèle trouvé pour cette clé"
+        "ai_no_models" to "Aucun modèle trouvé pour cette clé",
+        "ai_auto_approve" to "Autoriser l'IA à modifier le projet sans confirmation",
+        "ai_auto_approve_hint" to "Enregistré pour cette clé précise"
     )
 
     val de: Map<String, String> = mapOf(
@@ -56,7 +62,9 @@ internal object I18nExtra2 {
         "ai_suggest_review" to "Code prüfen",
         "ai_trial" to "Test",
         "ai_pick_model_title" to "Modell wählen",
-        "ai_no_models" to "Keine Modelle für diesen Schlüssel gefunden"
+        "ai_no_models" to "Keine Modelle für diesen Schlüssel gefunden",
+        "ai_auto_approve" to "KI darf das Projekt ohne Bestätigung ändern",
+        "ai_auto_approve_hint" to "Wird für diesen Schlüssel gespeichert"
     )
 
     val es: Map<String, String> = mapOf(
@@ -70,7 +78,9 @@ internal object I18nExtra2 {
         "ai_suggest_review" to "Revisar código",
         "ai_trial" to "prueba",
         "ai_pick_model_title" to "Elegir modelo",
-        "ai_no_models" to "No se encontraron modelos para esta clave"
+        "ai_no_models" to "No se encontraron modelos para esta clave",
+        "ai_auto_approve" to "Permitir que la IA cambie el proyecto sin confirmación",
+        "ai_auto_approve_hint" to "Se guarda para esta clave concreta"
     )
 
     val zh: Map<String, String> = mapOf(
@@ -84,7 +94,9 @@ internal object I18nExtra2 {
         "ai_suggest_review" to "检查代码",
         "ai_trial" to "试用",
         "ai_pick_model_title" to "选择模型",
-        "ai_no_models" to "此密钥未找到模型"
+        "ai_no_models" to "此密钥未找到模型",
+        "ai_auto_approve" to "允许 AI 无需确认修改项目",
+        "ai_auto_approve_hint" to "仅针对此密钥保存"
     )
 
     val ja: Map<String, String> = mapOf(
@@ -98,6 +110,8 @@ internal object I18nExtra2 {
         "ai_suggest_review" to "コードを確認",
         "ai_trial" to "トライアル",
         "ai_pick_model_title" to "モデルを選択",
-        "ai_no_models" to "このキーのモデルが見つかりません"
+        "ai_no_models" to "このキーのモデルが見つかりません",
+        "ai_auto_approve" to "AI が確認なしでプロジェクトを変更することを許可",
+        "ai_auto_approve_hint" to "このキー専用で保存されます"
     )
 }

@@ -110,6 +110,8 @@ object OfflineArtifactStore {
         return report(root, installed)
     }
 
+    // Fast startup check: marker + sizes only. Full SHA-256 is verified on install.
+    // This avoids hashing ~70 MB on every app launch.
     private fun isInstalled(root: File, manifestHash: String): Boolean {
         val marker = File(root, VERSION_MARKER)
         if (!marker.isFile || marker.readText(Charsets.UTF_8) != manifestHash) return false
@@ -122,7 +124,6 @@ object OfflineArtifactStore {
                 if (!isSafeRelativePath(relative)) return false
                 val file = File(root, relative)
                 if (!file.isFile || file.length() != item.getLong("size")) return false
-                if (!sha256(file).equals(item.getString("sha256"), ignoreCase = true)) return false
             }
             true
         } catch (_: Exception) {

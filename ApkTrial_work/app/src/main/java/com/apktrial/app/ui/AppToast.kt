@@ -1,5 +1,6 @@
 package com.apktrial.app.ui
 
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,14 +42,27 @@ fun AppToastHost() {
     }
     if (current != null) {
         Popup(alignment = Alignment.BottomCenter, offset = IntOffset(0, -220)) {
-            Text(
-                current.second,
-                color = Color.White,
-                fontSize = 14.sp,
-                modifier = Modifier
-                    .background(Color(0xFF2A2A3D), RoundedCornerShape(14.dp))
-                    .padding(horizontal = 18.dp, vertical = 12.dp)
-            )
+            androidx.compose.animation.AnimatedContent(
+                targetState = current,
+                transitionSpec = {
+                    (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) +
+                        androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(220)) { it / 3 })
+                        .togetherWith(
+                            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) +
+                                androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(160)) { -it / 4 }
+                        )
+                },
+                label = "toast"
+            ) { item ->
+                Text(
+                    item?.second.orEmpty(),
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    modifier = Modifier
+                        .background(Color(0xFF2A2A3D), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 18.dp, vertical = 12.dp)
+                )
+            }
         }
     }
 }

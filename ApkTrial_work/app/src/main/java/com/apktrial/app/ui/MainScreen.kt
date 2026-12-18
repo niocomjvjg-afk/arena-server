@@ -509,6 +509,7 @@ private fun ListScreenContent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (workspaceProjects.isNotEmpty()) {
+                Spacer(Modifier.height(2.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(workspaceProjects, key = { it.path }) { project ->
                         WorkspaceProjectChip(
@@ -625,10 +626,8 @@ private fun ListScreenContent(
                     }
                 }
             }
-            if (buildState.status != BuildStatus.IDLE || selectedZip != null) {
-                Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                    ConsolePanel(vm, buildState, selectedZip, onClearZip, textPrimary, textSecondary, surfaceElevated, animationsEnabled)
-                }
+            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                ConsolePanel(vm, buildState, selectedZip, onClearZip, textPrimary, textSecondary, surfaceElevated, animationsEnabled)
             }
         }
 
@@ -751,6 +750,7 @@ fun ConsolePanel(vm: MainViewModel, buildState: com.apktrial.app.data.BuildState
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         lineHeight = 19.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(max = 240.dp)

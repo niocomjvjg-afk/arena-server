@@ -50,6 +50,13 @@ object ProviderBalance {
             if (!found) return null
             return usd / ApkPricing.APK_TOKEN_USD
         }
+        if (baseUrl.contains("moonshot.ai") || baseUrl.contains("moonshot.cn")) {
+            val json = getJson("https://api.moonshot.ai/v1/users/me/balance", apiKey) ?: return null
+            val data = json.optJSONObject("data") ?: return null
+            val balance = data.optDouble("available_balance", Double.NaN)
+            if (balance.isNaN()) return null
+            return balance / ApkPricing.APK_TOKEN_USD
+        }
         if (baseUrl.contains("openrouter.ai")) {
             val json = getJson("https://openrouter.ai/api/v1/credits", apiKey) ?: return null
             val data = json.optJSONObject("data") ?: return null

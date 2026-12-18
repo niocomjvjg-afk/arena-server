@@ -26,9 +26,8 @@ object OfflineBundle {
         }
         val manifestHash = sha256(manifestBytes)
         val marker = File(base, MARKER)
-        if (marker.isFile && marker.readText(Charsets.UTF_8).trim() == manifestHash) {
-            val existing = verify(context)
-            if (existing.isEmpty()) return emptyList()
+        if (marker.isFile && marker.readText(Charsets.UTF_8).trim() == manifestHash && verifyQuick(context)) {
+            return emptyList()
         }
         val parent = context.filesDir
         val staging = File(parent, "kotlin-toolchain-stage-${System.nanoTime()}")
@@ -79,6 +78,25 @@ object OfflineBundle {
             staging.deleteRecursively()
             if (!base.exists() && backup.exists()) backup.renameTo(base)
             return listOf(Problem(MANIFEST, "установка не удалась: ${error.message}"))
+        }
+    }
+
+    // Fast startup check: sizes only. Full SHA-256 is checked on install or on mismatch.
+    private fun verifyQuick(context: Context): Boolean {
+        val base = dir(context)
+        val manifest = File(base, MANIFEST)
+        if (!manifest.isFile) return false
+        return try {
+            val json = JSONObject(manifest.readText(Charsets.UTF_8))
+            val list = json.optJSONArray("artifacts") ?: return false
+            for (i in 0 until list.length()) {
+                val item = list.getJSONObject(i)
+                val file = File(base, item.getString("file"))
+                if (!file.isFile || file.length() != item.getLong("size")) return false
+            }
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 

@@ -33,6 +33,7 @@ import com.apktrial.app.network.GitHubClient
 import com.apktrial.app.network.WorkflowTemplate
 import com.apktrial.app.updateBuildNotification
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -115,14 +116,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                ToolchainStore.ensureInstalled(application)
-                val artifactReport = OfflineArtifactStore.ensureInstalled(application)
-                com.apktrial.app.data.toolchain.OfflineBundle.ensureInstalled(application)
+                val artifactReport = kotlinx.coroutines.coroutineScope {
+                    val toolchain = async { ToolchainStore.ensureInstalled(application) }
+                    val artifacts = async { OfflineArtifactStore.ensureInstalled(application) }
+                    val bundle = async { com.apktrial.app.data.toolchain.OfflineBundle.ensureInstalled(application) }
+                    toolchain.await()
+                    bundle.await()
+                    artifacts.await()
+                }
                 _offlineToolsReady.value = true
-                _offlineToolsStatus.value = "Базовые инструменты готовы офлайн. ${artifactReport.message}"
+                _offlineToolsStatus.value = com.apktrial.app.data.I18n.get("build_preparing") + " " + artifactReport.message
             } catch (error: Exception) {
                 _offlineToolsReady.value = false
-                _offlineToolsStatus.value = "Не удалось подготовить встроенные инструменты: ${error.message ?: error.javaClass.simpleName}"
+                _offlineToolsStatus.value = "${com.apktrial.app.data.I18n.get("error_generic")}: ${error.message ?: error.javaClass.simpleName}"
             }
         }
 

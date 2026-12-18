@@ -186,12 +186,15 @@ private fun saveAiHistory(context: Context, messages: List<AiChatMessage>) {
     aiPrefs(context).edit().putString("history", Gson().toJson(messages.takeLast(100))).apply()
 }
 
-private fun aiHttp(url: String, key: String, method: String = "GET", body: String? = null, timeoutMs: Int = 45000): Pair<Int, String> {
+private fun aiHttp(url: String, key: String, method: String = "GET", body: String? = null, timeoutMs: Int = 45000, headers: Map<String, String> = emptyMap()): Pair<Int, String> {
     val connection = (URL(url).openConnection() as HttpURLConnection).apply {
         requestMethod = method
         connectTimeout = 15000
         readTimeout = timeoutMs
-        if (key.isNotBlank()) setRequestProperty("Authorization", "Bearer $key")
+        if (key.isNotBlank() && headers.keys.none { it.equals("x-api-key", true) }) {
+            setRequestProperty("Authorization", "Bearer $key")
+        }
+        headers.forEach { (name, value) -> setRequestProperty(name, value) }
         setRequestProperty("Content-Type", "application/json")
         if (method == "POST") doOutput = true
     }
@@ -203,6 +206,30 @@ private fun aiHttp(url: String, key: String, method: String = "GET", body: Strin
     } finally {
         connection.disconnect()
     }
+}
+
+private fun providerHeaders(providerId: String, apiKey: String): Map<String, String> =
+    if (providerId == "anthropic") mapOf("x-api-key" to apiKey, "anthropic-version" to "2023-06-01")
+    else emptyMap()
+
+private fun fetchModels(providerId: String, baseUrl: String, apiKey: String): Pair<Int, String> {
+    val base = baseUrl.trim().trimEnd('/')
+    return aiHttp("$base/models", apiKey, headers = providerHeaders(providerId, apiKey))
+}
+
+private fun settingSuffix(provider: String, apiKey: String): String? =
+    apiKey.takeIf { it.isNotBlank() }?.let { "${provider}_${it.takeLast(8).hashCode().toUInt().toString(16)}" }
+
+private fun readPref(prefs: android.content.SharedPreferences, name: String, provider: String, apiKey: String, fallback: String = ""): String {
+    settingSuffix(provider, apiKey)?.let { suffix ->
+        prefs.getString("${name}_$suffix", null)?.let { return it }
+    }
+    return prefs.getString("${name}_$provider", fallback) ?: fallback
+}
+
+private fun keyAutoApprove(context: Context, key: AiProviderKey?): Boolean {
+    if (key == null) return false
+    return readPref(aiPrefs(context), "auto_approve", key.provider, key.apiKey, "0") == "1"
 }
 
 private fun parseModelIds(body: String): List<String> {
@@ -658,7 +685,8 @@ fun AiAssistantSheet(
         messages.add(AiChatMessage("user", messageText))
         saveAiHistory(context, messages.toList())
         busy = true
-        runAgentTurn(autoApprove = wantsFix(text), attemptsLeft = 3, images = sentAttachments.filter { it.base64.isNotBlank() })
+        val runKey = keys.firstOrNull { it.provider == activeProviderId(context) } ?: keys.firstOrNull() ?: githubFallback
+        runAgentTurn(autoApprove = wantsFix(text) || keyAutoApprove(context, runKey), attemptsLeft = 3, images = sentAttachments.filter { it.base64.isNotBlank() })
     }
 
     AppToastHost()
@@ -670,7 +698,7 @@ fun AiAssistantSheet(
             chatModelsLoading = true
             if (chatKey != null) {
                 chatModels = withContext(Dispatchers.IO) {
-                    runCatching { aiHttp("${chatKey.baseUrl}/models", chatKey.apiKey) }
+                    runCatching { fetchModels(chatKey.provider, chatKey.baseUrl, chatKey.apiKey) }
                         .getOrNull()
                         ?.takeIf { it.first in 200..299 }
                         ?.second
@@ -1204,20 +1232,23 @@ private fun AiSettingsDialog(
     val savedForProvider = keys.lastOrNull { it.provider == provider }
     val prefs = aiPrefs(context)
     val isLocal = provider in LOCAL_PROVIDERS
+    val scopeKey = settingSuffix(provider, savedForProvider?.apiKey ?: "") ?: provider
+    var activeProviderLocal by remember { mutableStateOf(activeProviderId(context)) }
 
     var keyField by remember(provider) { mutableStateOf("") }
     var keyVisible by remember { mutableStateOf(false) }
-    var baseUrlField by remember(provider) {
-        mutableStateOf(savedForProvider?.baseUrl ?: prefs.getString("base_url_$provider", "")?.ifBlank { selectedOption.baseUrl } ?: selectedOption.baseUrl)
+    var baseUrlField by remember(provider, scopeKey) {
+        mutableStateOf(savedForProvider?.baseUrl ?: readPref(prefs, "base_url", provider, savedForProvider?.apiKey ?: "").ifBlank { selectedOption.baseUrl })
     }
-    var customName by remember(provider) {
-        mutableStateOf(prefs.getString("name_$provider", "").orEmpty().ifBlank { providerLabel(context, aiProviders.firstOrNull { it.id == provider } ?: aiProviders.first()) })
+    var customName by remember(provider, scopeKey) {
+        mutableStateOf(readPref(prefs, "name", provider, savedForProvider?.apiKey ?: "").ifBlank { providerLabel(context, aiProviders.firstOrNull { it.id == provider } ?: aiProviders.first()) })
     }
-    var temperatureField by remember(provider) { mutableStateOf(prefs.getString("temperature_$provider", "0.2") ?: "0.2") }
-    var maxTokensField by remember(provider) { mutableStateOf(prefs.getString("max_tokens_$provider", "") ?: "") }
-    var topPField by remember(provider) { mutableStateOf(prefs.getString("top_p_$provider", "") ?: "") }
-    var systemPromptField by remember(provider) { mutableStateOf(prefs.getString("system_prompt_$provider", "") ?: "") }
-    var timeoutField by remember(provider) { mutableStateOf(prefs.getString("timeout_$provider", "45") ?: "45") }
+    var temperatureField by remember(provider, scopeKey) { mutableStateOf(readPref(prefs, "temperature", provider, savedForProvider?.apiKey ?: "", "0.2")) }
+    var maxTokensField by remember(provider, scopeKey) { mutableStateOf(readPref(prefs, "max_tokens", provider, savedForProvider?.apiKey ?: "", "")) }
+    var topPField by remember(provider, scopeKey) { mutableStateOf(readPref(prefs, "top_p", provider, savedForProvider?.apiKey ?: "", "")) }
+    var systemPromptField by remember(provider, scopeKey) { mutableStateOf(readPref(prefs, "system_prompt", provider, savedForProvider?.apiKey ?: "", "")) }
+    var timeoutField by remember(provider, scopeKey) { mutableStateOf(readPref(prefs, "timeout", provider, savedForProvider?.apiKey ?: "", "45")) }
+    var autoApproveField by remember(provider, scopeKey) { mutableStateOf(readPref(prefs, "auto_approve", provider, savedForProvider?.apiKey ?: "", "0") == "1") }
 
     var status by remember(provider) { mutableStateOf("") }
     var checking by remember(provider) { mutableStateOf(false) }
@@ -1243,16 +1274,19 @@ private fun AiSettingsDialog(
         label = "modelsChevron"
     )
 
-    // Advanced settings save automatically on every edit.
-    LaunchedEffect(provider, baseUrlField, customName, temperatureField, maxTokensField, topPField, systemPromptField, timeoutField) {
+    // Advanced settings save automatically on every edit (per specific key).
+    LaunchedEffect(provider, scopeKey, baseUrlField, customName, temperatureField, maxTokensField, topPField, systemPromptField, timeoutField, autoApproveField) {
         prefs.edit()
+            .putString("base_url_$scopeKey", baseUrlField.trim().trimEnd('/'))
+            .putString("name_$scopeKey", customName.trim())
+            .putString("temperature_$scopeKey", temperatureField.trim())
+            .putString("max_tokens_$scopeKey", maxTokensField.trim())
+            .putString("top_p_$scopeKey", topPField.trim())
+            .putString("system_prompt_$scopeKey", systemPromptField)
+            .putString("timeout_$scopeKey", timeoutField.trim())
+            .putString("auto_approve_$scopeKey", if (autoApproveField) "1" else "0")
             .putString("base_url_$provider", baseUrlField.trim().trimEnd('/'))
             .putString("name_$provider", customName.trim())
-            .putString("temperature_$provider", temperatureField.trim())
-            .putString("max_tokens_$provider", maxTokensField.trim())
-            .putString("top_p_$provider", topPField.trim())
-            .putString("system_prompt_$provider", systemPromptField)
-            .putString("timeout_$provider", timeoutField.trim())
             .apply()
         val cleanBase = baseUrlField.trim().trimEnd('/').ifBlank { selectedOption.baseUrl }
         val label = customName.trim().ifBlank { providerLabel(context, selectedOption) }
@@ -1267,7 +1301,7 @@ private fun AiSettingsDialog(
             modelsLoading = true
             val base = savedForProvider.baseUrl
             val key = savedForProvider.apiKey
-            val result = withContext(Dispatchers.IO) { runCatching { aiHttp("$base/models", key) }.getOrNull() }
+            val result = withContext(Dispatchers.IO) { runCatching { fetchModels(savedForProvider?.provider ?: provider, base, key) }.getOrNull() }
             if (result != null && result.first in 200..299) {
                 val parsed = parseModelIds(result.second)
                 if (parsed.isNotEmpty()) models = parsed
@@ -1394,7 +1428,7 @@ private fun AiSettingsDialog(
                                         val base = savedForProvider.baseUrl
                                         val key = savedForProvider.apiKey
                                         scope.launch {
-                                            val result = withContext(Dispatchers.IO) { runCatching { aiHttp("$base/models", key) }.getOrNull() }
+                                            val result = withContext(Dispatchers.IO) { runCatching { fetchModels(savedForProvider.provider, base, key) }.getOrNull() }
                                             if (result != null && result.first in 200..299) {
                                                 val parsed = parseModelIds(result.second)
                                                 if (parsed.isNotEmpty()) models = parsed
@@ -1483,7 +1517,7 @@ private fun AiSettingsDialog(
                                     val key = keyField.trim()
                                     scope.launch {
                                         val check = withContext(Dispatchers.IO) {
-                                            runCatching { aiHttp("$base/models", key) }.getOrElse { -1 to (it.message ?: I18n.get("ai_connection_error")) }
+                                            runCatching { fetchModels(selectedOption.id, base, key) }.getOrElse { -1 to (it.message ?: I18n.get("ai_connection_error")) }
                                         }
                                         if (check.first in 200..299) {
                                             val parsed = parseModelIds(check.second)
@@ -1549,6 +1583,21 @@ private fun AiSettingsDialog(
                                         shape = RoundedCornerShape(12.dp),
                                         colors = OutlinedTextFieldDefaults.colors(focusedTextColor = textPrimary, unfocusedTextColor = textPrimary, focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f), cursorColor = PurpleAccent)
                                     )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().clickable { autoApproveField = !autoApproveField }.padding(vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(I18n.get("ai_auto_approve"), color = textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                            Text(I18n.get("ai_auto_approve_hint"), color = textSecondary, fontSize = 11.sp, lineHeight = 15.sp)
+                                        }
+                                        androidx.compose.material3.Switch(
+                                            checked = autoApproveField,
+                                            onCheckedChange = { autoApproveField = it },
+                                            colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = PurplePrimary, uncheckedThumbColor = Color.LightGray, uncheckedTrackColor = Color.DarkGray)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1565,12 +1614,22 @@ private fun AiSettingsDialog(
                     if (keys.isNotEmpty()) {
                         Text(I18n.get("ai_saved_keys"), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         keys.forEach { saved ->
-                            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp), color = cardBg, border = BorderStroke(1.dp, borderColor)) {
+                            val isActive = saved.provider == activeProviderLocal && saved.provider == activeProviderId(context)
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    setActiveProvider(context, saved.provider)
+                                    activeProviderLocal = saved.provider
+                                    onKeysChanged(keys.toList())
+                                },
+                                shape = RoundedCornerShape(15.dp),
+                                color = cardBg,
+                                border = BorderStroke(1.dp, if (isActive) PurpleAccent else borderColor)
+                            ) {
                                 Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     ProviderBadge(providerVendor(saved.provider), size = 34.dp)
                                     Column(Modifier.weight(1f)) {
                                         Text(saved.label, color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text("${saved.model} • ••••${saved.apiKey.takeLast(4)}", color = textSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("${saved.model} • ••••${saved.apiKey.takeLast(4)}" + if (isActive) " • " + I18n.get("ai_selected") else "", color = if (isActive) PurpleAccent else textSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                     TextButton(onClick = { onKeysChanged(keys - saved) }) {
                                         Text(I18n.get("ai_remove"), color = textSecondary)
@@ -1637,16 +1696,62 @@ private fun sendAiMessage(context: Context, keys: List<AiProviderKey>, history: 
             continue
         }
         try {
-            val extraPrompt = prefs.getString("system_prompt_${key.provider}", "").orEmpty().trim()
+            val extraPrompt = readPref(prefs, "system_prompt", key.provider, key.apiKey).trim()
             val systemText = com.apktrial.app.ai.AiCommandProtocol.SYSTEM_PROMPT +
                 if (extraPrompt.isNotBlank()) "\n\nДополнительные инструкции пользователя:\n$extraPrompt" else ""
-            val temperature = prefs.getString("temperature_${key.provider}", "0.2")?.toDoubleOrNull()?.coerceIn(0.0, 2.0) ?: 0.2
-            val maxTokens = prefs.getString("max_tokens_${key.provider}", "")?.trim()?.toIntOrNull()
-            val topP = prefs.getString("top_p_${key.provider}", "")?.trim()?.toDoubleOrNull()?.coerceIn(0.0, 1.0)
-            val timeoutSec = (prefs.getString("timeout_${key.provider}", "45")?.trim()?.toIntOrNull() ?: 45).coerceIn(10, 300)
+            val temperature = readPref(prefs, "temperature", key.provider, key.apiKey, "0.2").toDoubleOrNull()?.coerceIn(0.0, 2.0) ?: 0.2
+            val maxTokens = readPref(prefs, "max_tokens", key.provider, key.apiKey).trim().toIntOrNull()
+            val topP = readPref(prefs, "top_p", key.provider, key.apiKey).trim().toDoubleOrNull()?.coerceIn(0.0, 1.0)
+            val timeoutSec = (readPref(prefs, "timeout", key.provider, key.apiKey, "45").trim().toIntOrNull() ?: 45).coerceIn(10, 300)
+            val base = key.baseUrl.trim().trimEnd('/')
+            val recent = history.takeLast(24)
+            if (key.provider == "anthropic") {
+                val messagesJson = JSONArray()
+                recent.forEachIndexed { index, message ->
+                    val role = if (message.role == "assistant") "assistant" else "user"
+                    val content = JSONArray()
+                    content.put(JSONObject().put("type", "text").put("text", message.content))
+                    if (index == recent.lastIndex && role == "user") {
+                        images.forEach { attachment ->
+                            content.put(
+                                JSONObject().put("type", "image").put(
+                                    "source",
+                                    JSONObject().put("type", "base64")
+                                        .put("media_type", attachment.mimeType)
+                                        .put("data", attachment.base64)
+                                )
+                            )
+                        }
+                    }
+                    messagesJson.put(JSONObject().put("role", role).put("content", content))
+                }
+                val body = JSONObject().put("model", key.model).put("messages", messagesJson).put("system", systemText).put("temperature", temperature)
+                    .put("max_tokens", maxTokens?.takeIf { it > 0 } ?: 4096)
+                if (topP != null) body.put("top_p", topP)
+                val (code, response) = aiHttp("$base/messages", key.apiKey, "POST", body.toString(), timeoutSec * 1000, providerHeaders("anthropic", key.apiKey))
+                if (code in 200..299) {
+                    val json = JSONObject(response)
+                    val usage = json.optJSONObject("usage")
+                    com.apktrial.app.ai.AiUsageTracker.record(
+                        key.model,
+                        usage?.optLong("input_tokens", 0L) ?: 0L,
+                        usage?.optLong("output_tokens", 0L) ?: 0L,
+                        usage?.optLong("cache_read_input_tokens", 0L) ?: 0L
+                    )
+                    val content = json.optJSONArray("content")
+                    val text = buildString {
+                        if (content != null) for (i in 0 until content.length()) {
+                            val block = content.optJSONObject(i) ?: continue
+                            if (block.optString("type") == "text") append(block.optString("text"))
+                        }
+                    }
+                    if (text.isNotBlank()) return text
+                }
+                lastFailure = "${key.label}: HTTP $code — ${response.take(300)}"
+                continue
+            }
             val messagesJson = JSONArray()
             messagesJson.put(JSONObject().put("role", "system").put("content", systemText))
-            val recent = history.takeLast(24)
             recent.forEachIndexed { index, message ->
                 val role = if (message.role == "assistant") "assistant" else "user"
                 if (index == recent.lastIndex && role == "user" && images.isNotEmpty()) {
@@ -1662,7 +1767,7 @@ private fun sendAiMessage(context: Context, keys: List<AiProviderKey>, history: 
             val bodyJson = JSONObject().put("model", key.model).put("messages", messagesJson).put("temperature", temperature)
             if (maxTokens != null && maxTokens > 0) bodyJson.put("max_tokens", maxTokens)
             if (topP != null) bodyJson.put("top_p", topP)
-            val (code, response) = aiHttp("${key.baseUrl}/chat/completions", key.apiKey, "POST", bodyJson.toString(), timeoutSec * 1000)
+            val (code, response) = aiHttp("$base/chat/completions", key.apiKey, "POST", bodyJson.toString(), timeoutSec * 1000)
             if (code in 200..299) {
                 val json = JSONObject(response)
                 val usage = json.optJSONObject("usage")
