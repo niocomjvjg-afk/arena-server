@@ -47,6 +47,15 @@ class AiWorkspace(root: File) {
         return "OK: записано ${f.relativeTo(rootDir).path} (${content.length} симв.)"
     }
 
+    fun patch(relative: String, search: String, replace: String): String {
+        val f = resolve(relative) ?: return "ERROR: недопустимый путь: $relative"
+        if (!f.isFile) return "ERROR: файла нет: $relative"
+        val text = f.readText(Charsets.UTF_8)
+        if (!text.contains(search)) return "ERROR: фрагмент не найден в $relative"
+        f.writeText(text.replace(search, replace), Charsets.UTF_8)
+        return "OK: файл ${f.relativeTo(rootDir).path} обновлён (patch)"
+    }
+
     fun delete(relative: String): String {
         val f = resolve(relative) ?: return "ERROR: недопустимый путь: $relative"
         if (f == rootDir) return "ERROR: нельзя удалить корень папки"

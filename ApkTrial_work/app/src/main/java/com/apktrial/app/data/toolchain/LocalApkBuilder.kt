@@ -130,8 +130,11 @@ object LocalApkBuilder {
         for (stage in Stage.values()) stageStatus[stage] = StageStatus.PENDING
         var current: Stage? = null
         val warnings = ArrayList<String>()
-
-        fun log(line: String) = callbacks.onLog(line)
+        val buildLog = StringBuilder()
+        fun log(line: String) {
+            buildLog.append(line).append('\n')
+            callbacks.onLog(line)
+        }
         fun begin(stage: Stage, detail: String = "") {
             current = stage
             stageStatus[stage] = StageStatus.RUNNING
@@ -152,6 +155,7 @@ object LocalApkBuilder {
         try {
             workDir.mkdirs()
             check(workDir.isDirectory) { "Не удалось создать рабочую папку: ${workDir.path}" }
+            log("Изменённые файлы с прошлой сборки: ${BuildCache.changedFiles(context, projectDirectory).size}")
 
 
             begin(Stage.ANALYZE)
@@ -256,6 +260,7 @@ object LocalApkBuilder {
             warnings += resolved.warnings + processorResolved?.warnings.orEmpty()
             resolved.warnings.forEach { log("Maven: $it") }
             processorResolved?.warnings?.forEach { log("Maven processor: $it") }
+            BuildCache.writeDependencies(context, (resolved.classpath + processorClasspath).distinct())
             done(
                 Stage.RESOLVE_DEPENDENCIES,
                 "артефактов: ${resolved.artifacts.size}, classpath: ${resolved.classpath.size}, processors: ${processorClasspath.size}"
@@ -620,6 +625,8 @@ object LocalApkBuilder {
             }
             done(Stage.VERIFY, "APK=${finalApk.length()} байт, dex=${structural.dexFiles.joinToString { it }}, подпись подтверждена")
 
+            BuildCache.writeStructure(context, projectDirectory)
+            BuildCache.saveBuildHistory(context, buildLog.toString())
             callbacks.onProgress(100, "Готово: ${finalApk.name}")
             return Result(
                 signedApk = finalApk,
@@ -640,6 +647,8 @@ object LocalApkBuilder {
                 throw IllegalStateException("Этап «${stage.title}» завершился ошибкой: $message", error)
             }
             throw error
+        } finally {
+            BuildCache.saveBuildHistory(context, buildLog.toString())
         }
     }
 

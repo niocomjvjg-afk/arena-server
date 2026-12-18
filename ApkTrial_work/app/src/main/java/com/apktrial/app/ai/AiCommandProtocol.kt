@@ -20,6 +20,11 @@ object AiCommandProtocol {
         - [[start_build]] возвращает результат сборки (OK или FAILED с логом). [[build_log]] возвращает текущий статус и этапы сборки;
         - [[read_file]], [[list_files]] читают файлы проекта, [[delete_file]] удаляет файл, [[share_file]] отдаёт файл пользователю;
         - после успешной сборки APK появляется в приложении и его можно установить.
+        Дополнительные инструменты:
+        - [[patch_file path="..."]] с блоками <<<<<<< SEARCH / ======= / >>>>>>> REPLACE (или атрибуты search/replace) — точечная правка файла.
+        - [[read_log_tail lines=50]], [[get_build_errors]], [[get_project_tree]], [[search_in_files query="..."]], [[analyze_dependencies]], [[get_device_info]], [[check_ui_layout]].
+        - [[run_shell command="..."]], [[set_env_variable key="..." value="..."]], [[create_checkpoint name="..." ]], [[restore_checkpoint name="..."]].
+        - [[define_command name="..." body="..."]] / [[list_my_commands]] — создание своих макросов.
         Правила:
         - пути только относительные, без ".." и без начального "/";
         - не придумывай результаты команд: после команды жди ответа приложения в следующем сообщении;

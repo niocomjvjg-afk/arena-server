@@ -1,11 +1,13 @@
 package com.apktrial.app.ui
 
 import android.content.Context
+import java.io.File
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -67,6 +69,8 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.MonetizationOn
+import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
@@ -108,6 +112,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -290,7 +295,21 @@ private fun readAttachment(context: Context, uri: Uri, onProgress: (String, Floa
     val text = if (mime.startsWith("text/") || name.endsWith(".kt", true) || name.endsWith(".java", true) || name.endsWith(".xml", true) || name.endsWith(".gradle", true) || name.endsWith(".json", true) || name.endsWith(".log", true)) {
         bytes.toString(Charsets.UTF_8)
     } else ""
-    val encoded = if (mime.startsWith("image/")) Base64.encodeToString(bytes, Base64.NO_WRAP) else ""
+    val encoded = when {
+        mime.startsWith("image/") -> Base64.encodeToString(bytes, Base64.NO_WRAP)
+        mime.startsWith("video/") -> try {
+            val retriever = android.media.MediaMetadataRetriever()
+            retriever.setDataSource(context, uri)
+            val frame = retriever.getFrameAtTime(1_000_000, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            retriever.release()
+            if (frame != null) {
+                val out = java.io.ByteArrayOutputStream()
+                frame.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, out)
+                Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+            } else ""
+        } catch (_: Exception) { "" }
+        else -> ""
+    }
     return AiAttachment(uri, name, mime, text, encoded, bytes.size.toLong())
 }
 
@@ -414,7 +433,7 @@ private fun ProviderBadge(vendor: String, size: Dp = 34.dp) {
             label = "providerBadgeAnimation"
         ) { current ->
             val logoId = logoResId(logoContext, current)
-            Box(Modifier.fillMaxSize().padding(size * 0.12f), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().padding(size * 0.06f), contentAlignment = Alignment.Center) {
                 if (logoId != 0) {
                     Image(
                         painter = androidx.compose.ui.res.painterResource(logoId),
@@ -522,6 +541,154 @@ fun AiAssistantSheet(
                 val s = buildStates?.value
                 if (s == null) "ERROR: статус сборки недоступен"
                 else "status=${s.status} progress=${s.progress} message=${s.message}\n" + s.stages.joinToString("\n") { "${it.name}: ${it.status} ${it.detail}" }
+            },
+            toolHandler = handler@ { cmd ->
+                when (cmd) {
+                    is com.apktrial.app.ai.AiCommand.ReadLogTail -> {
+                        val s = buildStates?.value
+                        val lines = cmd.lines.coerceIn(1, 200)
+                        if (s == null) "ERROR: статус сборки недоступен"
+                        else {
+                            val all = (listOf(s.message) + s.stages.map { "${it.name}: ${it.status} ${it.detail}" }).filter { it.isNotBlank() }
+                            "log_tail ($lines):\n" + all.takeLast(lines).joinToString("\n")
+                        }
+                    }
+                    is com.apktrial.app.ai.AiCommand.GetBuildErrors -> {
+                        val s = buildStates?.value
+                        if (s == null) "ERROR: статус сборки недоступен"
+                        else {
+                            val candidates = (listOf(s.message) + s.stages.map { "${it.name}: ${it.status} ${it.detail}" })
+                                .flatMap { it.lines() }
+                                .filter { line -> listOf("error", "Error", "FAILED", "Exception", "Unresolved", "Cannot", "Missing").any { line.contains(it) } }
+                            if (candidates.isEmpty()) "OK: явных ошибок не найдено. Статус=${s.status}, progress=${s.progress}"
+                            else "build_errors:\n" + candidates.take(40).joinToString("\n")
+                        }
+                    }
+                    is com.apktrial.app.ai.AiCommand.GetProjectTree -> {
+                        val root = aiWorkspace.resolve(cmd.path.ifBlank { "" }) ?: aiWorkspace.resolve(".")
+                        if (root == null || !root.isDirectory) "ERROR: папки нет: ${cmd.path}"
+                        else org.json.JSONArray().apply {
+                            root.walkTopDown().maxDepth(5).filter { it != root }.sortedBy { it.path }.forEach { f ->
+                                put(org.json.JSONObject().put("path", f.relativeTo(aiWorkspace.resolve("")!!).path).put("type", if (f.isDirectory) "dir" else "file").put("size", if (f.isFile) f.length() else 0))
+                            }
+                        }.toString()
+                    }
+                    is com.apktrial.app.ai.AiCommand.SearchInFiles -> {
+                        val root = aiWorkspace.resolve("project") ?: aiWorkspace.resolve("")
+                        if (root == null || !root.isDirectory) "ERROR: проект не найден"
+                        else {
+                            val q = cmd.query
+                            val hits = mutableListOf<String>()
+                            root.walkTopDown().filter { it.isFile && it.length() < 500_000 }.forEach { f ->
+                                f.readLines().forEachIndexed { idx, line ->
+                                    if (line.contains(q, ignoreCase = true) && hits.size < 80) {
+                                        hits += "${f.relativeTo(root).path}:${idx + 1}: ${line.trim().take(200)}"
+                                    }
+                                }
+                            }
+                            if (hits.isEmpty()) "(совпадений нет)" else hits.joinToString("\n")
+                        }
+                    }
+                    is com.apktrial.app.ai.AiCommand.AnalyzeDependencies -> {
+                        val root = aiWorkspace.resolve("project") ?: return@handler "ERROR: проект не найден"
+                        val gradleFiles = root.walkTopDown().filter { it.isFile && (it.name.endsWith(".gradle") || it.name.endsWith(".gradle.kts")) }.toList()
+                        val deps = mutableListOf<String>()
+                        val regex = Regex("""(?:implementation|api|compileOnly|runtimeOnly|kapt|ksp)\s*[(\s]+['\"]([^'\"]+)['\"]""")
+                        for (f in gradleFiles) {
+                            f.readText().lines().forEach { line ->
+                                regex.findAll(line).forEach { m -> deps += m.groupValues[1] }
+                            }
+                        }
+                        val groups = deps.groupBy { it.substringBeforeLast(':') }
+                        val conflicts = groups.filter { it.value.distinct().size > 1 }
+                        buildString {
+                            append("dependencies: ${deps.size}, unique: ${deps.distinct().size}\n")
+                            if (conflicts.isNotEmpty()) {
+                                append("Конфликты версий:\n")
+                                conflicts.forEach { (g, v) -> append("  $g -> ${v.distinct().joinToString()}\n") }
+                            } else append("Конфликтов версий не найдено.\n")
+                            append("Список:\n")
+                            deps.distinct().sorted().forEach { append("  $it\n") }
+                        }
+                    }
+                    is com.apktrial.app.ai.AiCommand.GetDeviceInfo -> {
+                        "device: model=${android.os.Build.MODEL}, brand=${android.os.Build.BRAND}, sdk=${android.os.Build.VERSION.SDK_INT}, abi=${android.os.Build.SUPPORTED_ABIS.joinToString()}, cores=${Runtime.getRuntime().availableProcessors()}, ramMB=${Runtime.getRuntime().maxMemory() / 1024 / 1024}"
+                    }
+                    is com.apktrial.app.ai.AiCommand.SetEnvVariable -> {
+                        val f = aiWorkspace.resolve(".env.json") ?: return@handler "ERROR: путь недоступен"
+                        val map = try { org.json.JSONObject(f.takeIf { it.isFile }?.readText() ?: "{}") } catch (_: Exception) { org.json.JSONObject() }
+                        map.put(cmd.key, cmd.value)
+                        f.writeText(map.toString(2))
+                        "OK: env ${cmd.key} сохранена"
+                    }
+                    is com.apktrial.app.ai.AiCommand.CreateCheckpoint -> {
+                        val projectDir = aiWorkspace.resolve("project") ?: return@handler "ERROR: проект не найден"
+                        val cpDir = aiWorkspace.resolve(".checkpoints")!!.apply { mkdirs() }
+                        val target = File(cpDir, "${cmd.name}.zip")
+                        val bytes = aiWorkspace.packZip("project") ?: return@handler "ERROR: не удалось упаковать проект"
+                        target.writeBytes(bytes)
+                        "OK: checkpoint ${cmd.name} сохранён (${target.length()} байт)"
+                    }
+                    is com.apktrial.app.ai.AiCommand.RestoreCheckpoint -> {
+                        val cpFile = aiWorkspace.resolve(".checkpoints/${cmd.name}.zip") ?: return@handler "ERROR: путь недоступен"
+                        if (!cpFile.isFile) return@handler "ERROR: checkpoint не найден: ${cmd.name}"
+                        if (!aiWorkspace.unpackZip(cpFile.readBytes(), "project")) return@handler "ERROR: не удалось восстановить"
+                        "OK: проект восстановлен из checkpoint ${cmd.name}"
+                    }
+                    is com.apktrial.app.ai.AiCommand.DefineCommand -> {
+                        val f = aiWorkspace.resolve(".commands.json") ?: return@handler "ERROR: путь недоступен"
+                        val map = try { org.json.JSONObject(f.takeIf { it.isFile }?.readText() ?: "{}") } catch (_: Exception) { org.json.JSONObject() }
+                        map.put(cmd.name, cmd.body)
+                        f.writeText(map.toString(2))
+                        "OK: команда ${cmd.name} сохранена"
+                    }
+                    is com.apktrial.app.ai.AiCommand.ListMyCommands -> {
+                        val f = aiWorkspace.resolve(".commands.json")
+                        val map = try { org.json.JSONObject(f?.takeIf { it.isFile }?.readText() ?: "{}") } catch (_: Exception) { org.json.JSONObject() }
+                        if (map.length() == 0) "(пользовательских команд нет)" else map.keys().asSequence().sorted().joinToString("\n") { "$it: ${map.optString(it).take(80)}" }
+                    }
+                    is com.apktrial.app.ai.AiCommand.RunShell -> {
+                        try {
+                            val pb = ProcessBuilder("sh", "-c", cmd.command)
+                            pb.directory(aiWorkspace.resolve("")!!)
+                            pb.redirectErrorStream(true)
+                            val proc = pb.start()
+                            val output = proc.inputStream.bufferedReader().readText()
+                            val finished = proc.waitFor(15, java.util.concurrent.TimeUnit.SECONDS)
+                            if (!finished) { proc.destroyForcibly(); "TIMEOUT: команда не завершилась за 15 сек" }
+                            else "exit=${proc.exitValue()}\n${output.take(8000)}"
+                        } catch (e: Exception) {
+                            "ERROR: ${e.message}"
+                        }
+                    }
+                    is com.apktrial.app.ai.AiCommand.CheckUILayout -> {
+                        val root = aiWorkspace.resolve("project") ?: return@handler "ERROR: проект не найден"
+                        val xmlFiles = root.walkTopDown().filter { it.isFile && it.extension == "xml" && it.path.contains("/res/") }.toList()
+                        val issues = mutableListOf<String>()
+                        for (f in xmlFiles) {
+                            try {
+                                val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                                factory.isNamespaceAware = true
+                                val builder = factory.newDocumentBuilder()
+                                builder.parse(f)
+                            } catch (e: Exception) {
+                                issues += "${f.relativeTo(root).path}: XML ошибка: ${e.message?.take(120)}"
+                                continue
+                            }
+                            val text = f.readText()
+                            val ids = Regex("""android:id="@+id/(\w+)"""").findAll(text).map { it.groupValues[1] }.toList()
+                            val dupes = ids.groupBy { it }.filter { it.value.size > 1 }.keys
+                            if (dupes.isNotEmpty()) issues += "${f.relativeTo(root).path}: дубли id: ${dupes.joinToString()}"
+                            if (text.contains("<View") || text.contains("<TextView") || text.contains("<Button")) {
+                                if (!text.contains("android:layout_width")) issues += "${f.relativeTo(root).path}: нет layout_width"
+                                if (!text.contains("android:layout_height")) issues += "${f.relativeTo(root).path}: нет layout_height"
+                            }
+                        }
+                        if (issues.isEmpty()) "OK: проверено XML файлов: ${xmlFiles.size}, проблем не найдено"
+                        else "ui_layout_issues:\n" + issues.joinToString("\n")
+                    }
+                    else -> "ERROR: неизвестный инструмент"
+                }
             }
         )
     }
@@ -529,6 +696,7 @@ fun AiAssistantSheet(
     var prompt by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showTtsSettings by rememberSaveable { mutableStateOf(false) }
     var sheetVisible by remember { mutableStateOf(false) }
     var keys by remember { mutableStateOf(readAiKeys(context)) }
     var chatModelsOpen by remember { mutableStateOf(false) }
@@ -545,7 +713,10 @@ fun AiAssistantSheet(
         }
     }
     val clipboard = LocalClipboardManager.current
+    val focusManager = LocalFocusManager.current
     val listState = rememberLazyListState()
+    LaunchedEffect(Unit) { focusManager.clearFocus() }
+    LaunchedEffect(showSettings) { if (!showSettings) focusManager.clearFocus() }
 
     val requestClose: () -> Unit = {
         sheetVisible = false
@@ -571,7 +742,7 @@ fun AiAssistantSheet(
             }
         }
     }
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         if (uris.isNotEmpty()) {
             scope.launch {
                 var failed = false
@@ -631,7 +802,8 @@ fun AiAssistantSheet(
                     apkRemaining = com.apktrial.app.ai.ApkTokenStore.remaining(context)
                 }
             }
-            val commands = com.apktrial.app.ai.AiCommandParser.parse(answer)
+            val customCommands = readCustomCommands(context, aiWorkspace)
+            val commands = com.apktrial.app.ai.AiCommandParser.parse(answer, customCommands)
             val results = if (commands.isNotEmpty()) aiRunner.run(commands) else emptyList()
             val changedProject = results.any { it.startsWith("OK: записано project/") }
             val visibleResults = results.map { com.apktrial.app.ai.AiCommandParser.describe(it) }
@@ -645,6 +817,9 @@ fun AiAssistantSheet(
             val modelExport = if (changedProject) withContext(Dispatchers.IO) { exportWorkspaceZip(context, aiWorkspace) } else null
             messages.add(AiChatMessage("assistant", fullForModel, shownText, modelExport))
             saveAiHistory(context, messages.toList())
+            if (com.apktrial.app.ai.AiTts.isAuto(context)) {
+                com.apktrial.app.ai.AiTts.speak(context, shownText.ifBlank { answer })
+            }
 
             var attempts = attemptsLeft
             var buildFailed = results.firstOrNull { it.startsWith("FAILED: сборка упала") }
@@ -705,6 +880,8 @@ fun AiAssistantSheet(
                         ?.let { parseModelIds(it) }
                         ?: emptyList()
                 }
+                val hidden = readPref(aiPrefs(context), "hidden_models", chatKey.provider, chatKey.apiKey).split(",").map { it.trim() }.filter { it.isNotBlank() }.toSet()
+                chatModels = chatModels.filterNot { it in hidden }
             }
             chatModelsLoading = false
         }
@@ -840,14 +1017,19 @@ fun AiAssistantSheet(
                         }
                     }
                     Surface(shape = RoundedCornerShape(50), color = PurplePrimary.copy(alpha = .14f), border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .35f))) {
-                        Text(
-                            "${I18n.get("ai_trial")} • ${providerTokens?.let { com.apktrial.app.ai.ApkNumberFormat.format(it) } ?: "?"}",
-                            color = textPrimary,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
-                        )
+                        Row(modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Icon(Icons.Filled.MonetizationOn, contentDescription = null, tint = PurpleAccent, modifier = Modifier.size(14.dp))
+                            Text(
+                                (providerTokens ?: apkRemaining)?.let { "${com.apktrial.app.ai.ApkNumberFormat.format(it)} APK" } ?: "?",
+                                color = textPrimary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                    IconButton(onClick = { showTtsSettings = true }, modifier = Modifier.size(38.dp)) {
+                        Icon(Icons.Filled.VolumeUp, contentDescription = "TTS", tint = textPrimary, modifier = Modifier.size(20.dp))
                     }
                     IconButton(onClick = { showSettings = true }, modifier = Modifier.size(38.dp)) {
                         Icon(Icons.Filled.Settings, contentDescription = I18n.get("ai_settings_open"), tint = textPrimary, modifier = Modifier.size(21.dp))
@@ -945,6 +1127,14 @@ fun AiAssistantSheet(
                                                     tint = if (isUser) Color.White.copy(alpha = .7f) else textSecondary,
                                                     modifier = Modifier.size(13.dp)
                                                 )
+                                            }
+                                            if (!isUser) {
+                                                IconButton(
+                                                    onClick = { uiScope.launch { com.apktrial.app.ai.AiTts.speak(context, message.shown ?: message.content) } },
+                                                    modifier = Modifier.size(24.dp)
+                                                ) {
+                                                    Icon(Icons.Filled.VolumeUp, contentDescription = "Speak", tint = textSecondary, modifier = Modifier.size(13.dp))
+                                                }
                                             }
                                         }
                                         SelectionContainer {
@@ -1065,7 +1255,7 @@ fun AiAssistantSheet(
                             border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .22f)),
                             modifier = Modifier.weight(1f).clickable {
                                 showAttachmentMenu = false
-                                photoPicker.launch(arrayOf("image/*"))
+                                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
                             }
                         ) {
                             Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -1157,7 +1347,150 @@ fun AiAssistantSheet(
             onDismiss = { showSettings = false }
         )
     }
+    if (showTtsSettings) {
+        TtsSettingsDialog(
+            textPrimary = textPrimary,
+            textSecondary = textSecondary,
+            surfaceElevated = surfaceElevated,
+            isLight = isLight,
+            onDismiss = { showTtsSettings = false }
+        )
+    }
 }
+
+@Composable
+private fun TtsSettingsDialog(
+    textPrimary: Color,
+    textSecondary: Color,
+    surfaceElevated: Color,
+    isLight: Boolean,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val sheetBg = if (isLight) Color(0xFFFFFFFF) else surfaceElevated
+    val cardBg = if (isLight) Color(0xFFF4F5F8) else Color.White.copy(alpha = .06f)
+    val borderColor = if (isLight) Color(0xFFE3E5EA) else textSecondary.copy(alpha = .16f)
+    var enabled by remember { mutableStateOf(com.apktrial.app.ai.AiTts.isEnabled(context)) }
+    var auto by remember { mutableStateOf(com.apktrial.app.ai.AiTts.isAuto(context)) }
+    var engine by remember { mutableStateOf(com.apktrial.app.ai.AiTts.engine(context)) }
+    var rate by remember { mutableStateOf(com.apktrial.app.ai.AiTts.rate(context).toString()) }
+    var pitch by remember { mutableStateOf(com.apktrial.app.ai.AiTts.pitch(context).toString()) }
+    var voice by remember { mutableStateOf(com.apktrial.app.ai.AiTts.voice(context)) }
+    var endpoint by remember { mutableStateOf(com.apktrial.app.ai.AiTts.endpoint(context)) }
+    var apiKey by remember { mutableStateOf(com.apktrial.app.ai.AiTts.apiKey(context)) }
+    var model by remember { mutableStateOf(com.apktrial.app.ai.AiTts.model(context)) }
+    var remoteVoice by remember { mutableStateOf(com.apktrial.app.ai.AiTts.remoteVoice(context)) }
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(shape = RoundedCornerShape(22.dp), color = sheetBg, border = BorderStroke(1.dp, borderColor), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Озвучка ответов (TTS)", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Включить", color = textPrimary, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.Switch(checked = enabled, onCheckedChange = { enabled = it })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Авто-озвучка ответов", color = textPrimary, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.Switch(checked = auto, onCheckedChange = { auto = it })
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { engine = "system" }, modifier = Modifier.weight(1f)) { Text("Системный", color = if (engine=="system") PurpleAccent else textSecondary) }
+                    OutlinedButton(onClick = { engine = "remote" }, modifier = Modifier.weight(1f)) { Text("Удалённый", color = if (engine=="remote") PurpleAccent else textSecondary) }
+                }
+                AdvancedField("Скорость (0.5-2)", rate, { rate = it }, textPrimary, textSecondary)
+                AdvancedField("Высота (0.5-2)", pitch, { pitch = it }, textPrimary, textSecondary)
+                if (engine == "system") {
+                    AdvancedField("Голос (имя)", voice, { voice = it }, textPrimary, textSecondary)
+                } else {
+                    AdvancedField("Endpoint TTS", endpoint, { endpoint = it }, textPrimary, textSecondary)
+                    AdvancedField("API key", apiKey, { apiKey = it }, textPrimary, textSecondary)
+                    AdvancedField("Модель", model, { model = it }, textPrimary, textSecondary)
+                    AdvancedField("Голос", remoteVoice, { remoteVoice = it }, textPrimary, textSecondary)
+                }
+                Button(onClick = {
+                    val p = com.apktrial.app.ai.AiTts.prefs(context)
+                    p.edit()
+                        .putBoolean("enabled", enabled)
+                        .putBoolean("auto", auto)
+                        .putString("engine", engine)
+                        .putString("rate", rate)
+                        .putString("pitch", pitch)
+                        .putString("voice", voice)
+                        .putString("endpoint", endpoint)
+                        .putString("api_key", apiKey)
+                        .putString("model", model)
+                        .putString("remote_voice", remoteVoice)
+                        .apply()
+                    onDismiss()
+                }, modifier = Modifier.fillMaxWidth()) { Text("Сохранить") }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun EditKeyDialog(
+    key: AiProviderKey,
+    textPrimary: Color,
+    textSecondary: Color,
+    surfaceElevated: Color,
+    isLight: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (AiProviderKey) -> Unit
+) {
+    val context = LocalContext.current
+    val prefs = aiPrefs(context)
+    val sheetBg = if (isLight) Color(0xFFFFFFFF) else surfaceElevated
+    val borderColor = if (isLight) Color(0xFFE3E5EA) else textSecondary.copy(alpha = .16f)
+    var name by remember { mutableStateOf(key.label) }
+    var apiKey by remember { mutableStateOf(key.apiKey) }
+    var baseUrl by remember { mutableStateOf(key.baseUrl) }
+    var model by remember { mutableStateOf(key.model) }
+    var hiddenModels by remember { mutableStateOf("") }
+    var temperature by remember { mutableStateOf(readPref(prefs, "temperature", key.provider, key.apiKey, "0.2")) }
+    var maxTokens by remember { mutableStateOf(readPref(prefs, "max_tokens", key.provider, key.apiKey, "")) }
+    var topP by remember { mutableStateOf(readPref(prefs, "top_p", key.provider, key.apiKey, "")) }
+    var timeout by remember { mutableStateOf(readPref(prefs, "timeout", key.provider, key.apiKey, "45")) }
+    var systemPrompt by remember { mutableStateOf(readPref(prefs, "system_prompt", key.provider, key.apiKey, "")) }
+    var autoApprove by remember { mutableStateOf(readPref(prefs, "auto_approve", key.provider, key.apiKey, "0") == "1") }
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(shape = RoundedCornerShape(22.dp), color = sheetBg, border = BorderStroke(1.dp, borderColor), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Редактировать ключ", color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                AdvancedField("Название", name, { name = it }, textPrimary, textSecondary)
+                AdvancedField("API-ключ", apiKey, { apiKey = it }, textPrimary, textSecondary)
+                AdvancedField("Base URL", baseUrl, { baseUrl = it }, textPrimary, textSecondary)
+                AdvancedField("Модель", model, { model = it }, textPrimary, textSecondary)
+                AdvancedField("Скрытые модели (через запятую)", hiddenModels, { hiddenModels = it }, textPrimary, textSecondary)
+                AdvancedField("Температура", temperature, { temperature = it }, textPrimary, textSecondary)
+                AdvancedField("Max tokens", maxTokens, { maxTokens = it }, textPrimary, textSecondary)
+                AdvancedField("Top P", topP, { topP = it }, textPrimary, textSecondary)
+                AdvancedField("Таймаут, сек", timeout, { timeout = it }, textPrimary, textSecondary)
+                OutlinedTextField(value = systemPrompt, onValueChange = { systemPrompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Системный промпт", fontSize = 12.sp) }, minLines = 2, maxLines = 4, shape = RoundedCornerShape(12.dp), colors = OutlinedTextFieldDefaults.colors(focusedTextColor = textPrimary, unfocusedTextColor = textPrimary, focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f), cursorColor = PurpleAccent))
+                Row(Modifier.fillMaxWidth().clickable { autoApprove = !autoApprove }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Разрешить ИИ менять проект без подтверждения", color = textPrimary, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.Switch(checked = autoApprove, onCheckedChange = { autoApprove = it })
+                }
+                Button(onClick = {
+                    val suffix = settingSuffix(key.provider, apiKey.ifBlank { key.apiKey }) ?: key.provider
+                    prefs.edit()
+                        .putString("base_url_$suffix", baseUrl.trim().trimEnd('/'))
+                        .putString("name_$suffix", name.trim())
+                        .putString("temperature_$suffix", temperature.trim())
+                        .putString("max_tokens_$suffix", maxTokens.trim())
+                        .putString("top_p_$suffix", topP.trim())
+                        .putString("system_prompt_$suffix", systemPrompt)
+                        .putString("timeout_$suffix", timeout.trim())
+                        .putString("auto_approve_$suffix", if (autoApprove) "1" else "0")
+                        .putString("hidden_models_$suffix", hiddenModels.trim())
+                        .apply()
+                    onSave(key.copy(label = name.trim().ifBlank { key.label }, apiKey = apiKey.trim().ifBlank { key.apiKey }, baseUrl = baseUrl.trim().trimEnd('/').ifBlank { key.baseUrl }, model = model.trim().ifBlank { key.model }))
+                }, modifier = Modifier.fillMaxWidth()) { Text("Сохранить") }
+            }
+        }
+    }
+}
+
 
 @Composable
 private fun AttachmentCard(
@@ -1610,6 +1943,8 @@ private fun AiSettingsDialog(
                         Text(I18n.get("ai_pick_model_first"), color = textSecondary, fontSize = 12.sp)
                     }
 
+                    var keyToDelete by remember { mutableStateOf<AiProviderKey?>(null) }
+                    var editingKey by remember { mutableStateOf<AiProviderKey?>(null) }
                     // Saved keys
                     if (keys.isNotEmpty()) {
                         Text(I18n.get("ai_saved_keys"), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -1631,12 +1966,47 @@ private fun AiSettingsDialog(
                                         Text(saved.label, color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Text("${saved.model} • ••••${saved.apiKey.takeLast(4)}" + if (isActive) " • " + I18n.get("ai_selected") else "", color = if (isActive) PurpleAccent else textSecondary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
-                                    TextButton(onClick = { onKeysChanged(keys - saved) }) {
+                                    TextButton(onClick = { editingKey = saved }) {
+                                        Text(I18n.get("ai_edit"), color = PurpleAccent)
+                                    }
+                                    TextButton(onClick = { keyToDelete = saved }) {
                                         Text(I18n.get("ai_remove"), color = textSecondary)
                                     }
                                 }
                             }
                         }
+                    }
+                    keyToDelete?.let { target ->
+                        AlertDialog(
+                            onDismissRequest = { keyToDelete = null },
+                            containerColor = sheetBg,
+                            title = { Text(I18n.get("delete_confirm_title_any"), color = textPrimary, fontWeight = FontWeight.Bold) },
+                            text = { Text("${target.label} (${target.provider})", color = textSecondary) },
+                            confirmButton = {
+                                TextButton(onClick = { onKeysChanged(keys - target); keyToDelete = null }) {
+                                    Text(I18n.get("delete"), color = ErrorRed, fontWeight = FontWeight.SemiBold)
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { keyToDelete = null }) {
+                                    Text(I18n.get("cancel"), color = textSecondary)
+                                }
+                            }
+                        )
+                    }
+                    editingKey?.let { target ->
+                        EditKeyDialog(
+                            key = target,
+                            textPrimary = textPrimary,
+                            textSecondary = textSecondary,
+                            surfaceElevated = surfaceElevated,
+                            isLight = isLight,
+                            onDismiss = { editingKey = null },
+                            onSave = { updated ->
+                                onKeysChanged(keys.filterNot { it.provider == target.provider && it.apiKey == target.apiKey } + updated)
+                                editingKey = null
+                            }
+                        )
                     }
                 }
 
@@ -1785,4 +2155,13 @@ private fun sendAiMessage(context: Context, keys: List<AiProviderKey>, history: 
         }
     }
     return I18n.get("ai_all_failed") + if (lastFailure.isNotBlank()) "\n$lastFailure" else ""
+}
+
+private fun readCustomCommands(context: Context, workspace: com.apktrial.app.ai.AiWorkspace): Map<String, String> {
+    val f = workspace.resolve(".commands.json") ?: return emptyMap()
+    if (!f.isFile) return emptyMap()
+    return try {
+        val json = org.json.JSONObject(f.readText(Charsets.UTF_8))
+        json.keys().asSequence().associateWith { json.optString(it) }
+    } catch (_: Exception) { emptyMap() }
 }
