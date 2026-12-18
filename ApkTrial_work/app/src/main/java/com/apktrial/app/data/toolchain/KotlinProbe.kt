@@ -15,12 +15,16 @@ object KotlinProbe {
     data class Result(val ok: Boolean, val message: String, val classFiles: List<String>)
 
     fun compileHello(context: Context, workRoot: File): Result {
+        OfflineBundle.ensureInstalled(context)
         val base = OfflineBundle.dir(context)
         val compilerJar = File(base, COMPILER_DEX)
         val stdlibJar = File(base, STDLIB_DEX)
         if (!compilerJar.isFile || !stdlibJar.isFile) {
             return Result(false, "нет Android-совместимого DEX-пакета: $COMPILER_DEX / $STDLIB_DEX", emptyList())
         }
+        val compilerParts = base.listFiles { file ->
+            file.isFile && file.name.startsWith("kotlin-compiler-embeddable-1.9.0") && file.name.endsWith(".dex.jar")
+        }?.sortedBy { it.name }.orEmpty().ifEmpty { listOf(compilerJar) }
         fun containsDex(file: File): Boolean = try {
             ZipFile(file).use { it.getEntry("classes.dex") != null }
         } catch (_: Exception) {
@@ -53,7 +57,8 @@ object KotlinProbe {
         val opt = File(context.codeCacheDir, "kotlin-opt").apply { mkdirs() }
 
         return try {
-            val loader = DexClassLoader(compilerJar.absolutePath, opt.absolutePath, null, context.classLoader)
+            val dexPath = (compilerParts + listOf(stdlibJar)).joinToString(File.pathSeparator) { it.absolutePath }
+            val loader = DexClassLoader(dexPath, opt.absolutePath, null, context.classLoader)
             val cls = loader.loadClass("org.jetbrains.kotlin.cli.jvm.K2JVMCompiler")
             val instance = cls.getDeclaredConstructor().newInstance()
             val exec = cls.getMethod("exec", PrintStream::class.java, Array<String>::class.java)

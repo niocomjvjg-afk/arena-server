@@ -4,6 +4,12 @@ package com.apktrial.app.data
 internal object I18nExtra {
 
     val en: Map<String, String> = mapOf(
+        "build_stages" to "Build stages",
+        "auto_snapshots" to "Automatic restore points",
+        "auto_snapshots_desc" to "Create a ZIP restore point automatically before a build or source change. The Trash always keeps deleted APKs and projects for 5 days.",
+        "trash_kind_apk" to "APK",
+        "trash_kind_project" to "Source project",
+        "trash_moved" to "Moved to trash",
         "workspace_projects" to "Workspace projects",
         "workspace_projects_hint" to "Stored in the local ApkTrial Workspace folder on this device",
         "workspace_empty" to "No saved projects yet. A selected ZIP is saved here automatically.",
@@ -114,10 +120,32 @@ internal object I18nExtra {
         "ai_desc_groq" to "Fast inference",
         "ai_desc_openrouter" to "Many models in one API",
         "ai_desc_cursor" to "Custom Cursor-compatible endpoint",
-        "ai_desc_custom" to "OpenAI-compatible custom endpoint"
+        "ai_desc_custom" to "OpenAI-compatible custom endpoint",
+        "ai_new_chat" to "New chat",
+        "ai_more" to "Menu",
+        "ai_attaching" to "Loading: %s",
+        "ai_key_optional" to "API key (optional)",
+        "ai_show_more" to "Show more: %s",
+        "ai_apply" to "Apply",
+        "ai_advanced_saved" to "Settings applied",
+        "ai_custom_name" to "Provider name",
+        "ai_temperature" to "Temperature",
+        "ai_top_p" to "Top P",
+        "ai_max_tokens" to "Max tokens",
+        "ai_timeout" to "Timeout, sec",
+        "ai_system_prompt" to "System prompt",
+        "ai_label_custom" to "Custom provider",
+        "ai_label_ollama_local" to "Ollama (local)",
+        "ai_label_lmstudio" to "LM Studio (local)"
     )
 
     val ru: Map<String, String> = mapOf(
+        "build_stages" to "Этапы сборки",
+        "auto_snapshots" to "Автоматические точки восстановления",
+        "auto_snapshots_desc" to "Создавать ZIP-точку восстановления перед сборкой или изменением исходника. Корзина всегда хранит удалённые APK и проекты 5 дней.",
+        "trash_kind_apk" to "APK",
+        "trash_kind_project" to "Исходник",
+        "trash_moved" to "Перемещено в корзину",
         "workspace_projects" to "Проекты Workspace",
         "workspace_projects_hint" to "Хранятся в локальной папке ApkTrial Workspace на этом устройстве",
         "workspace_empty" to "Сохранённых проектов пока нет. Выбранный ZIP сохраняется здесь автоматически.",
@@ -228,7 +256,23 @@ internal object I18nExtra {
         "ai_desc_groq" to "Быстрый инференс",
         "ai_desc_openrouter" to "Много моделей через один API",
         "ai_desc_cursor" to "Свой endpoint, совместимый с Cursor",
-        "ai_desc_custom" to "Свой OpenAI-совместимый endpoint"
+        "ai_desc_custom" to "Свой OpenAI-совместимый endpoint",
+        "ai_new_chat" to "Новый чат",
+        "ai_more" to "Меню",
+        "ai_attaching" to "Загрузка: %s",
+        "ai_key_optional" to "API-ключ (необязательно)",
+        "ai_show_more" to "Показать ещё: %s",
+        "ai_apply" to "Применить",
+        "ai_advanced_saved" to "Настройки применены",
+        "ai_custom_name" to "Название провайдера",
+        "ai_temperature" to "Температура",
+        "ai_top_p" to "Top P",
+        "ai_max_tokens" to "Max tokens",
+        "ai_timeout" to "Таймаут, сек",
+        "ai_system_prompt" to "Системный промпт",
+        "ai_label_custom" to "Свой провайдер",
+        "ai_label_ollama_local" to "Ollama (локально)",
+        "ai_label_lmstudio" to "LM Studio (локально)"
     )
 
     val fr: Map<String, String> = mapOf(

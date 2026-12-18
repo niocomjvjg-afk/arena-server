@@ -27,12 +27,11 @@ internal fun ChatMarkdown(text: String, color: Color) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         text.split("```").forEachIndexed { index, part ->
             if (index % 2 == 1) {
-
                 val code = part.substringAfter('\n', part).trimEnd()
                 Text(
-                    code, color = color, fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp, softWrap = false,
+                    code, color = Color(0xFFF0F0F5), fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp, softWrap = false,
                     modifier = Modifier.fillMaxWidth()
-                        .background(Color.Black.copy(alpha = .22f), RoundedCornerShape(10.dp))
+                        .background(Color(0xFF1E1E2A), RoundedCornerShape(10.dp))
                         .horizontalScroll(rememberScrollState())
                         .padding(10.dp)
                 )

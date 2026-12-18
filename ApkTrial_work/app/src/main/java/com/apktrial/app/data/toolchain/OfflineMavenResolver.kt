@@ -129,23 +129,19 @@ object OfflineMavenResolver {
         val platformRequests = requests.filter { it.configuration == "platform" }
         val managedVersions = HashMap<Key, String>()
         for (platform in platformRequests) {
-            val version = platform.version ?: throw ResolutionException(
-                "BOM ${platform.group}:${platform.artifact} указан без версии"
-            )
-            val bom = effectivePom(roots, platform.group, platform.artifact, version, pomCache, 0)
-            for ((key, dep) in dependencyManagementIndex(bom, roots, pomCache, 0)) {
-                if (!dep.version.isNullOrBlank()) managedVersions[key] = interpolate(dep.version!!, bom.properties)
+            val version = platform.version
+            if (version.isNullOrBlank()) {
+                warnings += "BOM ${platform.group}:${platform.artifact} указан без версии; пропущен"
+                continue
             }
-        }
-
-        for (platform in platformRequests) {
-            val version = platform.version ?: continue
-            val bom = effectivePom(roots, platform.group, platform.artifact, version, pomCache, 0)
-            val direct = linkedMapOf<String, String>()
-            for ((key, dep) in dependencyManagementIndex(bom, roots, pomCache, 0)) {
-                if (!dep.version.isNullOrBlank()) direct[key.toString()] = interpolate(dep.version!!, bom.properties)
+            try {
+                val bom = effectivePom(roots, platform.group, platform.artifact, version, pomCache, 0)
+                for ((key, dep) in dependencyManagementIndex(bom, roots, pomCache, 0)) {
+                    if (!dep.version.isNullOrBlank()) managedVersions[key] = interpolate(dep.version!!, bom.properties)
+                }
+            } catch (error: Exception) {
+                warnings += "BOM ${platform.group}:${platform.artifact}:$version не прочитан: ${error.message}"
             }
-            managedVersions.putAll(managedVersions)
         }
 
         val queue = ArrayDeque<QueueItem>()
@@ -158,10 +154,16 @@ object OfflineMavenResolver {
             }
             val key = Key(request.group, request.artifact)
             val rawVersion = request.version?.takeIf { it.isNotBlank() } ?: managedVersions[key]
-                ?: throw ResolutionException(
-                    "Не указана версия зависимости $key; BOM (platform) в offline repository её не задаёт"
-                )
-            val version = concreteVersion(roots, key, rawVersion, warnings, log)
+            if (rawVersion.isNullOrBlank()) {
+                warnings += "Не указана версия зависимости $key; BOM (platform) в offline repository её не задаёт — зависимость пропущена"
+                continue
+            }
+            val version = try {
+                concreteVersion(roots, key, rawVersion, warnings, log)
+            } catch (error: Exception) {
+                warnings += "Зависимость $key:$rawVersion пропущена: ${error.message}"
+                continue
+            }
             queue.add(QueueItem(key, version, scope, request.exclusions, "project"))
         }
 
@@ -181,18 +183,31 @@ object OfflineMavenResolver {
                 continue
             }
             resolved[item.key] = item
-            val pom = effectivePom(roots, item.key.group, item.key.artifact, item.version, pomCache, 0)
+            if (findPom(roots, item.key, item.version) == null) {
+                warnings += "POM не найден для ${item.key}:${item.version}; используется архив без транзитивных зависимостей"
+            }
+            val pom = try {
+                effectivePom(roots, item.key.group, item.key.artifact, item.version, pomCache, 0)
+            } catch (error: Exception) {
+                warnings += "POM ${item.key}:${item.version} не прочитан: ${error.message}"
+                EffectivePom(item.key.group, item.key.artifact, item.version, "jar", emptyMap(), emptyList(), emptyList())
+            }
             log("Maven: ${item.key.group}:${item.key.artifact}:${item.version} (${pom.packaging}, ${item.scope})")
 
-            val archive = resolveArchive(roots, item.key, item.version, pom.packaging) ?: run {
-                if (pom.packaging == "pom") null else throw ResolutionException(
-                    "Offline-артефакт не найден: ${item.key.group}:${item.key.artifact}:${item.version} " +
-                        "(${pom.packaging}) в ${roots.joinToString { it.path }}"
-                )
-            }
-            if (archive != null) {
-                val resolvedArtifact = unpackArtifact(item.key, item.version, pom.packaging, archive, aarRoot)
-                artifactByKey[item.key] = resolvedArtifact
+            val archive = resolveArchive(roots, item.key, item.version, pom.packaging)
+            if (archive == null) {
+                if (pom.packaging != "pom") {
+                    warnings += "Offline-артефакт не найден: ${item.key.group}:${item.key.artifact}:${item.version} " +
+                        "(${pom.packaging}); зависимость пропущена"
+                }
+            } else {
+                try {
+                    val resolvedArtifact = unpackArtifact(item.key, item.version, pom.packaging, archive, aarRoot)
+                    artifactByKey[item.key] = resolvedArtifact
+                } catch (error: Exception) {
+                    if (error.message?.contains("SHA-256") == true) throw ResolutionException(error.message ?: "SHA-256 не совпал")
+                    warnings += "Артефакт ${item.key}:${item.version} не распакован: ${error.message}"
+                }
             }
 
             val management = dependencyManagementIndex(pom, roots, pomCache, 0)
@@ -275,6 +290,16 @@ object OfflineMavenResolver {
             (value.endsWith("]") || value.endsWith(")"))
     }
 
+    private fun availableVersions(roots: List<File>, key: Key): List<String> {
+        val dirs = roots.map { File(it, "${key.group.replace('.', '/')}/${key.artifact}") }.filter { it.isDirectory }
+        return dirs.flatMap { dir ->
+            dir.listFiles { file -> file.isDirectory && (File(file, "${key.artifact}-${file.name}.pom").isFile ||
+                File(file, "${key.artifact}-${file.name}.aar").isFile ||
+                File(file, "${key.artifact}-${file.name}.jar").isFile) }
+                ?.map { it.name }.orEmpty()
+        }.distinct()
+    }
+
     private fun concreteVersion(
         roots: List<File>,
         key: Key,
@@ -283,20 +308,28 @@ object OfflineMavenResolver {
         log: (String) -> Unit
     ): String {
         val raw = requested.trim()
-        if (!isDynamicVersion(raw)) return raw
-        val dirs = roots.map { File(it, "${key.group.replace('.', '/')}/${key.artifact}") }.filter { it.isDirectory }
-        val available = dirs.flatMap { dir ->
-            dir.listFiles { file -> file.isDirectory && File(file, "${key.artifact}-${file.name}.pom").isFile ||
-                file.isDirectory && File(file, "${key.artifact}-${file.name}.aar").isFile ||
-                file.isDirectory && File(file, "${key.artifact}-${file.name}.jar").isFile }
-                ?.map { it.name }.orEmpty()
-        }.distinct()
+        val available = availableVersions(roots, key)
+        if (!isDynamicVersion(raw)) {
+            if (available.isEmpty() || raw in available) return raw
+            val chosen = available.maxWithOrNull(::compareVersions) ?: return raw
+            warnings += "Версия $key:$raw отсутствует в offline repository; используется $chosen"
+            log("Maven: $key '$raw' → $chosen (ближайшая доступная)")
+            return chosen
+        }
         val matching = available.filter { matchesVersion(it, raw) }
         val chosen = matching.maxWithOrNull(::compareVersions)
-            ?: throw ResolutionException(
-                "Не найдена версия $key, подходящая под '$raw', в offline repository. " +
-                    "Доступные версии: ${available.sortedWith(::compareVersions).joinToString().ifBlank { "нет" }}"
-            )
+            ?: run {
+                val fallback = available.maxWithOrNull(::compareVersions)
+                if (fallback != null) {
+                    warnings += "Нет версии $key под '$raw'; используется $fallback"
+                    log("Maven: $key '$raw' → $fallback (fallback)")
+                    return fallback
+                }
+                throw ResolutionException(
+                    "Не найдена версия $key, подходящая под '$raw', в offline repository. " +
+                        "Доступные версии: ${available.sortedWith(::compareVersions).joinToString().ifBlank { "нет" }}"
+                )
+            }
         if (chosen != raw) {
             warnings += "Динамическая версия $key: '$raw' → $chosen"
             log("Maven: $key '$raw' → $chosen")
@@ -378,7 +411,7 @@ object OfflineMavenResolver {
     private fun resolveArchive(roots: List<File>, key: Key, version: String, packaging: String): File? {
         val relative = "${key.group.replace('.', '/')}/${key.artifact}/$version"
         val candidates = when (packaging) {
-            "aar" -> listOf("aar")
+            "aar" -> listOf("aar", "jar")
             "pom" -> emptyList()
             else -> listOf(packaging.ifBlank { "jar" }, "jar", "aar")
         }
@@ -403,11 +436,12 @@ object OfflineMavenResolver {
         val cacheKey = "$group:$artifact:$version"
         cache[cacheKey]?.let { return it }
         val file = findPom(roots, Key(group, artifact), version)
-            ?: throw ResolutionException(
-                "Offline POM не найден: $group:$artifact:$version " +
-                    "(ожидался ${group.replace('.', '/')}/$artifact/$version/$artifact-$version.pom)"
-            )
-        val raw = parsePom(file)
+            ?: return EffectivePom(group, artifact, version, "jar", emptyMap(), emptyList(), emptyList())
+        val raw = try {
+            parsePom(file)
+        } catch (error: Exception) {
+            return EffectivePom(group, artifact, version, "jar", emptyMap(), emptyList(), emptyList())
+        }
         val parent = if (raw.parentGroup != null && raw.parentArtifact != null && raw.parentVersion != null) {
             effectivePom(roots, raw.parentGroup, raw.parentArtifact, raw.parentVersion, cache, depth + 1)
         } else null

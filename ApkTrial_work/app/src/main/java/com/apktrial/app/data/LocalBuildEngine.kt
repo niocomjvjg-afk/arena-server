@@ -219,10 +219,8 @@ object LocalBuildEngine {
         require(minApi in 1..34) { "minApi должен быть в диапазоне 1..34: $minApi" }
         require(projectDirectory.isDirectory) { "Папка проекта не найдена: ${projectDirectory.path}" }
         val report = analyzeProject(projectDirectory)
-        if (!report.structurallyValid) {
-            throw IllegalStateException(
-                "Структура проекта не распознана: ${report.unsupported.joinToString("; ").ifBlank { "нет build.gradle или исходников" }}"
-            )
+        if (report.javaFiles == 0) {
+            throw IllegalStateException("В проекте нет Java-исходников")
         }
         when (report.language) {
             ProjectAnalyzer.Language.KOTLIN -> throw IllegalStateException(
@@ -251,7 +249,7 @@ object LocalBuildEngine {
             it.startsWith("Внешние Maven") || it.startsWith("Локальные JAR")
         }
         if (otherUnsupported.isNotEmpty()) {
-            throw IllegalStateException("Проект содержит неподдерживаемые функции: ${otherUnsupported.joinToString("; ")}")
+            log("Предупреждение: ${otherUnsupported.joinToString("; ")}")
         }
 
 

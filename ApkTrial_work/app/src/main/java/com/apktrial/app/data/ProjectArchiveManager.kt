@@ -69,25 +69,13 @@ object ProjectArchiveManager {
                 }
             }
 
-            val gradleWrapper = names.firstOrNull { it == "gradlew" || it.endsWith("/gradlew") }
-                ?: return Validation(false, "Not a valid APKTrial project: gradlew was not found.")
-            val rootPrefix = gradleWrapper.removeSuffix("gradlew")
-            fun hasRootFile(file: String) = names.contains(rootPrefix + file)
-
-            val hasSettings = hasRootFile("settings.gradle") || hasRootFile("settings.gradle.kts")
-            val hasBuild = hasRootFile("build.gradle") || hasRootFile("build.gradle.kts")
-            val hasAppBuild = names.contains(rootPrefix + "app/build.gradle") || names.contains(rootPrefix + "app/build.gradle.kts")
-            val hasManifest = names.contains(rootPrefix + "app/src/main/AndroidManifest.xml")
-            val hasWrapperJar = names.contains(rootPrefix + "gradle/wrapper/gradle-wrapper.jar")
-            val hasWrapperProperties = names.contains(rootPrefix + "gradle/wrapper/gradle-wrapper.properties")
-            when {
-                !hasSettings -> Validation(false, "Android project is missing settings.gradle or settings.gradle.kts.")
-                !hasBuild -> Validation(false, "Android project is missing the root build.gradle file.")
-                !hasAppBuild -> Validation(false, "Android project is missing app/build.gradle or app/build.gradle.kts.")
-                !hasManifest -> Validation(false, "Android project is missing app/src/main/AndroidManifest.xml.")
-                !hasWrapperJar || !hasWrapperProperties -> Validation(false, "Gradle wrapper files are incomplete (gradle/wrapper/gradle-wrapper.jar and gradle-wrapper.properties are required).")
-                else -> Validation(true)
+            val hasManifest = names.any { it == "AndroidManifest.xml" || it.endsWith("/AndroidManifest.xml") }
+            val hasGradle = names.any { it == "build.gradle" || it == "build.gradle.kts" || it.endsWith("/build.gradle") || it.endsWith("/build.gradle.kts") }
+            val hasSources = names.any { it.endsWith(".kt") || it.endsWith(".java") }
+            if (!hasManifest && !hasGradle && !hasSources) {
+                return Validation(false, "В архиве нет AndroidManifest.xml, build.gradle или исходников Java/Kotlin.")
             }
+            Validation(true)
         } catch (e: Exception) {
             Validation(false, "Invalid or damaged ZIP archive: ${e.message ?: "read error"}")
         }
@@ -95,10 +83,14 @@ object ProjectArchiveManager {
 
     fun readMetadata(zipBytes: ByteArray): Metadata {
         val files = readArchive(zipBytes)
-        val manifest = files.firstOrNull { it.name.endsWith("app/src/main/AndroidManifest.xml") }?.bytes?.toString(Charsets.UTF_8).orEmpty()
-        val gradle = files.firstOrNull { it.name.endsWith("app/build.gradle") || it.name.endsWith("app/build.gradle.kts") }
+        val manifest = (files.firstOrNull { it.name.endsWith("app/src/main/AndroidManifest.xml") }
+            ?: files.firstOrNull { it.name == "AndroidManifest.xml" || it.name.endsWith("/AndroidManifest.xml") })
             ?.bytes?.toString(Charsets.UTF_8).orEmpty()
-        val strings = files.firstOrNull { it.name.endsWith("app/src/main/res/values/strings.xml") }
+        val gradle = (files.firstOrNull { it.name.endsWith("app/build.gradle") || it.name.endsWith("app/build.gradle.kts") }
+            ?: files.firstOrNull { it.name == "build.gradle" || it.name == "build.gradle.kts" || it.name.endsWith("/build.gradle") || it.name.endsWith("/build.gradle.kts") })
+            ?.bytes?.toString(Charsets.UTF_8).orEmpty()
+        val strings = (files.firstOrNull { it.name.endsWith("app/src/main/res/values/strings.xml") }
+            ?: files.firstOrNull { it.name.endsWith("/res/values/strings.xml") })
             ?.bytes?.toString(Charsets.UTF_8).orEmpty()
 
         val labelValue = Regex("android:label\\s*=\\s*['\"]([^'\"]+)['\"]").find(manifest)?.groupValues?.getOrNull(1).orEmpty()
@@ -139,9 +131,12 @@ object ProjectArchiveManager {
 
         val files = readArchive(zipBytes).toMutableList()
         var manifestIndex = files.indexOfFirst { it.name.endsWith("app/src/main/AndroidManifest.xml") }
+        if (manifestIndex < 0) manifestIndex = files.indexOfFirst { it.name == "AndroidManifest.xml" || it.name.endsWith("/AndroidManifest.xml") }
         var gradleIndex = files.indexOfFirst { it.name.endsWith("app/build.gradle") || it.name.endsWith("app/build.gradle.kts") }
-        require(manifestIndex >= 0 && gradleIndex >= 0) { "Required Android source files were not found." }
+        if (gradleIndex < 0) gradleIndex = files.indexOfFirst { it.name == "build.gradle" || it.name == "build.gradle.kts" || it.name.endsWith("/build.gradle") || it.name.endsWith("/build.gradle.kts") }
+        require(manifestIndex >= 0 || gradleIndex >= 0) { "Required Android source files were not found." }
 
+        if (manifestIndex >= 0) {
         var manifest = files[manifestIndex].bytes.toString(Charsets.UTF_8)
         val labelRegex = Regex("android:label\\s*=\\s*(['\"])(.*?)\\1", RegexOption.DOT_MATCHES_ALL)
         val labelMatch = labelRegex.find(manifest)
@@ -172,11 +167,15 @@ object ProjectArchiveManager {
             }
         }
 
-        var gradle = files[gradleIndex].bytes.toString(Charsets.UTF_8)
-        if (applicationId.isNotBlank()) gradle = replaceAssignment(gradle, "applicationId", applicationId)
-        if (versionName.isNotBlank()) gradle = replaceAssignment(gradle, "versionName", versionName)
-        if (versionCode.isNotBlank()) gradle = replaceNumericAssignment(gradle, "versionCode", versionCode)
-        files[gradleIndex] = files[gradleIndex].copy(bytes = gradle.toByteArray(Charsets.UTF_8))
+        }
+
+        if (gradleIndex >= 0) {
+            var gradle = files[gradleIndex].bytes.toString(Charsets.UTF_8)
+            if (applicationId.isNotBlank()) gradle = replaceAssignment(gradle, "applicationId", applicationId)
+            if (versionName.isNotBlank()) gradle = replaceAssignment(gradle, "versionName", versionName)
+            if (versionCode.isNotBlank()) gradle = replaceNumericAssignment(gradle, "versionCode", versionCode)
+            files[gradleIndex] = files[gradleIndex].copy(bytes = gradle.toByteArray(Charsets.UTF_8))
+        }
 
         return writeArchive(files)
     }

@@ -1,13 +1,10 @@
 package com.apktrial.app.ui
 
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -19,10 +16,10 @@ object AppTransitions {
 
     private val decelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
 
-    private val accelerate = CubicBezierEasing(0.3f, 0.0f, 0.8f, 0.15f)
+    private val accelerate = CubicBezierEasing(0.3f, 0.8f, 0.8f, 0.15f)
 
-    private const val ENTER_MS = 280
-    private const val EXIT_MS = 200
+    private const val ENTER_MS = 220
+    private const val EXIT_MS = 160
 
     private val enterFloat = tween<Float>(durationMillis = ENTER_MS, easing = decelerate)
     private val exitFloat = tween<Float>(durationMillis = EXIT_MS, easing = accelerate)
@@ -32,11 +29,8 @@ object AppTransitions {
 
     fun screen(animate: Boolean): ContentTransform {
         if (!animate) return EnterTransition.None togetherWith ExitTransition.None
-        val enter = fadeIn(animationSpec = enterFloat) +
-            scaleIn(animationSpec = enterFloat, initialScale = 0.97f) +
-            slideInVertically(animationSpec = enterOffset, initialOffsetY = { it / 18 })
-        val exit = fadeOut(animationSpec = exitFloat) +
-            scaleOut(animationSpec = exitFloat, targetScale = 0.985f)
+        val enter = fadeIn(animationSpec = enterFloat)
+        val exit = fadeOut(animationSpec = exitFloat)
         return enter togetherWith exit
     }
 

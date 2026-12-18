@@ -8,7 +8,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 
 
 @Composable
@@ -26,6 +25,5 @@ internal fun FullScreenDialogWindow() {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
         }
-        WindowCompat.getInsetsController(window, view).hide(WindowInsetsCompat.Type.systemBars())
     }
 }

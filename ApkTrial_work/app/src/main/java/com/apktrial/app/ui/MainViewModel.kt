@@ -26,6 +26,9 @@ import com.apktrial.app.data.BuildStageStatus
 import com.apktrial.app.data.LocalWorkspace
 import com.apktrial.app.data.WorkspaceProject
 import com.apktrial.app.data.ApkImporter
+import com.apktrial.app.data.TrashItem
+import com.apktrial.app.data.TrashKind
+import com.apktrial.app.data.TrashStore
 import com.apktrial.app.network.GitHubClient
 import com.apktrial.app.network.WorkflowTemplate
 import com.apktrial.app.updateBuildNotification
@@ -49,6 +52,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val apkStore = ApkStore(application)
     val settings = SettingsRepository(application)
+    private val trashStore = TrashStore(application)
 
 
     private val workspace = LocalWorkspace(application)
@@ -88,8 +92,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _localSnapshots = MutableStateFlow<List<SnapshotEntry>>(emptyList())
     val localSnapshots: StateFlow<List<SnapshotEntry>> = _localSnapshots.asStateFlow()
 
-    private val _trashProjects = MutableStateFlow<List<GitHubClient.WorkspaceTrashItem>>(emptyList())
-    val trashProjects: StateFlow<List<GitHubClient.WorkspaceTrashItem>> = _trashProjects.asStateFlow()
+    private val _trashProjects = MutableStateFlow<List<TrashItem>>(emptyList())
+    val trashProjects: StateFlow<List<TrashItem>> = _trashProjects.asStateFlow()
 
     private val _trashStatus = MutableStateFlow("")
     val trashStatus: StateFlow<String> = _trashStatus.asStateFlow()
@@ -113,6 +117,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 ToolchainStore.ensureInstalled(application)
                 val artifactReport = OfflineArtifactStore.ensureInstalled(application)
+                com.apktrial.app.data.toolchain.OfflineBundle.ensureInstalled(application)
                 _offlineToolsReady.value = true
                 _offlineToolsStatus.value = "Базовые инструменты готовы офлайн. ${artifactReport.message}"
             } catch (error: Exception) {
@@ -372,7 +377,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val current = pendingZipBytes ?: return@launch
             try {
 
-                val snapshotFile = saveLocalSnapshot(current, pendingZipBaseName)
+                val autoSnapshot = settings.autoSnapshotsEnabled.first()
+                val snapshotFile = if (autoSnapshot) saveLocalSnapshot(current, pendingZipBaseName) else null
                 refreshLocalSnapshots()
                 val configured = ProjectArchiveManager.configure(current, config)
                 val validation = ProjectArchiveManager.validate(configured)
@@ -380,7 +386,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 pendingZipBytes = configured
                 _projectMetadata.value = ProjectArchiveManager.readMetadata(configured)
                 saveToWorkspace(configured, pendingZipBaseName)
-                _snapshotStatus.value = com.apktrial.app.data.I18n.getf("snapshot_saved", snapshotFile.name)
+                _snapshotStatus.value = snapshotFile?.let { com.apktrial.app.data.I18n.getf("snapshot_saved", it.name) } ?: ""
                 setIdleStatusUnlessBuilding(BuildStatus.IDLE, com.apktrial.app.data.I18n.getf("zip_selected", _selectedZipName.value ?: "project.zip"))
             } catch (e: Exception) {
                 _buildState.value = BuildState(BuildStatus.FAILED, e.message ?: com.apktrial.app.data.I18n.get("error_generic"))
@@ -390,27 +396,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun loadTrashProjects() {
         viewModelScope.launch(Dispatchers.IO) {
+            val local = trashStore.list()
             val token = settings.token.first()
             if (token.isBlank()) {
-                _trashProjects.value = emptyList()
-                _trashStatus.value = com.apktrial.app.data.I18n.get("error_no_token")
+                _trashProjects.value = local
+                _trashStatus.value = if (local.isEmpty()) com.apktrial.app.data.I18n.get("trash_empty") else ""
                 return@launch
             }
-            _trashStatus.value = com.apktrial.app.data.I18n.get("trash_status_loading")
             val client = GitHubClient(token)
             val repo = when (val result = client.createRepo("APKTrial-Workspace")) {
                 is GitHubClient.Result.Ok -> result.value
                 is GitHubClient.Result.Err -> {
-                    _trashStatus.value = com.apktrial.app.data.I18n.getf("trash_status_error", result.message)
+                    _trashProjects.value = local
+                    _trashStatus.value = if (local.isEmpty()) com.apktrial.app.data.I18n.getf("trash_status_error", result.message) else ""
                     return@launch
                 }
             }
             when (val result = client.listWorkspaceTrash(repo)) {
                 is GitHubClient.Result.Ok -> {
-                    _trashProjects.value = result.value
-                    _trashStatus.value = if (result.value.isEmpty()) com.apktrial.app.data.I18n.get("trash_empty") else ""
+                    val remote = result.value.map { item ->
+                        TrashItem(
+                            id = "github:${item.path}",
+                            name = item.originalName,
+                            kind = TrashKind.PROJECT,
+                            deletedAtMillis = item.deletedAtMillis,
+                            githubPath = item.path,
+                            githubSha = item.sha,
+                            downloadUrl = item.downloadUrl,
+                            isRemote = true
+                        )
+                    }
+                    val all = (local + remote).sortedByDescending { it.deletedAtMillis }
+                    _trashProjects.value = all
+                    _trashStatus.value = if (all.isEmpty()) com.apktrial.app.data.I18n.get("trash_empty") else ""
                 }
-                is GitHubClient.Result.Err -> _trashStatus.value = com.apktrial.app.data.I18n.getf("trash_status_error", result.message)
+                is GitHubClient.Result.Err -> {
+                    _trashProjects.value = local
+                    _trashStatus.value = if (local.isEmpty()) com.apktrial.app.data.I18n.getf("trash_status_error", result.message) else ""
+                }
             }
         }
     }
@@ -418,34 +441,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun moveSelectedProjectToTrash() {
         viewModelScope.launch(Dispatchers.IO) {
             val bytes = pendingZipBytes ?: return@launch
+            val name = pendingZipBaseName
+            val localItem = trashStore.moveProject(bytes, name)
+            pendingZipBytes = null
+            _selectedZipName.value = null
+            _projectMetadata.value = null
+            if (!BuildSession.isRunning) _buildState.value = BuildState()
             val token = settings.token.first()
-            if (token.isBlank()) {
-                _trashStatus.value = com.apktrial.app.data.I18n.get("error_no_token")
-                return@launch
-            }
-            val client = GitHubClient(token)
-            val repo = when (val result = client.createRepo("APKTrial-Workspace")) {
-                is GitHubClient.Result.Ok -> result.value
-                is GitHubClient.Result.Err -> {
-                    _trashStatus.value = result.message
-                    return@launch
+            if (token.isNotBlank()) {
+                val client = GitHubClient(token)
+                val repo = when (val result = client.createRepo("APKTrial-Workspace")) {
+                    is GitHubClient.Result.Ok -> result.value
+                    is GitHubClient.Result.Err -> null
                 }
+                if (repo != null) client.moveProjectToTrash(repo, bytes, name)
             }
-            when (val result = client.moveProjectToTrash(repo, bytes, pendingZipBaseName)) {
-                is GitHubClient.Result.Ok -> {
-                    pendingZipBytes = null
-                    _selectedZipName.value = null
-                    _projectMetadata.value = null
-                    if (!BuildSession.isRunning) _buildState.value = BuildState()
-                    loadTrashProjects()
-                }
-                is GitHubClient.Result.Err -> _trashStatus.value = result.message
-            }
+            loadTrashProjects()
+            _trashStatus.value = if (localItem != null) com.apktrial.app.data.I18n.get("trash_moved") else com.apktrial.app.data.I18n.get("error_generic")
         }
     }
 
-    fun permanentlyDeleteTrashProject(item: GitHubClient.WorkspaceTrashItem) {
+    fun permanentlyDeleteTrashProject(item: TrashItem) {
         viewModelScope.launch(Dispatchers.IO) {
+            if (!item.isRemote) {
+                trashStore.delete(item)
+                loadTrashProjects()
+                return@launch
+            }
             val token = settings.token.first()
             if (token.isBlank()) {
                 _trashStatus.value = com.apktrial.app.data.I18n.get("error_no_token")
@@ -459,15 +481,43 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     return@launch
                 }
             }
-            when (val result = client.permanentlyDeleteTrashItem(repo, item)) {
+            when (val result = client.permanentlyDeleteTrashItem(repo, GitHubClient.WorkspaceTrashItem(item.name, item.name, item.githubPath, item.githubSha, item.deletedAtMillis, item.downloadUrl))) {
                 is GitHubClient.Result.Ok -> loadTrashProjects()
                 is GitHubClient.Result.Err -> _trashStatus.value = result.message
             }
         }
     }
 
-    fun restoreTrashProject(item: GitHubClient.WorkspaceTrashItem) {
+    fun restoreTrashProject(item: TrashItem) {
         viewModelScope.launch(Dispatchers.IO) {
+            if (!item.isRemote) {
+                if (item.kind == TrashKind.APK) {
+                    val restored = trashStore.restoreApk(item, apkStore.directory)
+                    if (restored != null) {
+                        refreshApkList()
+                        loadTrashProjects()
+                    } else {
+                        _trashStatus.value = com.apktrial.app.data.I18n.get("error_generic")
+                    }
+                } else {
+                    val bytes = trashStore.readProject(item)
+                    if (bytes == null) {
+                        _trashStatus.value = com.apktrial.app.data.I18n.get("error_read_zip_failed")
+                        return@launch
+                    }
+                    val validation = ProjectArchiveManager.validate(bytes)
+                    if (!validation.valid) {
+                        _trashStatus.value = com.apktrial.app.data.I18n.getf("invalid_project_zip", validation.message)
+                    } else {
+                        trashStore.delete(item)
+                        val name = item.name.removeSuffix(".zip") + ".zip"
+                        applySelectedZip(bytes, name)
+                        saveToWorkspace(bytes, name)
+                        loadTrashProjects()
+                    }
+                }
+                return@launch
+            }
             val token = settings.token.first()
             if (token.isBlank()) {
                 _trashStatus.value = com.apktrial.app.data.I18n.get("error_no_token")
@@ -481,7 +531,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     return@launch
                 }
             }
-            when (val result = client.restoreWorkspaceProject(repo, item)) {
+            when (val result = client.restoreWorkspaceProject(repo, GitHubClient.WorkspaceTrashItem(item.name, item.name, item.githubPath, item.githubSha, item.deletedAtMillis, item.downloadUrl))) {
                 is GitHubClient.Result.Err -> _trashStatus.value = result.message
                 is GitHubClient.Result.Ok -> {
                     val bytes = result.value.zipBytes
@@ -502,9 +552,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteApk(entry: ApkEntry) {
-        apkStore.delete(entry.path)
+        val moved = trashStore.moveApk(File(entry.path), entry.name)
+        if (moved == null) apkStore.delete(entry.path)
         _interactedApks.value = _interactedApks.value - entry.path
         refreshApkList()
+        loadTrashProjects()
     }
 
     fun markAsInteracted(path: String) {
@@ -766,6 +818,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (!validation.valid) {
                 _buildState.value = BuildState(BuildStatus.FAILED, com.apktrial.app.data.I18n.getf("invalid_project_zip", validation.message))
                 stopTimer(); return@launch
+            }
+            if (settings.autoSnapshotsEnabled.first()) {
+                runCatching {
+                    saveLocalSnapshot(zipBytes, buildBaseName)
+                    refreshLocalSnapshots()
+                }
             }
 
 

@@ -8,6 +8,7 @@ sealed class AiCommand {
     data class DeleteFile(val path: String) : AiCommand()
     data class ShareFile(val path: String) : AiCommand()
     object StartBuild : AiCommand()
+    object BuildLog : AiCommand()
 }
 
 
@@ -17,11 +18,11 @@ object AiCommandParser {
     private val simpleRegex =
         Regex("""\[\[(read_file|list_files|delete_file|share_file)\s+path="([^"]*)"\s*\]\]""")
     private val buildRegex = Regex("""\[\[start_build\s*\]\]""")
+    private val logRegex = Regex("""\[\[build_log\s*\]\]""")
 
     fun parse(text: String): List<AiCommand> {
         val found = mutableListOf<Pair<Int, AiCommand>>()
         val writeRanges = mutableListOf<IntRange>()
-
 
         for (m in writeRegex.findAll(text)) {
             writeRanges += m.range
@@ -48,6 +49,11 @@ object AiCommandParser {
             found += m.range.first to AiCommand.StartBuild
         }
 
+        for (m in logRegex.findAll(text)) {
+            if (insideWrite(m.range.first)) continue
+            found += m.range.first to AiCommand.BuildLog
+        }
+
         return found.sortedBy { it.first }.map { it.second }
     }
 
@@ -56,6 +62,7 @@ object AiCommandParser {
         var out = writeRegex.replace(text, "")
         out = simpleRegex.replace(out, "")
         out = buildRegex.replace(out, "")
+        out = logRegex.replace(out, "")
         return out.replace(Regex("\\n{3,}"), "\n\n").trim()
     }
 

@@ -69,3 +69,18 @@ data class WorkspaceProject(
     val sizeBytes: Long,
     val updatedAt: Long
 )
+
+enum class TrashKind { APK, PROJECT }
+
+data class TrashItem(
+    val id: String,
+    val name: String,
+    val kind: TrashKind,
+    val deletedAtMillis: Long,
+    val sizeBytes: Long = 0L,
+    val localPath: String = "",
+    val githubPath: String = "",
+    val githubSha: String = "",
+    val downloadUrl: String = "",
+    val isRemote: Boolean = false
+)

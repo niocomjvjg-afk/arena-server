@@ -4,7 +4,8 @@ package com.apktrial.app.ai
 class AiCommandRunner(
     private val workspace: AiWorkspace,
     private val requestConfirm: suspend (String) -> Boolean,
-    private val startBuild: suspend () -> String
+    private val startBuild: suspend () -> String,
+    private val buildLog: suspend () -> String = { "ERROR: статус сборки недоступен" }
 ) {
     suspend fun run(commands: List<AiCommand>): List<String> = commands.map { cmd ->
         when (cmd) {
@@ -22,9 +23,9 @@ class AiCommandRunner(
                 } else {
                     "CANCELLED: удаление отклонено пользователем: ${cmd.path}"
                 }
-
             is AiCommand.ShareFile -> "SHARE: ${cmd.path}"
             AiCommand.StartBuild -> startBuild()
+            AiCommand.BuildLog -> "build_log:\n" + buildLog()
         }
     }
 }

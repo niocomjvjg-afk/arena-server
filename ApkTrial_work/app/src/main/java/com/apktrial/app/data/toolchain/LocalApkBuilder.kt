@@ -157,52 +157,61 @@ object LocalApkBuilder {
             begin(Stage.ANALYZE)
             val report = ProjectAnalyzer.analyze(projectDirectory)
             if (!report.structurallyValid) {
-                throw IllegalStateException(
-                    "Структура проекта не распознана: ${report.unsupported.joinToString("; ").ifBlank { "нет build.gradle или исходников" }}"
-                )
+                log("Структура проекта нестандартная — ApkTrial попробует собрать по существующим файлам")
             }
+            report.warnings.forEach { log("Анализ: $it") }
             val blocking = report.unsupported.filterNot {
                 it.startsWith("Внешние Maven") || it.startsWith("Локальные JAR")
             }
             if (blocking.isNotEmpty()) {
-                throw IllegalStateException("Проект содержит неподдерживаемые функции: ${blocking.joinToString("; ")}")
+                if (report.javaFiles + report.kotlinFiles == 0) {
+                    throw IllegalStateException("В проекте нет Java/Kotlin исходников: ${blocking.joinToString("; ")}")
+                }
+                log("Предупреждение: ${blocking.joinToString("; ")}")
             }
             val compatibilityIssues = KotlinSourceCompiler.checkCompatibility(
                 report.kotlinPlugin, report.composeCompiler, report.agp, report.gradleWrapper, report.compileSdk
             )
-            if (compatibilityIssues.isNotEmpty()) {
-                throw IllegalStateException(
-                    "Проверка совместимости не пройдена:\n" + compatibilityIssues.joinToString("\n") {
-                        " - ${it.tool}: ожидается ${it.expected}, найдено ${it.actual ?: "не указано"} — ${it.problem}"
-                    }
-                )
+            compatibilityIssues.forEach {
+                log("Совместимость: ${it.tool} — ${it.problem} (ожидается ${it.expected}, найдено ${it.actual ?: "не указано"}); сборка продолжится со встроенными инструментами")
             }
             val appModule = report.applicationModule
             val moduleRoot = when {
                 appModule != null -> File(projectDirectory, appModule.relativePath).let { if (it.name == ".") projectDirectory else it }
                 File(projectDirectory, "app/src/main/AndroidManifest.xml").isFile -> File(projectDirectory, "app")
                 File(projectDirectory, "src/main/AndroidManifest.xml").isFile -> projectDirectory
-                else -> {
-                    val fallback = report.androidModules.firstOrNull()
-                    if (fallback != null) File(projectDirectory, fallback.relativePath)
-                    else throw IllegalStateException("Не найден AndroidManifest.xml в модулях проекта")
-                }
+                else -> report.androidModules.firstOrNull()?.let { File(projectDirectory, it.relativePath) } ?: projectDirectory
             }
-            val manifest = when {
-                appModule != null -> File(projectDirectory, appModule.manifest)
+            val foundManifest = when {
+                appModule != null -> File(projectDirectory, appModule.manifest).takeIf { it.isFile }
                 File(moduleRoot, "src/main/AndroidManifest.xml").isFile -> File(moduleRoot, "src/main/AndroidManifest.xml")
-                else -> report.androidModules.first().let { File(projectDirectory, it.manifest) }
+                else -> report.androidModules.firstOrNull()?.let { File(projectDirectory, it.manifest).takeIf { f -> f.isFile } }
             }
-            val mainRoot = manifest.parentFile ?: moduleRoot
             val minSdk = minApiOverride ?: report.minSdk ?: 24
             val targetSdk = targetSdkOverride ?: report.targetSdk ?: report.compileSdk ?: 34
-            val packageName = AndroidResourceCompiler.readPackageName(manifest)
+            val packageName = foundManifest?.let { AndroidResourceCompiler.readPackageName(it) }
                 ?: appModule?.namespace
                 ?: Regex("""namespace\s*=?\s*["']([^"']+)["']""")
                     .findAll(report.gradleFiles.joinToString("\n") {
                         File(projectDirectory, it).let { f -> if (f.isFile) f.readText(Charsets.UTF_8) else "" }
                     })?.lastOrNull()?.groupValues?.getOrNull(1)
-                ?: throw IllegalStateException("Не удалось определить package/namespace приложения")
+                ?: "com.apktrial.generated"
+            val manifest = foundManifest ?: run {
+                val generated = File(workDir, "generated-manifest/AndroidManifest.xml")
+                generated.parentFile?.mkdirs()
+                generated.writeText(
+                    """<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$packageName">
+    <application android:label="$packageName" android:allowBackup="true">
+    </application>
+</manifest>
+""".trimIndent(),
+                    Charsets.UTF_8
+                )
+                log("Манифест не найден — создан минимальный AndroidManifest.xml ($packageName)")
+                generated
+            }
+            val mainRoot = manifest.parentFile ?: moduleRoot
             done(Stage.ANALYZE, "Java=${report.javaFiles}, Kotlin=${report.kotlinFiles}, Compose=${report.compose}, package=$packageName")
 
 
@@ -257,9 +266,10 @@ object LocalApkBuilder {
                 OfflineMavenResolver.unpackLocalAar(File(projectDirectory, relative), File(workDir, "local-aars"), index)
             }
             if (localAarArtifacts.isNotEmpty()) log("Локальные AAR: ${localAarArtifacts.joinToString { it.artifact }}")
+            val bundledStdlib = File(context.filesDir, "offline-artifacts/kotlin/kotlin-stdlib-1.9.0.jar").takeIf { it.isFile }
             val allClasspath = (resolved.classpath + localAarArtifacts.flatMap {
                 listOfNotNull(it.classesJar) + it.libraryJars
-            }).distinctBy { it.absolutePath }
+            } + listOfNotNull(bundledStdlib)).distinctBy { it.absolutePath }
             val allResourceDirs = resolved.resourceDirs + localAarArtifacts.flatMap { it.resourceDirs }
             val allAssetDirs = resolved.assetDirs + localAarArtifacts.flatMap { it.assetDirs }
             val allJniMaps = listOf(resolved.jniDirs) + localAarArtifacts.map { it.jniDirs }
@@ -308,6 +318,9 @@ object LocalApkBuilder {
             val jniLibsDirs = moduleDirs("jniLibs") + moduleDirs("jni")
             val resourceDirs = ArrayList<File>()
             resourceDirs += moduleDirs("res").filter { it.listFiles()?.any { f -> !f.name.startsWith(".") } == true }
+            if (resourceDirs.isEmpty()) {
+                resourceDirs += findNamedDirs(projectDirectory, "res").filter { it.listFiles()?.any { f -> !f.name.startsWith(".") } == true }
+            }
             resourceDirs += allResourceDirs.filter { it.isDirectory && it.listFiles()?.isNotEmpty() == true }
             if (resourceDirs.isEmpty()) {
 
@@ -318,6 +331,9 @@ object LocalApkBuilder {
             }
             val assetDirs = ArrayList<File>()
             assetDirs += moduleDirs("assets").filter { it.isDirectory && it.listFiles()?.isNotEmpty() == true }
+            if (assetDirs.isEmpty()) {
+                assetDirs += findNamedDirs(projectDirectory, "assets").filter { it.isDirectory && it.listFiles()?.isNotEmpty() == true }
+            }
             assetDirs += allAssetDirs.filter { it.isDirectory && it.listFiles()?.isNotEmpty() == true }
             val baseLinkedApk = File(workDir, "base-linked.apk")
             val generatedDir = File(workDir, "generated").apply { mkdirs() }
@@ -484,10 +500,7 @@ object LocalApkBuilder {
                 throw IllegalStateException("Проект помечен как Compose, но не содержит .kt исходников")
             } else {
                 if (report.composeCompiler != KotlinSourceCompiler.COMPOSE_COMPILER_VERSION) {
-                    throw IllegalStateException(
-                        "Compose Compiler ${report.composeCompiler ?: "не указан"} не поддерживается; " +
-                            "нужен ${KotlinSourceCompiler.COMPOSE_COMPILER_VERSION} для Kotlin ${KotlinSourceCompiler.KOTLIN_VERSION}"
-                    )
+                    log("Compose Compiler ${report.composeCompiler ?: "не указан"} заменён встроенным ${KotlinSourceCompiler.COMPOSE_COMPILER_VERSION} для Kotlin ${KotlinSourceCompiler.KOTLIN_VERSION}")
                 }
                 val plugin = KotlinSourceCompiler.composePluginFile(context)
                 if (!plugin.isFile) {
@@ -653,6 +666,13 @@ object LocalApkBuilder {
         }
     } catch (_: Exception) {
         emptyList()
+    }
+
+    private fun findNamedDirs(root: File, name: String): List<File> {
+        val base = root.canonicalFile
+        return base.walkTopDown().onEnter { dir ->
+            dir == base || (!dir.name.startsWith(".") && dir.name !in setOf("build", ".gradle", ".git", "node_modules", "buildSrc"))
+        }.filter { it.isDirectory && it.name == name }.toList()
     }
 
     private fun collectGeneratedSources(moduleRoots: List<File>, extension: String): List<File> {

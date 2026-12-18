@@ -9,11 +9,78 @@ import java.security.MessageDigest
 object OfflineBundle {
     const val DIR_NAME = "kotlin-toolchain"
     const val MANIFEST = "PACK_MANIFEST.json"
+    private const val ASSET_DIR = "kotlin-toolchain"
+    private const val MARKER = ".installed-manifest-sha256"
 
     data class Problem(val file: String, val reason: String)
 
     fun dir(context: Context): File = File(context.filesDir, DIR_NAME)
 
+    @Synchronized
+    fun ensureInstalled(context: Context): List<Problem> {
+        val base = dir(context)
+        val manifestBytes = try {
+            context.assets.open("$ASSET_DIR/$MANIFEST").use { it.readBytes() }
+        } catch (error: Exception) {
+            return listOf(Problem(MANIFEST, "встроенный пакет Kotlin toolchain не найден: ${error.message}"))
+        }
+        val manifestHash = sha256(manifestBytes)
+        val marker = File(base, MARKER)
+        if (marker.isFile && marker.readText(Charsets.UTF_8).trim() == manifestHash) {
+            val existing = verify(context)
+            if (existing.isEmpty()) return emptyList()
+        }
+        val parent = context.filesDir
+        val staging = File(parent, "kotlin-toolchain-stage-${System.nanoTime()}")
+        val backup = File(parent, "kotlin-toolchain-backup-${System.nanoTime()}")
+        if (!staging.mkdirs()) return listOf(Problem(MANIFEST, "не удалось создать временную папку"))
+        try {
+            val json = JSONObject(String(manifestBytes, Charsets.UTF_8))
+            val list = json.optJSONArray("artifacts") ?: return listOf(Problem(MANIFEST, "в манифесте нет списка файлов"))
+            val stagingRoot = staging.canonicalFile.path + File.separator
+            for (index in 0 until list.length()) {
+                val item = list.getJSONObject(index)
+                val name = item.getString("file")
+                val expectedSize = item.getLong("size")
+                val expectedHash = item.getString("sha256")
+                if (name.isBlank() || name.contains('/') || name.contains('\\') || name.contains("..")) {
+                    return listOf(Problem(name, "недопустимое имя файла"))
+                }
+                val output = File(staging, name)
+                if (!output.canonicalPath.startsWith(stagingRoot)) return listOf(Problem(name, "небезопасный путь"))
+                var copied = 0L
+                val digest = MessageDigest.getInstance("SHA-256")
+                context.assets.open("$ASSET_DIR/$name").use { input ->
+                    output.outputStream().buffered(64 * 1024).use { stream ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            stream.write(buffer, 0, count)
+                            digest.update(buffer, 0, count)
+                            copied += count
+                        }
+                    }
+                }
+                val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
+                if (copied != expectedSize) return listOf(Problem(name, "размер $copied ≠ $expectedSize"))
+                if (!actualHash.equals(expectedHash, ignoreCase = true)) return listOf(Problem(name, "контрольная сумма не совпала"))
+            }
+            File(staging, MANIFEST).writeBytes(manifestBytes)
+            File(staging, MARKER).writeText(manifestHash, Charsets.UTF_8)
+            if (base.exists() && !base.renameTo(backup)) return listOf(Problem(MANIFEST, "не удалось обновить старый пакет"))
+            if (!staging.renameTo(base)) {
+                if (backup.exists()) backup.renameTo(base)
+                return listOf(Problem(MANIFEST, "не удалось установить пакет"))
+            }
+            backup.deleteRecursively()
+            return emptyList()
+        } catch (error: Exception) {
+            staging.deleteRecursively()
+            if (!base.exists() && backup.exists()) backup.renameTo(base)
+            return listOf(Problem(MANIFEST, "установка не удалась: ${error.message}"))
+        }
+    }
 
     fun verify(context: Context): List<Problem> {
         val base = dir(context)
@@ -53,4 +120,7 @@ object OfflineBundle {
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
+
+    private fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
+        .digest(bytes).joinToString("") { "%02x".format(it) }
 }

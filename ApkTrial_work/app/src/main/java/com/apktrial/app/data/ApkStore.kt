@@ -12,6 +12,8 @@ class ApkStore(context: Context) {
         check(isDirectory || mkdirs()) { "Cannot create APK storage directory" }
     }
 
+    val directory: File get() = apkDir
+
     fun listApks(): List<ApkEntry> {
         return apkDir.listFiles { file -> file.isFile && file.extension.equals("apk", ignoreCase = true) }
             ?.map { file -> ApkEntry(file.name, file.absolutePath, file.length(), file.lastModified()) }

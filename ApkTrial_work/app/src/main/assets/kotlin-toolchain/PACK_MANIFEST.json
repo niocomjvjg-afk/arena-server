@@ -1,0 +1,109 @@
+{
+  "artifacts": [
+    {
+      "file": "kotlin-compiler-embeddable-1.9.0.dex.jar",
+      "size": 3149647,
+      "sha256": "c63c6877a9f64bd88604b887c543c5e90a130eba4e1a0736905511fd6b3403a6",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "kotlin-compiler-embeddable-1.9.0-2.dex.jar",
+      "size": 4384986,
+      "sha256": "76632f8e3eb34448b933e418406e15c6789f5d80bde7446bd6e232fdd6d62d12",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "kotlin-compiler-embeddable-1.9.0-3.dex.jar",
+      "size": 4590013,
+      "sha256": "46c3802bac68e9362991eae2f601eac9c4eeca29bde77ad5683b2ee9c8fa1f09",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "kotlin-compiler-embeddable-1.9.0-4.dex.jar",
+      "size": 3482947,
+      "sha256": "6a07ef05c4601cc8a844d3736af07290cce6c4d109deefbe9aba7ca11c4196c2",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "kotlin-compiler-embeddable-1.9.0-5.dex.jar",
+      "size": 2596552,
+      "sha256": "94c079dfa8c204edeb554134d3c26b0165fb9ae0ea49cdc307c21768eff44d62",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "kotlin-stdlib-1.9.0.dex.jar",
+      "size": 675289,
+      "sha256": "5aefeef6300557d8006be2c8edaba673f903cc65493dec590ec2bd87810a606a",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "kotlin-script-runtime-1.9.0.dex.jar",
+      "size": 14105,
+      "sha256": "5c54f21b779cb209ca4aeaf353768d49fe852172c5773aa62492846a85040193",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "kotlin-reflect-1.6.10.dex.jar",
+      "size": 851691,
+      "sha256": "caa15163c115863d8fe1b83966a924a703c3780a8d5a8a039c726c59b1a79b73",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "kotlin-daemon-embeddable-1.9.0.dex.jar",
+      "size": 147826,
+      "sha256": "d5fbf3ec5bba3375c81dfd27da93c04eff23bbec659211375d9a42def10b3ac8",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "trove4j-1.0.20200330.dex.jar",
+      "size": 137033,
+      "sha256": "40a5491c8298bf5d275168418bb6fb92bc91fdcf50ffc96df78d9eb02e1bc68a",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "kotlinx-coroutines-core-jvm-1.5.0.dex.jar",
+      "size": 422792,
+      "sha256": "3445d1ee2a7f3b83d78a89de2e3e098fc310904fbfe49688cea78f2bc8a82282",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "annotations-13.0.dex.jar",
+      "size": 4613,
+      "sha256": "6587aeffb07dbe7977ecf49311476d5a0a09d1af43e98bada68896d7d3de7e85",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    },
+    {
+      "file": "compiler-1.5.1.dex.jar",
+      "size": 356837,
+      "sha256": "e868f723626956fffff38ba9f08c0e04795a8d5df964f4810f2f2605f5b0557e",
+      "dexFiles": [
+        "classes.dex"
+      ]
+    }
+  ],
+  "total_bytes": 20814331
+}

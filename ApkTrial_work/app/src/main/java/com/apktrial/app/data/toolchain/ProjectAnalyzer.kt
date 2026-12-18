@@ -356,9 +356,9 @@ object ProjectAnalyzer {
 
         val unsupported = linkedSetOf<String>()
         if (gradleFiles.isEmpty() && manifestFiles.isEmpty()) {
-            unsupported += "Не найден build.gradle/build.gradle.kts или AndroidManifest.xml"
+            warnings += "Не найден build.gradle/build.gradle.kts или AndroidManifest.xml — будет использована собственная структура"
         }
-        if (manifestFiles.isEmpty()) unsupported += "Не найден AndroidManifest.xml"
+        if (manifestFiles.isEmpty()) warnings += "Не найден AndroidManifest.xml — будет создан минимальный манифест"
         if (language == Language.NONE) unsupported += "Не найдены Java/Kotlin исходники"
         if (dependencies.any { it.group == null }) {
             warnings += "Есть зависимости, не распознанные как обычные Maven-координаты"
@@ -380,7 +380,7 @@ object ProjectAnalyzer {
             warnings += "Локальные JAR/AAR подключены: JAR=${jars.size}, AAR=${aars.size}"
         }
 
-        val valid = manifestsNotEmpty(manifestFiles) && language != Language.NONE
+        val valid = language != Language.NONE || manifestFiles.isNotEmpty() || gradleFiles.isNotEmpty()
         val supported = valid && language == Language.JAVA && !compose &&
             unsupported.none { !it.startsWith("Внешние Maven") } && compileSdk != null && minSdk != null
 

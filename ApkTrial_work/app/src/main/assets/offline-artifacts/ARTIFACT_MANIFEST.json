@@ -5,7 +5,7 @@
   "composeCompilerRequired": "androidx.compose.compiler:compiler:1.5.1",
   "composeCompilerPresent": true,
   "sourceBuildReady": false,
-  "note": "Compose Compiler 1.5.1 is now embedded and SHA-256 verified for Kotlin 1.9.0. It is a JVM plugin JAR, not Android DEX and is not loaded directly by ART. The Kotlin compiler runtime JARs also remain JVM artifacts. Full source build remains disabled until a tested Android-compatible compiler runner, complete AndroidX/Maven classpath, Android SDK/resource toolchain, and real offline device build are available. The supplied android-offline-repo.zip could not be opened as a complete ZIP archive (missing central directory/end-of-central-directory record) and was not integrated.",
+  "note": "Offline Maven repository with common AndroidX, Compose, Kotlin and Java libraries. Resolver also falls back to nearest available version and skips missing artifacts with warnings.",
   "excluded": [
     {
       "file": "ComposeX+-+Jetpack+Compose+UI_1.3.1_APKPure.xapk",
@@ -178,6 +178,4214 @@
       "activation": "stored-verified-not-android-executable",
       "size": 1050903,
       "sha256": "b4ff8abe298d70466b8b202898fee1b0949512962bdb8c95cf77c0907afe53f0"
+    },
+    {
+      "path": "maven/androidx/activity/activity/1.10.0/activity-1.10.0.pom",
+      "file": "activity-1.10.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4386,
+      "sha256": "8d4ff4df856d82aa632e0e898f650077da7fb7d4c8b95135de53bc113732553d"
+    },
+    {
+      "path": "maven/androidx/activity/activity/1.7.0/activity-1.7.0.pom",
+      "file": "activity-1.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4558,
+      "sha256": "ede167724db79fc7c52cf02fe09799b45a94a531d7f02685a78337bc062c039b"
+    },
+    {
+      "path": "maven/androidx/activity/activity/1.8.0/activity-1.8.0.pom",
+      "file": "activity-1.8.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4131,
+      "sha256": "65131285f53cb042e8ffd189e705dafc9b8ae6d62435e8778ac9ab3b8e3f756f"
+    },
+    {
+      "path": "maven/androidx/activity/activity/1.8.2/activity-1.8.2.aar",
+      "file": "activity-1.8.2.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 169675,
+      "sha256": "ecc119262530a6e2f9f373207e472d476306bed3d4b216fe61b1ea42e3bef688"
+    },
+    {
+      "path": "maven/androidx/activity/activity/1.8.2/activity-1.8.2.pom",
+      "file": "activity-1.8.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4131,
+      "sha256": "db0c1670a2f1768e10fb9ba66c841007217678abbc66bfbb1ef1c20a53249c08"
+    },
+    {
+      "path": "maven/androidx/activity/activity-compose/1.10.0/activity-compose-1.10.0.pom",
+      "file": "activity-compose-1.10.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4289,
+      "sha256": "f9f3626733b510beb19a2ae0bb1ae66e8cd69b4979b9c622277873794ed3dce4"
+    },
+    {
+      "path": "maven/androidx/activity/activity-compose/1.8.2/activity-compose-1.8.2.aar",
+      "file": "activity-compose-1.8.2.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1135179,
+      "sha256": "5a67e984f14ed2afc585aa3a23edff1c1791c80caa2bf68a0f799c1b11a39038"
+    },
+    {
+      "path": "maven/androidx/activity/activity-compose/1.8.2/activity-compose-1.8.2.pom",
+      "file": "activity-compose-1.8.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3219,
+      "sha256": "26b69d9149961c0e6eb4f7c649d617b35d75ba41e13eaad02e375d030613bb79"
+    },
+    {
+      "path": "maven/androidx/activity/activity-ktx/1.10.0/activity-ktx-1.10.0.pom",
+      "file": "activity-ktx-1.10.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2905,
+      "sha256": "9e37ff6b3b443bb120a445ad95d3d17be72817044ddbd9ff0fe3681e36c6fc9c"
+    },
+    {
+      "path": "maven/androidx/activity/activity-ktx/1.8.2/activity-ktx-1.8.2.aar",
+      "file": "activity-ktx-1.8.2.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 24828,
+      "sha256": "5c78283d1956b14b22cf6ad70c712a73aa084116b7535526176c3b85e6a9205a"
+    },
+    {
+      "path": "maven/androidx/activity/activity-ktx/1.8.2/activity-ktx-1.8.2.pom",
+      "file": "activity-ktx-1.8.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3307,
+      "sha256": "3fd39fb96d84ce50b17a61c8a1584974851cd383357545567326c94a7171cedc"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation/1.6.0/annotation-1.6.0.pom",
+      "file": "annotation-1.6.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1927,
+      "sha256": "dd882b4c1945ad13121ecdf651eba664a9b226b55db84fa755392de5e10d1e5b"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation/1.7.1/annotation-1.7.1.pom",
+      "file": "annotation-1.7.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1924,
+      "sha256": "15ef0276d283a67ab67b1893a89e7e14513a32b3f707fac2939c7bd92a8dc172"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation/1.8.1/annotation-1.8.1.pom",
+      "file": "annotation-1.8.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2008,
+      "sha256": "b71225974ec087eb96c25ef6819f55b1c22f530e85ca446ba735fb66ed04ff5c"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation-experimental/1.0.0/annotation-experimental-1.0.0.pom",
+      "file": "annotation-experimental-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1312,
+      "sha256": "6b73ff6608f4b1d6cbab620b65708a382d0b39901cf4e6b0d16f84a1b04d7732"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation-experimental/1.1.0-rc01/annotation-experimental-1.1.0-rc01.pom",
+      "file": "annotation-experimental-1.1.0-rc01.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1735,
+      "sha256": "1dffc53fa50cbd7ebcc4c050156436523e4d02ae658ef3153f7ae0505e1d51b5"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation-experimental/1.3.0/annotation-experimental-1.3.0.aar",
+      "file": "annotation-experimental-1.3.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 36019,
+      "sha256": "abfd29c8556e5bd0325a9f769ab9e9d154ff4a5515c476cdd5a2a8285b1b19dc"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation-experimental/1.3.0/annotation-experimental-1.3.0.pom",
+      "file": "annotation-experimental-1.3.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1947,
+      "sha256": "ba2fe46f74f68851e234246193ab896c0c01fa094cd372c1051b6bf04d79b0bb"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation-experimental/1.4.0/annotation-experimental-1.4.0.pom",
+      "file": "annotation-experimental-1.4.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2031,
+      "sha256": "41d2b9d879fc9221acda8e873ec7d26b153b9b8e04770ac79491e0576baef038"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation-jvm/1.6.0/annotation-jvm-1.6.0.jar",
+      "file": "annotation-jvm-1.6.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 55218,
+      "sha256": "60b10b5ef5769b79570172e015b8159405c92f034ba88b9391a977589c9deb4e"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation-jvm/1.6.0/annotation-jvm-1.6.0.pom",
+      "file": "annotation-jvm-1.6.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1931,
+      "sha256": "2be665ba7cdb046b41b409c79a3de0c6d9e1255242c087f6b94b2c7493be08f4"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation-jvm/1.7.1/annotation-jvm-1.7.1.pom",
+      "file": "annotation-jvm-1.7.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1742,
+      "sha256": "386dc40ca6dce7045a6889fb46c53c99c849b6a5584a482971129f1f4ac77255"
+    },
+    {
+      "path": "maven/androidx/annotation/annotation-jvm/1.8.1/annotation-jvm-1.8.1.pom",
+      "file": "annotation-jvm-1.8.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1826,
+      "sha256": "d49203733aa6fae046c3a3de4e796eed347595755486a64273989844759750b4"
+    },
+    {
+      "path": "maven/androidx/appcompat/appcompat/1.7.0/appcompat-1.7.0.pom",
+      "file": "appcompat-1.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5366,
+      "sha256": "a57b428f428a9337d7b483a2162a570d4e672bceff411a6465e53e8747506ac3"
+    },
+    {
+      "path": "maven/androidx/appcompat/appcompat-resources/1.7.0/appcompat-resources-1.7.0.pom",
+      "file": "appcompat-resources-1.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2993,
+      "sha256": "bbf2a5b9ac78904c9da792e16731793274f95fb4a61230719140b3e0ef736baa"
+    },
+    {
+      "path": "maven/androidx/arch/core/core-common/2.1.0/core-common-2.1.0.pom",
+      "file": "core-common-2.1.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1315,
+      "sha256": "83bbb3960eaabc600ac366c94cb59414e441532a1d6aa9388b0b8bfface5cf01"
+    },
+    {
+      "path": "maven/androidx/arch/core/core-common/2.2.0/core-common-2.2.0.jar",
+      "file": "core-common-2.2.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 11657,
+      "sha256": "65308a06b1c00ee186cb9e19321383f043b993813f1522c47f4a3e3303bdba41"
+    },
+    {
+      "path": "maven/androidx/arch/core/core-common/2.2.0/core-common-2.2.0.pom",
+      "file": "core-common-2.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1704,
+      "sha256": "1e17d4af8d6425be2a69f8af4d654a87e0456259a9eef1542869bcb023547e28"
+    },
+    {
+      "path": "maven/androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.aar",
+      "file": "core-runtime-2.2.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 7577,
+      "sha256": "a1be5e0caa2b07623862af6ae21b3ab0718123245184d0e30dea81b53f990a47"
+    },
+    {
+      "path": "maven/androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.pom",
+      "file": "core-runtime-2.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1920,
+      "sha256": "0f953706598140d9d8735cdd5aeb1fa35933f4e2f31c0bf3eb81a053a4c8c1a5"
+    },
+    {
+      "path": "maven/androidx/autofill/autofill/1.0.0/autofill-1.0.0.aar",
+      "file": "autofill-1.0.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4280,
+      "sha256": "c9468f56e05006ea151a426c54957cd0799b8b83a579d2846dd22061f33e5ecd"
+    },
+    {
+      "path": "maven/androidx/autofill/autofill/1.0.0/autofill-1.0.0.pom",
+      "file": "autofill-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1324,
+      "sha256": "3677abead5d4e06cf76cbacb954151e051779c2274494451fb424e375aa9e450"
+    },
+    {
+      "path": "maven/androidx/browser/browser/1.7.0/browser-1.7.0.pom",
+      "file": "browser-1.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2788,
+      "sha256": "73ef48ade552293d2fa3d9c5d1adb26390bdece9f1fa2865c65a7fc68ab29f4b"
+    },
+    {
+      "path": "maven/androidx/cardview/cardview/1.0.0/cardview-1.0.0.pom",
+      "file": "cardview-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1349,
+      "sha256": "e64ef4e08b58358fe27b599e6fe80a1b153db014c644beee630ab271061c3e6c"
+    },
+    {
+      "path": "maven/androidx/collection/collection/1.0.0/collection-1.0.0.pom",
+      "file": "collection-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1497,
+      "sha256": "a7913a5275ad68e555d2612ebe8c14c367b153e14ca48a1872a64899020e54ef"
+    },
+    {
+      "path": "maven/androidx/collection/collection/1.1.0/collection-1.1.0.jar",
+      "file": "collection-1.1.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 42953,
+      "sha256": "632a0e5407461de774409352940e292a291037724207a787820c77daf7d33b72"
+    },
+    {
+      "path": "maven/androidx/collection/collection/1.1.0/collection-1.1.0.pom",
+      "file": "collection-1.1.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1338,
+      "sha256": "67e9066ca4acfdc6e3cc508293c31ba0398057ff118e4f70b1e1813c9a3456d1"
+    },
+    {
+      "path": "maven/androidx/collection/collection/1.4.0/collection-1.4.0.pom",
+      "file": "collection-1.4.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2425,
+      "sha256": "1cd85a651065381a587ee28444c97ab0bc903ff0a2bd739b04f22e31c299a06c"
+    },
+    {
+      "path": "maven/androidx/collection/collection-jvm/1.4.0/collection-jvm-1.4.0.pom",
+      "file": "collection-jvm-1.4.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2414,
+      "sha256": "5924dea03e018e321b3d795f23fb6659726640326e0a320758ae59a67992b6da"
+    },
+    {
+      "path": "maven/androidx/collection/collection-ktx/1.4.0/collection-ktx-1.4.0.pom",
+      "file": "collection-ktx-1.4.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2086,
+      "sha256": "e0f315d63b8e7e54ba277cdb34a58050438ba2abcf14d8272aefdcff3bc38630"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation/1.5.1/animation-1.5.1.pom",
+      "file": "animation-1.5.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3297,
+      "sha256": "22f4cf03115ddb0533497ad17fa768aa622eea77e170de252e6fca765bd7e3a2"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation/1.5.4/animation-1.5.4.pom",
+      "file": "animation-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3297,
+      "sha256": "940b283bd554259c946e1c34d2412f772c1428733d424ba913b191b725c64e35"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation/1.6.1/animation-1.6.1.pom",
+      "file": "animation-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3433,
+      "sha256": "d74478dbc81c849ab790ce3300360e4ac01092af1a3ecd05ccbcdea5038e4b4d"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation-android/1.5.4/animation-android-1.5.4.pom",
+      "file": "animation-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4709,
+      "sha256": "5454c0b70c8aea5e7f9be2cfbbd91baf86bf5e084432c133959dd12f43a56adb"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation-android/1.5.4/animation-release.aar",
+      "file": "animation-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1341192,
+      "sha256": "428538775ea55529b953fbb7a6000ccfddc89722c69c7a30431a630fa2fe74f2"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation-core/1.5.4/animation-core-1.5.4.pom",
+      "file": "animation-core-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2649,
+      "sha256": "10801aeb0cdb6cd213bc26fda4ea7cd562c7a7976cc2b2dd16853c6ea89a26fb"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation-core/1.6.1/animation-core-1.6.1.pom",
+      "file": "animation-core-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2785,
+      "sha256": "37524840f83c34391d951820ca3da0eb129d886ffbe593361ff2369bfc60da9c"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation-core-android/1.5.4/animation-core-android-1.5.4.pom",
+      "file": "animation-core-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6728,
+      "sha256": "4a84b7726962dc3124f216535e57c7e2f2c7586f1ed0482c17586d047007bb85"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation-core-android/1.5.4/animation-core-release.aar",
+      "file": "animation-core-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1371028,
+      "sha256": "d7e85fb4fb36db15eb15134ffec8363fda8517ee944af1441815131029f960c8"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation-core-desktop/1.6.1/animation-core-desktop-1.6.1.pom",
+      "file": "animation-core-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3855,
+      "sha256": "1d123a35dda190ad2552494d3bc719b6f79642d067bdd59ca0a91d8ada8682da"
+    },
+    {
+      "path": "maven/androidx/compose/animation/animation-desktop/1.6.1/animation-desktop-1.6.1.pom",
+      "file": "animation-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3801,
+      "sha256": "8572a32030902e144b4e0730267bf13156f943caca21c965124140513d56f19b"
+    },
+    {
+      "path": "maven/androidx/compose/compiler/compiler/1.5.1/compiler-1.5.1.pom",
+      "file": "compiler-1.5.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1950,
+      "sha256": "b9028fff87b97830e738d6f0c1615e85b8c1b9a266dc6c3bc512d9e5a65c5a6c"
+    },
+    {
+      "path": "maven/androidx/compose/compose-bom/2023.10.01/compose-bom-2023.10.01.pom",
+      "file": "compose-bom-2023.10.01.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 9267,
+      "sha256": "6eb06cadc930c76a94a7e3d1cc060890275b61427b96933d6054f4f641eb19e1"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation/1.5.4/foundation-1.5.4.pom",
+      "file": "foundation-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2717,
+      "sha256": "347ccf15e5cd525d681ac056e2ae392f96045f9bf85afc63851ca08c186eb71e"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation/1.6.1/foundation-1.6.1.pom",
+      "file": "foundation-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3035,
+      "sha256": "450529b63b43758157a7b529baac63dd8c79b56b851c25faac3d637bc2aaa3ec"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation-android/1.5.4/foundation-android-1.5.4.pom",
+      "file": "foundation-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6848,
+      "sha256": "6b2112dfa0430fc3f82ad048baddf516170b688b055f26174983381cc582526d"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation-android/1.5.4/foundation-release.aar",
+      "file": "foundation-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3527862,
+      "sha256": "74075b7f5de082f77ce27b80b8787c59ac3ec86d0a66bf5754377211f2894072"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation-desktop/1.6.1/foundation-desktop-1.6.1.pom",
+      "file": "foundation-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3783,
+      "sha256": "1d9bfb3f77fc3361b9b5f64a0ef8e18b1f7711f4be20b1a9aece039e1bf5b626"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation-layout/1.5.1/foundation-layout-1.5.1.pom",
+      "file": "foundation-layout-1.5.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2193,
+      "sha256": "ef4a05bcee8901f8025be0921c8573ca1e07049b28a96a4fc733ccf08b02392c"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation-layout/1.5.4/foundation-layout-1.5.4.pom",
+      "file": "foundation-layout-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2193,
+      "sha256": "217f275b21687f1be5abef773e3fb68e588ce5d1fabe160ecc5cc32287e74be1"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation-layout/1.6.1/foundation-layout-1.6.1.pom",
+      "file": "foundation-layout-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2329,
+      "sha256": "118a53058140b7ba57a08e20087f744a65f4cdbc3f2d8b1cbbc2487363860fea"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation-layout-android/1.5.4/foundation-layout-android-1.5.4.pom",
+      "file": "foundation-layout-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5614,
+      "sha256": "b45d0cda234e1153d39de237f0a26c4351fd76fe0da5172cc88c473183fd48b6"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation-layout-android/1.5.4/foundation-layout-release.aar",
+      "file": "foundation-layout-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 537618,
+      "sha256": "63d6b3832034e6f187213970f42d82d0ce136d6c6061748f34f05cf2ba1d4364"
+    },
+    {
+      "path": "maven/androidx/compose/foundation/foundation-layout-desktop/1.6.1/foundation-layout-desktop-1.6.1.pom",
+      "file": "foundation-layout-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2848,
+      "sha256": "3bfccd1cac2a37908054a2e4aa2da56c06cf7e2f467054b2ceb01c9020ea3eb3"
+    },
+    {
+      "path": "maven/androidx/compose/material/material-icons-core/1.5.4/material-icons-core-1.5.4.pom",
+      "file": "material-icons-core-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2627,
+      "sha256": "11118d30d2c8acd4057cad4a57bee9a346ca26d7d60409032b0cf73ce7f9b039"
+    },
+    {
+      "path": "maven/androidx/compose/material/material-icons-core-android/1.5.4/material-icons-core-android-1.5.4.pom",
+      "file": "material-icons-core-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3824,
+      "sha256": "f10cc5b180673d654ef0db830969590372d2a64ebfe4390aa30d969a144063c6"
+    },
+    {
+      "path": "maven/androidx/compose/material/material-icons-core-android/1.5.4/material-icons-core-release.aar",
+      "file": "material-icons-core-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 717610,
+      "sha256": "fc2bc75dcd539599a773e3a86dbb3a9899fdc58b65e919751f4a2d77bebbd187"
+    },
+    {
+      "path": "maven/androidx/compose/material/material-icons-extended/1.5.4/material-icons-extended-1.5.4.pom",
+      "file": "material-icons-extended-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2705,
+      "sha256": "1701796be8196803cb56d6ad7505f50ad66f046c9b549731032692a56516a96b"
+    },
+    {
+      "path": "maven/androidx/compose/material/material-icons-extended-android/1.5.4/material-icons-extended-android-1.5.4.pom",
+      "file": "material-icons-extended-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3895,
+      "sha256": "2fc5d67cb7314c558cdadda0c59b610525ba989331cc26c43b7225cab0b8c453"
+    },
+    {
+      "path": "maven/androidx/compose/material/material-icons-extended-android/1.5.4/material-icons-extended-release.aar",
+      "file": "material-icons-extended-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 33596708,
+      "sha256": "b6995d087e79bb18b44be80f1e8c7116d6056faaa3da23d3d625ed7151c4dfc1"
+    },
+    {
+      "path": "maven/androidx/compose/material/material-ripple/1.5.4/material-ripple-1.5.4.pom",
+      "file": "material-ripple-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2769,
+      "sha256": "22cd3548466a8ee2750fc7bb60f79c9101c16ddaef1af853465fd40b059dc7c0"
+    },
+    {
+      "path": "maven/androidx/compose/material/material-ripple-android/1.5.4/material-ripple-android-1.5.4.pom",
+      "file": "material-ripple-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4662,
+      "sha256": "7029547e5cae5df14051a668edebc24495ac48597db62701e5ff0b9264ef775e"
+    },
+    {
+      "path": "maven/androidx/compose/material/material-ripple-android/1.5.4/material-ripple-release.aar",
+      "file": "material-ripple-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 75411,
+      "sha256": "8a6c8b4bfc8cae9dc7e79653a5de3a482cb9b96d290f6bbdc6d3002b91ed48cb"
+    },
+    {
+      "path": "maven/androidx/compose/material3/material3/1.1.2/material3-1.1.2.aar",
+      "file": "material3-1.1.2.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4241526,
+      "sha256": "fd9f8fe91d6661afcaf0e9c9cef30b5a196b4def5b28a370f13f2c259c26e482"
+    },
+    {
+      "path": "maven/androidx/compose/material3/material3/1.1.2/material3-1.1.2.pom",
+      "file": "material3-1.1.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5206,
+      "sha256": "4704889fb55928d4b5e8b07a20343f6518ea9cf2da0feb89acdb37aa48fb5b1a"
+    },
+    {
+      "path": "maven/androidx/compose/runtime/runtime/1.5.4/runtime-1.5.4.pom",
+      "file": "runtime-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2586,
+      "sha256": "d4d0b0eb428760f99290c0c62a083f66881d10baf9479491551c59282196c6d5"
+    },
+    {
+      "path": "maven/androidx/compose/runtime/runtime/1.7.0/runtime-1.7.0.pom",
+      "file": "runtime-1.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2919,
+      "sha256": "7941d8fcd683557186d2f53c8173c35f71aaac9d4e648e9aeb1edc4b92fbd361"
+    },
+    {
+      "path": "maven/androidx/compose/runtime/runtime-android/1.5.4/runtime-android-1.5.4.pom",
+      "file": "runtime-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4371,
+      "sha256": "a94d3a04bef1d6fd6fb234de7f7421958ed8152d84098d35f66a62ca2108f607"
+    },
+    {
+      "path": "maven/androidx/compose/runtime/runtime-android/1.5.4/runtime-release.aar",
+      "file": "runtime-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2236999,
+      "sha256": "a7df39bcc1327fa5a7ea5dca2976e11b87feea4ca89d1968cbbb6914f983cd4c"
+    },
+    {
+      "path": "maven/androidx/compose/runtime/runtime-desktop/1.7.0/runtime-desktop-1.7.0.pom",
+      "file": "runtime-desktop-1.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3250,
+      "sha256": "1d94c2791b633bff543cbcaa02209e3ca56dbcda2165d107daf23f7a836fbc55"
+    },
+    {
+      "path": "maven/androidx/compose/runtime/runtime-saveable/1.5.4/runtime-saveable-1.5.4.pom",
+      "file": "runtime-saveable-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2748,
+      "sha256": "6c6621d8965bc6cef3d3d69b076e0547f605010d8cccdf59596db671545a9bce"
+    },
+    {
+      "path": "maven/androidx/compose/runtime/runtime-saveable/1.7.0/runtime-saveable-1.7.0.pom",
+      "file": "runtime-saveable-1.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2884,
+      "sha256": "506dd3192e14524c6c1c296f34597b846a3264faad17cdb402e1eccc224d0e4a"
+    },
+    {
+      "path": "maven/androidx/compose/runtime/runtime-saveable-android/1.5.4/runtime-saveable-android-1.5.4.pom",
+      "file": "runtime-saveable-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4123,
+      "sha256": "7bcaaeebee9bae343a9def1e409706df7a53adec2600d2f6485d1ae614305c7c"
+    },
+    {
+      "path": "maven/androidx/compose/runtime/runtime-saveable-android/1.5.4/runtime-saveable-release.aar",
+      "file": "runtime-saveable-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1113655,
+      "sha256": "5e834c12d7d226a1057e6e70b341cc27414afa2e9d0007660b9dffec6b7673ed"
+    },
+    {
+      "path": "maven/androidx/compose/runtime/runtime-saveable-desktop/1.7.0/runtime-saveable-desktop-1.7.0.pom",
+      "file": "runtime-saveable-desktop-1.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2841,
+      "sha256": "952aabf042340ef3a5f1334e532ff8bdc41839afd38cff4ccc74664cba3b1fb3"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui/1.0.1/ui-1.0.1.pom",
+      "file": "ui-1.0.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5313,
+      "sha256": "21f65ac349f79bc60d8466d0eb80cd063f1852f44caca4a1c9f37c19a9ddbd66"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui/1.5.1/ui-1.5.1.pom",
+      "file": "ui-1.5.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4964,
+      "sha256": "1a4a463b7905739c3b77f33c18e8bb999e3efa5fdc6c374a37fc695a5a235b26"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui/1.5.4/ui-1.5.4.pom",
+      "file": "ui-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4964,
+      "sha256": "35ea29f6ecd2046a2b7aefb31d526e6ddacb8103e7d77e228bdbea6ec564c284"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui/1.6.1/ui-1.6.1.pom",
+      "file": "ui-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5463,
+      "sha256": "3d30517b6898d10a092fbe7319948dbbdf37bc0deb4119898451e4a4fba3f3b7"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-android/1.5.4/ui-android-1.5.4.pom",
+      "file": "ui-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 16194,
+      "sha256": "2d8e137acaefd5ceb903f39bb37445e3697b4e1413df0fe7d6a389658e781302"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-android/1.5.4/ui-release.aar",
+      "file": "ui-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4711929,
+      "sha256": "13f39a8f0bfaf621ab57f77ad022d482b5f2b14803a5623cc4fdca2ef905ca26"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-desktop/1.6.1/ui-desktop-1.6.1.pom",
+      "file": "ui-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6983,
+      "sha256": "4fb128ed6c6be69dea279715a059df61430f4cd516e410e5ce89b800368cdfb7"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-geometry/1.5.4/ui-geometry-1.5.4.pom",
+      "file": "ui-geometry-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3971,
+      "sha256": "e43b58db3c8eb9b6ecad964398bb15c0cb1c4ab6a0ff18391fb5aee9369b8d45"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-geometry/1.6.1/ui-geometry-1.6.1.pom",
+      "file": "ui-geometry-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4107,
+      "sha256": "083d7bbae3e6135dd5215c07fb0dfb37e04df3e82b386315d77fac39cc67d572"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-geometry-android/1.5.4/ui-geometry-android-1.5.4.pom",
+      "file": "ui-geometry-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6697,
+      "sha256": "8670242b16384c566d48c5d283de3469343205152fd1514708f286a2dbdfcd94"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-geometry-android/1.5.4/ui-geometry-release.aar",
+      "file": "ui-geometry-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 37020,
+      "sha256": "2ecd05d0c033325304834a361d3e5f2c01395bfc5da2402641cfcee4981a01a9"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-geometry-desktop/1.6.1/ui-geometry-desktop-1.6.1.pom",
+      "file": "ui-geometry-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4634,
+      "sha256": "dd1302492bb8761cb4814f58983d1927c0384a04d007294d4f8f0131a9691161"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-graphics/1.5.4/ui-graphics-1.5.4.pom",
+      "file": "ui-graphics-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4117,
+      "sha256": "0265ca9d4c4295c31ff789e96261eb32f90b6d49b48cd56f7f8838e8cfda89e0"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-graphics/1.6.1/ui-graphics-1.6.1.pom",
+      "file": "ui-graphics-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4435,
+      "sha256": "3dd3e7a78682f86b4546cceb2ddfe341cd34eac46ace0e166fae6fe40c517477"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-graphics-android/1.5.4/ui-graphics-android-1.5.4.pom",
+      "file": "ui-graphics-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6176,
+      "sha256": "1dbe26bca70c2ce6d43f69b28542f800e1afb0cf01f40907640b6b8ab46a3db0"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-graphics-android/1.5.4/ui-graphics-release.aar",
+      "file": "ui-graphics-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1456139,
+      "sha256": "8f7811d34f178e2de66399e8b0fd747db3502a9b844a4e2d946a711e75655cbc"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-graphics-desktop/1.6.1/ui-graphics-desktop-1.6.1.pom",
+      "file": "ui-graphics-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5533,
+      "sha256": "237091d47692a7b942d43115740f954815933cf8067845bb5aba87dd8f527d8c"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-text/1.5.4/ui-text-1.5.4.pom",
+      "file": "ui-text-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4318,
+      "sha256": "78c6c38b70a4704b62c290389b42f50040e7e96e909b60363edcc6611f8a81c4"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-text/1.6.1/ui-text-1.6.1.pom",
+      "file": "ui-text-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4454,
+      "sha256": "100de5d9f0f0887ac37289b895b7191dfd6e5446c3570bf0c61fcf1757a49ac0"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-text-android/1.5.4/ui-text-android-1.5.4.pom",
+      "file": "ui-text-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 10470,
+      "sha256": "8ab6af9b11e13eb2b5650f220cb08259aaa80e0d0ac636aae247147dc5ad9ef1"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-text-android/1.5.4/ui-text-release.aar",
+      "file": "ui-text-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 789018,
+      "sha256": "1633dd54142169a5066580f9a580d2660c790fc1b68c2e533c36a9c0f8b10abb"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-text-desktop/1.6.1/ui-text-desktop-1.6.1.pom",
+      "file": "ui-text-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5580,
+      "sha256": "a285d1a960271431f2a77d4eb2a1718e5c2abe46054ee7a28c6e2229e192fe2e"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-tooling-preview/1.5.4/ui-tooling-preview-1.5.4.pom",
+      "file": "ui-tooling-preview-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4234,
+      "sha256": "f8a0815db9eef618864a90fb5dcb5bcdf440f1e0a5833c0623c75183c738b5c0"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-tooling-preview/1.6.1/ui-tooling-preview-1.6.1.pom",
+      "file": "ui-tooling-preview-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4370,
+      "sha256": "e3aa4d09a3d202e9599e2e85be4723d79537acee7b9a396c8716c8f8a717d598"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-tooling-preview-android/1.5.4/ui-tooling-preview-android-1.5.4.pom",
+      "file": "ui-tooling-preview-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4945,
+      "sha256": "908f57fa21bee9173f6f82da3f04d7b2a591119584b116a944e3b83e0533af6a"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-tooling-preview-android/1.5.4/ui-tooling-preview-release.aar",
+      "file": "ui-tooling-preview-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 13669,
+      "sha256": "1263288480372dbfb54d63234e9cabfa7f94b13a5ba108d06c4aa1976dbbaade"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-tooling-preview-desktop/1.6.1/ui-tooling-preview-desktop-1.6.1.pom",
+      "file": "ui-tooling-preview-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4330,
+      "sha256": "19856be2e374bace70b0a279917996256f1095f250936b7e7ee094514c5013d5"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-unit/1.5.4/ui-unit-1.5.4.pom",
+      "file": "ui-unit-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4129,
+      "sha256": "adfd9303694b15e7a0ea243d99de258367a4404100c9335c741891255180b861"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-unit/1.6.1/ui-unit-1.6.1.pom",
+      "file": "ui-unit-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4447,
+      "sha256": "9a445da57887db213671d505f7d53e537c331286372807a9dd7ee70f2f544f90"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-unit-android/1.5.4/ui-unit-android-1.5.4.pom",
+      "file": "ui-unit-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6867,
+      "sha256": "9ff3b874633bacbd356b5ad1be88b797d1eede29dfd2015707e246ded11e22a1"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-unit-android/1.5.4/ui-unit-release.aar",
+      "file": "ui-unit-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 66504,
+      "sha256": "ac753ab129b70bab79cfea691ed6bc8ec20fde278db7269b94f50227a712302e"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-unit-desktop/1.6.1/ui-unit-desktop-1.6.1.pom",
+      "file": "ui-unit-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4986,
+      "sha256": "610a69a63a06ec98aa843a3ab8ec88de3325879c552ac371fc78d0eeeade2bbb"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-util/1.5.4/ui-util-1.5.4.pom",
+      "file": "ui-util-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3960,
+      "sha256": "9105e12df7cf15386b1d53d0b73310b0d20f13d34ac52f0a4f6a0bcd5ad5fcd0"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-util/1.6.1/ui-util-1.6.1.pom",
+      "file": "ui-util-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4096,
+      "sha256": "9dd8adf900310041c0cac738407f4260de820190ce881b96f4c321bd6dc60e75"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-util-android/1.5.4/ui-util-android-1.5.4.pom",
+      "file": "ui-util-android-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5167,
+      "sha256": "244c37641e5fb0b0c49cfe81e5c5f3ab265a6ecea2e48f7a6cf3ab668e07b5fb"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-util-android/1.5.4/ui-util-release.aar",
+      "file": "ui-util-release.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 7839,
+      "sha256": "02cd59abbccf95fef2825ba4c0871255380c6f5ba3eaea85b1892de24b4e6b50"
+    },
+    {
+      "path": "maven/androidx/compose/ui/ui-util-desktop/1.6.1/ui-util-desktop-1.6.1.pom",
+      "file": "ui-util-desktop-1.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4246,
+      "sha256": "e424fe1ae4603b51e10b0bf79f0c2eeb9d5c1e44d944f5b6d95f4d8b1bae45dc"
+    },
+    {
+      "path": "maven/androidx/concurrent/concurrent-futures/1.0.0/concurrent-futures-1.0.0.pom",
+      "file": "concurrent-futures-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1535,
+      "sha256": "4505b9a5e30a9418b59a9ad6702c3e4193aea6e691a3d03cf220c7640ad083e2"
+    },
+    {
+      "path": "maven/androidx/concurrent/concurrent-futures/1.1.0/concurrent-futures-1.1.0.jar",
+      "file": "concurrent-futures-1.1.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 25987,
+      "sha256": "0ce067c514a0d1049d1bebdf709e344ed3266fe9744275682937cdcb13334e9e"
+    },
+    {
+      "path": "maven/androidx/concurrent/concurrent-futures/1.1.0/concurrent-futures-1.1.0.pom",
+      "file": "concurrent-futures-1.1.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1888,
+      "sha256": "748a34eb5d13d19d187adecaea82667fded5f1b0b98a655e13ed2e4a8b3d8ae6"
+    },
+    {
+      "path": "maven/androidx/constraintlayout/constraintlayout/2.1.4/constraintlayout-2.1.4.pom",
+      "file": "constraintlayout-2.1.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2045,
+      "sha256": "2351fc1f66ecd2470541304c6165db7e6de563116ba6cbbf2bf744e8b79dd98a"
+    },
+    {
+      "path": "maven/androidx/constraintlayout/constraintlayout-core/1.0.4/constraintlayout-core-1.0.4.pom",
+      "file": "constraintlayout-core-1.0.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1435,
+      "sha256": "d0831cb61120097b10de17c1fafb1cba3fff7e6b0f09b32f1dfa4d106651da8e"
+    },
+    {
+      "path": "maven/androidx/coordinatorlayout/coordinatorlayout/1.1.0/coordinatorlayout-1.1.0.pom",
+      "file": "coordinatorlayout-1.1.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2187,
+      "sha256": "a67c52c9ddfaff2ffb2fd4b97cd94fa382e837ea8a5874d029e0a04fa63e5caf"
+    },
+    {
+      "path": "maven/androidx/core/core/1.12.0/core-1.12.0.aar",
+      "file": "core-1.12.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1322961,
+      "sha256": "42ffa7ca47d7ba8fe1d874c57ef9c7111bc41a2b0c0c21518a39e07d222ded8b"
+    },
+    {
+      "path": "maven/androidx/core/core/1.12.0/core-1.12.0.pom",
+      "file": "core-1.12.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3593,
+      "sha256": "475f6e2210eb079471607693e65f65b333c080030d5aa22a1972c513015aa255"
+    },
+    {
+      "path": "maven/androidx/core/core/1.13.1/core-1.13.1.pom",
+      "file": "core-1.13.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3654,
+      "sha256": "527abfa5a8d6af748b37e1c0162d1633a2d5ea4387b0205a8b436b6214ba1cf6"
+    },
+    {
+      "path": "maven/androidx/core/core-ktx/1.12.0/core-ktx-1.12.0.aar",
+      "file": "core-ktx-1.12.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 173700,
+      "sha256": "95b3edaf78227b7cc8d802d11f8793a9aed292e52b8fbf8c08d6134ccb1716d3"
+    },
+    {
+      "path": "maven/androidx/core/core-ktx/1.12.0/core-ktx-1.12.0.pom",
+      "file": "core-ktx-1.12.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2366,
+      "sha256": "d719c42b2aadc06e9d6f53acc540fb800501824125a016572cc6cffdad93099a"
+    },
+    {
+      "path": "maven/androidx/core/core-ktx/1.13.1/core-ktx-1.13.1.pom",
+      "file": "core-ktx-1.13.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2450,
+      "sha256": "31cc345b8c6cdd2046dcf67872df8a8cb4f44ea0cade4df80002caa7e3b71809"
+    },
+    {
+      "path": "maven/androidx/cursoradapter/cursoradapter/1.0.0/cursoradapter-1.0.0.pom",
+      "file": "cursoradapter-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1611,
+      "sha256": "62d95c89850af21030b19f14d5f7ecd6d8bcc9a3014c59002ec99624caac8100"
+    },
+    {
+      "path": "maven/androidx/customview/customview/1.0.0/customview-1.0.0.pom",
+      "file": "customview-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1795,
+      "sha256": "ce9e47b87184f5bd5e139e9becd5b26476d42d78c31bf2fdedc37acb41b9ad49"
+    },
+    {
+      "path": "maven/androidx/customview/customview/1.1.0/customview-1.1.0.pom",
+      "file": "customview-1.1.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1957,
+      "sha256": "c814d435f73e9e6d169886d0eb96b5c5361feb48449fbbb315c908c03c588c94"
+    },
+    {
+      "path": "maven/androidx/customview/customview-poolingcontainer/1.0.0/customview-poolingcontainer-1.0.0.aar",
+      "file": "customview-poolingcontainer-1.0.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6608,
+      "sha256": "3584102fc49bf399c56e3b7be4bfe12000c46112320cd8cf85cc0a8f93f3e752"
+    },
+    {
+      "path": "maven/androidx/customview/customview-poolingcontainer/1.0.0/customview-poolingcontainer-1.0.0.pom",
+      "file": "customview-poolingcontainer-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2068,
+      "sha256": "9fa62196c4c4e79b6a58dbb38a8c022bef8db21989d7dae2da0f6f5b66289a9c"
+    },
+    {
+      "path": "maven/androidx/databinding/databinding-common/8.2.0/databinding-common-8.2.0.pom",
+      "file": "databinding-common-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 931,
+      "sha256": "10f4cf82183dec0b1b28965cad12fc474ad0924c690c4e508bdf16ff5d83c066"
+    },
+    {
+      "path": "maven/androidx/databinding/databinding-compiler-common/8.2.0/databinding-compiler-common-8.2.0.pom",
+      "file": "databinding-compiler-common-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3026,
+      "sha256": "f538958f1fce148a831e17dfeadd28af0653e3835592ddb11934f88d27e93529"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore/1.0.0/datastore-1.0.0.aar",
+      "file": "datastore-1.0.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 24263,
+      "sha256": "28fea28d365b4aef4d5e8732fe51f233e580d2042cd4a70a6b293a518daec703"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore/1.0.0/datastore-1.0.0.pom",
+      "file": "datastore-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2422,
+      "sha256": "d3b4f20e7a5cdeceac8e966e9d8df54131d39a3fbbc642b03457f7e278b57e33"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore/1.1.1/datastore-1.1.1.pom",
+      "file": "datastore-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4378,
+      "sha256": "5fe7199715df1ba2b7d8dadb96be6b79d3e654d20fb6807118b5da078aef6068"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-core/1.0.0/datastore-core-1.0.0.jar",
+      "file": "datastore-core-1.0.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 77171,
+      "sha256": "c810505542001593075199355b19d98b855edc36d9575bd764180321e20a92bc"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-core/1.0.0/datastore-core-1.0.0.pom",
+      "file": "datastore-core-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2168,
+      "sha256": "80c6b6611f7f9b4378711f56476fd6c9433d2822d5c3acc6d93d08cd83339d23"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-core/1.1.1/datastore-core-1.1.1.pom",
+      "file": "datastore-core-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4140,
+      "sha256": "7e526b2e2078ad52ef790a4fce8bbdcaf8cf54c5d48b19e91ee0cdbcf4a3962a"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-core-jvm/1.1.1/datastore-core-jvm-1.1.1.pom",
+      "file": "datastore-core-jvm-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3720,
+      "sha256": "d2d0197a83d319b294ef7672a80b80703b5d99668e7ad19f2944ebf4c5b25c20"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-core-okio/1.1.1/datastore-core-okio-1.1.1.pom",
+      "file": "datastore-core-okio-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4275,
+      "sha256": "4cb171f709cfa0cd4a2d726a6e95dd51d49667db67e759e87bdd2ded1efc3f27"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-core-okio-jvm/1.1.1/datastore-core-okio-jvm-1.1.1.pom",
+      "file": "datastore-core-okio-jvm-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3910,
+      "sha256": "e2c5c4f4725f69be4c9df702590468764b11fe5ae39d1fc921a749738bf7ebda"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-jvm/1.1.1/datastore-jvm-1.1.1.pom",
+      "file": "datastore-jvm-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4150,
+      "sha256": "df0502da0c67ec522b095f4aaf1b463e630aa45d9ab1ab4790c1b7bd4c690aed"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-preferences/1.0.0/datastore-preferences-1.0.0.aar",
+      "file": "datastore-preferences-1.0.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 16279,
+      "sha256": "6f9ac72082badb776447cdd579c16c25c18127185c6ba9f2cfab9246473e2db1"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-preferences/1.0.0/datastore-preferences-1.0.0.pom",
+      "file": "datastore-preferences-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2173,
+      "sha256": "cdc21fcabc082181033a1d0756af5cad65df179020913018634fe90f31961a86"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-preferences/1.1.1/datastore-preferences-1.1.1.pom",
+      "file": "datastore-preferences-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4111,
+      "sha256": "b1e08506e34230a201b0b67103ba878ab5cbd9f3a7b35cfe29a890a0c1d5436e"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-preferences-core/1.0.0/datastore-preferences-core-1.0.0.jar",
+      "file": "datastore-preferences-core-1.0.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 738573,
+      "sha256": "ad54de334ad0f4a53a5ba41876f91684319a8cf3396315b767b51102a4138bd1"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-preferences-core/1.0.0/datastore-preferences-core-1.0.0.pom",
+      "file": "datastore-preferences-core-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1970,
+      "sha256": "25485b0924f6e635f23831979d6d477e7367e732b443b5a4e28e8764ff6baac2"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-preferences-core/1.1.1/datastore-preferences-core-1.1.1.pom",
+      "file": "datastore-preferences-core-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4477,
+      "sha256": "07953eccfd8ff61b0012aee9eed03371a1746306aeda20bdecfdbe89f2ff335b"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-preferences-core-jvm/1.1.1/datastore-preferences-core-jvm-1.1.1.pom",
+      "file": "datastore-preferences-core-jvm-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3888,
+      "sha256": "939fd4a9d4ab27c32c4d3d315ff5c0528cab99165d481b92bc5bcb29da673e8d"
+    },
+    {
+      "path": "maven/androidx/datastore/datastore-preferences-jvm/1.1.1/datastore-preferences-jvm-1.1.1.pom",
+      "file": "datastore-preferences-jvm-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3871,
+      "sha256": "c7e9f9d777ffa834285b66dd1ceef50bee7f59a94ef29d6d67279537c7d9c924"
+    },
+    {
+      "path": "maven/androidx/documentfile/documentfile/1.0.0/documentfile-1.0.0.pom",
+      "file": "documentfile-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1608,
+      "sha256": "013288a9317a552706ce625fb24493e8223288529223ec578cf855a5ae9c16e5"
+    },
+    {
+      "path": "maven/androidx/drawerlayout/drawerlayout/1.0.0/drawerlayout-1.0.0.pom",
+      "file": "drawerlayout-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2006,
+      "sha256": "da6733425a83f5ce850878fa7201082345fed7c668dd58550fdd19c0396c6fa4"
+    },
+    {
+      "path": "maven/androidx/drawerlayout/drawerlayout/1.1.1/drawerlayout-1.1.1.pom",
+      "file": "drawerlayout-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1986,
+      "sha256": "c12fa903ba53005962a72405f37896608718f41673fc4a62312e4536132f6f45"
+    },
+    {
+      "path": "maven/androidx/dynamicanimation/dynamicanimation/1.0.0/dynamicanimation-1.0.0.pom",
+      "file": "dynamicanimation-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1923,
+      "sha256": "44ce22ee620d28f17301bcc60ad49b69b7d0596c2a87b054ad1e3feac7b4a898"
+    },
+    {
+      "path": "maven/androidx/emoji2/emoji2/1.2.0/emoji2-1.2.0.pom",
+      "file": "emoji2-1.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2605,
+      "sha256": "faf5955d2c9b09bba92e51569f2b928419ded05b5c9649c0453c925c7da62360"
+    },
+    {
+      "path": "maven/androidx/emoji2/emoji2/1.3.0/emoji2-1.3.0.pom",
+      "file": "emoji2-1.3.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3702,
+      "sha256": "14ebbea8234f013211965fdd08b42ee907ce0075af321018c8c2865c2e5db0eb"
+    },
+    {
+      "path": "maven/androidx/emoji2/emoji2/1.4.0/emoji2-1.4.0.aar",
+      "file": "emoji2-1.4.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 143546,
+      "sha256": "433febd3434a45667176c76a64f3f205ca6335a6b544c5b5d57f25a38a375242"
+    },
+    {
+      "path": "maven/androidx/emoji2/emoji2/1.4.0/emoji2-1.4.0.pom",
+      "file": "emoji2-1.4.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3339,
+      "sha256": "1f67221484f7d1260eb6e2b490cd4e7046bf5cb536276d79f972ad3f198b474d"
+    },
+    {
+      "path": "maven/androidx/emoji2/emoji2-views-helper/1.2.0/emoji2-views-helper-1.2.0.pom",
+      "file": "emoji2-views-helper-1.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2146,
+      "sha256": "db59052e89d13b79464b04bd1f874d797f1d97d83f4937f669a53e1f68a80237"
+    },
+    {
+      "path": "maven/androidx/emoji2/emoji2-views-helper/1.3.0/emoji2-views-helper-1.3.0.pom",
+      "file": "emoji2-views-helper-1.3.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3230,
+      "sha256": "2673b0f5859d4361a4e9a30457852a6745d0c3c85b5e0412070483f3963ef526"
+    },
+    {
+      "path": "maven/androidx/exifinterface/exifinterface/1.3.7/exifinterface-1.3.7.pom",
+      "file": "exifinterface-1.3.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1763,
+      "sha256": "37dbc6b87a2409cea5588d58c8f3acab9ea82cc688ee57a201a210450ff30e0e"
+    },
+    {
+      "path": "maven/androidx/fragment/fragment/1.5.4/fragment-1.5.4.pom",
+      "file": "fragment-1.5.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4234,
+      "sha256": "f8ca1877c66e642c554907e1ce5a493a897ca29270cb19e2bb6d424ba43b6c98"
+    },
+    {
+      "path": "maven/androidx/fragment/fragment/1.6.2/fragment-1.6.2.pom",
+      "file": "fragment-1.6.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5258,
+      "sha256": "4ae4177623da16c641d7555da92a547f40f7660186ce86469931a794283139d4"
+    },
+    {
+      "path": "maven/androidx/fragment/fragment-ktx/1.6.2/fragment-ktx-1.6.2.pom",
+      "file": "fragment-ktx-1.6.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3796,
+      "sha256": "c2821a29d35a219226ad39c1761d4508917af04c00ec43e15ed4511810174bd4"
+    },
+    {
+      "path": "maven/androidx/interpolator/interpolator/1.0.0/interpolator-1.0.0.aar",
+      "file": "interpolator-1.0.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 7669,
+      "sha256": "33193135a64fe21fa2c35eec6688f1a76e512606c0fc83dc1b689e37add7732a"
+    },
+    {
+      "path": "maven/androidx/interpolator/interpolator/1.0.0/interpolator-1.0.0.pom",
+      "file": "interpolator-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1608,
+      "sha256": "0ddc07cc39699f48ecd9ec894b5830c0f09e22e82959294edf37217224c88b7b"
+    },
+    {
+      "path": "maven/androidx/legacy/legacy-support-core-utils/1.0.0/legacy-support-core-utils-1.0.0.pom",
+      "file": "legacy-support-core-utils-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2633,
+      "sha256": "8fd093008b3ee7c06e52c78da2af980a7b47b69b967fa91dad7af466f7a00a38"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-common/2.6.1/lifecycle-common-2.6.1.pom",
+      "file": "lifecycle-common-2.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6581,
+      "sha256": "3e66830d59fae52e1030b4be724b1e577ac814d27335fdf81a71283dc0829f1a"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-common/2.7.0/lifecycle-common-2.7.0.jar",
+      "file": "lifecycle-common-2.7.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 56617,
+      "sha256": "533ded8ee0645a18f6653da53fe1ec5a15430e7f36a737d45e410531f30f3318"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-common/2.7.0/lifecycle-common-2.7.0.pom",
+      "file": "lifecycle-common-2.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5939,
+      "sha256": "8a7c2448917f84fa6793dfe8563b49c96562d6e86eed19c642ef300d5cd16bc0"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-common/2.8.7/lifecycle-common-2.8.7.pom",
+      "file": "lifecycle-common-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5784,
+      "sha256": "f55cff4af288525d425c4678ddb36ba864591f5f0eda1b9220567c36c8513b49"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-common-java8/2.7.0/lifecycle-common-java8-2.7.0.jar",
+      "file": "lifecycle-common-java8-2.7.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 261,
+      "sha256": "c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-common-java8/2.7.0/lifecycle-common-java8-2.7.0.pom",
+      "file": "lifecycle-common-java8-2.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5246,
+      "sha256": "c29de269fca03230d0fb5ebf9c9560950b9f9bcd540ed7fcf85c08beca1afddb"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-common-jvm/2.8.7/lifecycle-common-jvm-2.8.7.pom",
+      "file": "lifecycle-common-jvm-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5418,
+      "sha256": "8f0007d670749b2c70c226d75fe3837c6435e1b40036f1eb829078e90461a7e0"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-livedata/2.8.7/lifecycle-livedata-2.8.7.pom",
+      "file": "lifecycle-livedata-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6091,
+      "sha256": "d324cb785134d419757709118f86e2a88f3cc0b222bd8c23495ddbcb7a800cac"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-livedata-core/2.7.0/lifecycle-livedata-core-2.7.0.aar",
+      "file": "lifecycle-livedata-core-2.7.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 11311,
+      "sha256": "af8e11b87e030d6e3107ed39adcf01fa10d6259eb15c43cba6e7b4e3ffaedf27"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-livedata-core/2.7.0/lifecycle-livedata-core-2.7.0.pom",
+      "file": "lifecycle-livedata-core-2.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5651,
+      "sha256": "d8e8a0ccedc798db560c637df432159cb05ec3ad18f9b8f6648f59bd4580acd6"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-livedata-core/2.8.7/lifecycle-livedata-core-2.8.7.pom",
+      "file": "lifecycle-livedata-core-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5651,
+      "sha256": "e5e30bd3c0adbb4246b4feaf5d38e0b3eab6e495b126ee94497f7490ca35156a"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-livedata-core-ktx/2.6.1/lifecycle-livedata-core-ktx-2.6.1.pom",
+      "file": "lifecycle-livedata-core-ktx-2.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6147,
+      "sha256": "cca243ec55d91c2e5840e0c2e375a653f8eb47b99c462caa3eb2ec98910edeb5"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-livedata-core-ktx/2.8.7/lifecycle-livedata-core-ktx-2.8.7.pom",
+      "file": "lifecycle-livedata-core-ktx-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5316,
+      "sha256": "2fe09451b2f9baa68d05c0a549eafdbab4a1e4febd3efa474ab6875d8e6b271c"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-process/2.4.1/lifecycle-process-2.4.1.pom",
+      "file": "lifecycle-process-2.4.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2172,
+      "sha256": "da7e2e10cae7d7625a0ae454017a125749e1791a139c2d777de91add89410af5"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-process/2.6.1/lifecycle-process-2.6.1.pom",
+      "file": "lifecycle-process-2.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6503,
+      "sha256": "411fc9b9021675a9d2bd2d5a954852011d8a317263b6e339946449a6015d3a86"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-process/2.7.0/lifecycle-process-2.7.0.aar",
+      "file": "lifecycle-process-2.7.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 16079,
+      "sha256": "6fb33d9473a4933da9d98a0b12b606127e80681bd9b90309ccd2c2230863b939"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-process/2.7.0/lifecycle-process-2.7.0.pom",
+      "file": "lifecycle-process-2.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5664,
+      "sha256": "7b07a80cb709396b69b071ea1a9177846ed699b4b44bebb1f9bad8bbbf21a23d"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-process/2.8.7/lifecycle-process-2.8.7.pom",
+      "file": "lifecycle-process-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5641,
+      "sha256": "81ba3ae9ffe2594bf21a35e181cb53ce7b396f357f7c3cbffbe8fdd3a2330339"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-runtime/2.3.1/lifecycle-runtime-2.3.1.pom",
+      "file": "lifecycle-runtime-2.3.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2326,
+      "sha256": "b4442a84fc397edb2e908a1fdf713c6ae7d3a87641a09ee13d10ec8ee10b331f"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-runtime/2.6.1/lifecycle-runtime-2.6.1.pom",
+      "file": "lifecycle-runtime-2.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6877,
+      "sha256": "41e71d003d437f169d4e8ada59cb1982f1b47b7d25c23010b8fc81d528a740d5"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-runtime/2.6.2/lifecycle-runtime-2.6.2.pom",
+      "file": "lifecycle-runtime-2.6.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6877,
+      "sha256": "8175255546e2a5f510865f84ace680660954730240b1905d9175b4345beda977"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-runtime/2.7.0/lifecycle-runtime-2.7.0.aar",
+      "file": "lifecycle-runtime-2.7.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 21940,
+      "sha256": "81c6fb1dbb6a3cd7dc827d7b08e1c8142ed3a400a3422441108480e22f8937c4"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-runtime/2.7.0/lifecycle-runtime-2.7.0.pom",
+      "file": "lifecycle-runtime-2.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6038,
+      "sha256": "fec5849eef5069ae19f0c6270d76421485f461f1025c90277b05ddd713c7e365"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-runtime/2.8.7/lifecycle-runtime-2.8.7.pom",
+      "file": "lifecycle-runtime-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5834,
+      "sha256": "61e1069e9938a414d6bf83a6c088c8a4368a27ab238e62efb8de44e9d6ea31fa"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-runtime-desktop/2.8.7/lifecycle-runtime-desktop-2.8.7.pom",
+      "file": "lifecycle-runtime-desktop-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5598,
+      "sha256": "cefaa8999f7ab0f4e44a69be9422bb2f124f06a62666343ebaeb377e308b970e"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-runtime-ktx/2.7.0/lifecycle-runtime-ktx-2.7.0.aar",
+      "file": "lifecycle-runtime-ktx-2.7.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 60544,
+      "sha256": "ef7033b15db27569771c3c0aeb6f92392b5654216195fe74136ea3e108912ad4"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-runtime-ktx/2.7.0/lifecycle-runtime-ktx-2.7.0.pom",
+      "file": "lifecycle-runtime-ktx-2.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5684,
+      "sha256": "a3c506eb9cd17e53729e45008a8af51b5e557b9b5c3c37fbb66715b4c181db08"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-runtime-ktx/2.8.7/lifecycle-runtime-ktx-2.8.7.pom",
+      "file": "lifecycle-runtime-ktx-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5684,
+      "sha256": "b0e365ba9a405e4da98b9f0508b991cd76f4d5a68229084724c5050e279dfc12"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-service/2.8.7/lifecycle-service-2.8.7.pom",
+      "file": "lifecycle-service-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5252,
+      "sha256": "cb32a42e2b15ddd89dd8ba36eb3776f4a356fe89303a021c0dcf472e1fe54d50"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel/2.6.1/lifecycle-viewmodel-2.6.1.pom",
+      "file": "lifecycle-viewmodel-2.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6087,
+      "sha256": "dc2e8e65db53d21659a27ed93b966dee336c1c2e8e872861677389a99b8b9134"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel/2.7.0/lifecycle-viewmodel-2.7.0.aar",
+      "file": "lifecycle-viewmodel-2.7.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 39819,
+      "sha256": "4e1d92e289920cd7b50e3671b9191bd413407349cda6f602b0285464f41c1c82"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel/2.7.0/lifecycle-viewmodel-2.7.0.pom",
+      "file": "lifecycle-viewmodel-2.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5248,
+      "sha256": "700f289173adcd0c6144da0c692c4e40b0a83af5a1392c544da982f4aabbd48e"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel/2.8.7/lifecycle-viewmodel-2.8.7.pom",
+      "file": "lifecycle-viewmodel-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5666,
+      "sha256": "ee1dfb183b53aa6233ad52eda7a754f72d95a6db6dca2f39144a160deb4195fb"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-compose/2.8.7/lifecycle-viewmodel-compose-2.8.7.pom",
+      "file": "lifecycle-viewmodel-compose-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5880,
+      "sha256": "ee141fd1024f8593a7a9e2edec16bc139d2f8f55fefdee314b256f0562e5ab5c"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-compose-desktop/2.8.7/lifecycle-viewmodel-compose-desktop-2.8.7.pom",
+      "file": "lifecycle-viewmodel-compose-desktop-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5837,
+      "sha256": "d1dfd524545497165743d89efe7a85c03a9143402871ec14d532daf21e749a59"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-desktop/2.8.7/lifecycle-viewmodel-desktop-2.8.7.pom",
+      "file": "lifecycle-viewmodel-desktop-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5428,
+      "sha256": "a21b60477c445cd048a6626e0f68284a2a7d4c9d121010136f4ecdf05a8e6b91"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-ktx/2.6.1/lifecycle-viewmodel-ktx-2.6.1.pom",
+      "file": "lifecycle-viewmodel-ktx-2.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6353,
+      "sha256": "0f45e224260af7cd1b79e37c55f9d23dff94fd41316ed9f600253faccff4c1cf"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-ktx/2.7.0/lifecycle-viewmodel-ktx-2.7.0.aar",
+      "file": "lifecycle-viewmodel-ktx-2.7.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4208,
+      "sha256": "b492dbfc85926471367112f6d0e5d2c9991e855c5421ab37399396cc0123e2af"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-ktx/2.7.0/lifecycle-viewmodel-ktx-2.7.0.pom",
+      "file": "lifecycle-viewmodel-ktx-2.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5514,
+      "sha256": "47efe5b29b99dfe7462c2943dc0f405875881df3d815157435a8b133a41a73ad"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-ktx/2.8.7/lifecycle-viewmodel-ktx-2.8.7.pom",
+      "file": "lifecycle-viewmodel-ktx-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5491,
+      "sha256": "9338277904cdf048d8f1d359fae5537a350c64f0de16b71ffa4e20a423c8a7c2"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.6.1/lifecycle-viewmodel-savedstate-2.6.1.pom",
+      "file": "lifecycle-viewmodel-savedstate-2.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 7139,
+      "sha256": "aa34cb8586384b8e314cfd65b1813197f32f7ba71d2529a11c071eaf02741e5b"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.7.0/lifecycle-viewmodel-savedstate-2.7.0.aar",
+      "file": "lifecycle-viewmodel-savedstate-2.7.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 39363,
+      "sha256": "57c578862e219e360c6957ff0bca6f169707b1e5582d4fa593e284f7f63e33f6"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.7.0/lifecycle-viewmodel-savedstate-2.7.0.pom",
+      "file": "lifecycle-viewmodel-savedstate-2.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6300,
+      "sha256": "df0107a734b53080a2847bfabbf8e127958b765f6d5a0d5e028281af3964623f"
+    },
+    {
+      "path": "maven/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.8.7/lifecycle-viewmodel-savedstate-2.8.7.pom",
+      "file": "lifecycle-viewmodel-savedstate-2.8.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6254,
+      "sha256": "9b91c558fc31cd9a4181a410ddb9368359cb02362a50af64a1a30a12c3d5c1a9"
+    },
+    {
+      "path": "maven/androidx/loader/loader/1.0.0/loader-1.0.0.pom",
+      "file": "loader-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2207,
+      "sha256": "c978d550808b47434aa49a63164110a50b55b0bcc6160a93a2e37d5110df8c5e"
+    },
+    {
+      "path": "maven/androidx/localbroadcastmanager/localbroadcastmanager/1.0.0/localbroadcastmanager-1.0.0.pom",
+      "file": "localbroadcastmanager-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1636,
+      "sha256": "a000041f5a1f79283c5175e1bb60cf3683780f401c6a9d34fbe9751253fa6ff9"
+    },
+    {
+      "path": "maven/androidx/multidex/multidex/2.0.1/multidex-2.0.1.pom",
+      "file": "multidex-2.0.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1078,
+      "sha256": "0f10b63cfd5292d16678077bdb78363447b832801936c401fc26e68293f2106f"
+    },
+    {
+      "path": "maven/androidx/navigation/navigation-common/2.7.7/navigation-common-2.7.7.pom",
+      "file": "navigation-common-2.7.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5967,
+      "sha256": "84454e16e3780e009015c7d500f79e7239514e242a40a777de140a83c50e6d1c"
+    },
+    {
+      "path": "maven/androidx/navigation/navigation-common-ktx/2.7.7/navigation-common-ktx-2.7.7.pom",
+      "file": "navigation-common-ktx-2.7.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4182,
+      "sha256": "0cfe12fe57cfb3b7748529c934072e27a2348a4778b9f6cd4a655b44b2edb16a"
+    },
+    {
+      "path": "maven/androidx/navigation/navigation-compose/2.7.7/navigation-compose-2.7.7.pom",
+      "file": "navigation-compose-2.7.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5729,
+      "sha256": "d4e7fd114f7049abe47c7be8835239f88aa1b80b66c0f4d956e2c431c9c2e7b1"
+    },
+    {
+      "path": "maven/androidx/navigation/navigation-runtime/2.7.7/navigation-runtime-2.7.7.pom",
+      "file": "navigation-runtime-2.7.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5386,
+      "sha256": "8252d09177f94a4010f48f699004f92ecbe2f031f4d6751946553a356851cb7e"
+    },
+    {
+      "path": "maven/androidx/navigation/navigation-runtime-ktx/2.7.7/navigation-runtime-ktx-2.7.7.pom",
+      "file": "navigation-runtime-ktx-2.7.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4403,
+      "sha256": "18f3e79872ef422b8c4cc54e2d5890aaaf7e6aae4a60da64b175b9f4abba8cf4"
+    },
+    {
+      "path": "maven/androidx/preference/preference/1.2.1/preference-1.2.1.pom",
+      "file": "preference-1.2.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3151,
+      "sha256": "0157b052e8433a6bab5df7ffe4fbf01bd10a55f18f111b37faf7dfafe14c7923"
+    },
+    {
+      "path": "maven/androidx/preference/preference-ktx/1.2.1/preference-ktx-1.2.1.pom",
+      "file": "preference-ktx-1.2.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2370,
+      "sha256": "331b95647f7c1e5002c5a3dd997150828c6d60f9158690a7900fc5c85d31c305"
+    },
+    {
+      "path": "maven/androidx/print/print/1.0.0/print-1.0.0.pom",
+      "file": "print-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1586,
+      "sha256": "62482c0594841bee24bb996abb6cb7b320a6a3b77dca9f0a0ba4fe3be5530aa7"
+    },
+    {
+      "path": "maven/androidx/profileinstaller/profileinstaller/1.3.0/profileinstaller-1.3.0.aar",
+      "file": "profileinstaller-1.3.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 47529,
+      "sha256": "34e8b2bfc74e23c1525e3da903ae449b7f1b440aef45e18159ee470e91997f48"
+    },
+    {
+      "path": "maven/androidx/profileinstaller/profileinstaller/1.3.0/profileinstaller-1.3.0.pom",
+      "file": "profileinstaller-1.3.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2418,
+      "sha256": "12cbc01c8a5ae4b412caf3c5a0662ccd28002dedcff1dbe6c2ab3665be9f758c"
+    },
+    {
+      "path": "maven/androidx/profileinstaller/profileinstaller/1.3.1/profileinstaller-1.3.1.pom",
+      "file": "profileinstaller-1.3.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2418,
+      "sha256": "08263eb70a814a7cb26d11d3a83825f84c29f3e4b59f9134724e0e02e2bbd768"
+    },
+    {
+      "path": "maven/androidx/profileinstaller/profileinstaller/1.4.0/profileinstaller-1.4.0.pom",
+      "file": "profileinstaller-1.4.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2477,
+      "sha256": "d5fe39981a3b4b7c39585130da0bfc93835054c834a438d3e63e065e5f78be55"
+    },
+    {
+      "path": "maven/androidx/recyclerview/recyclerview/1.3.2/recyclerview-1.3.2.pom",
+      "file": "recyclerview-1.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2820,
+      "sha256": "e1af48bb6a8becefa0e0e00f97fd0dac4763e55bb0a727cbc1c900a36ff7b7e7"
+    },
+    {
+      "path": "maven/androidx/resourceinspection/resourceinspection-annotation/1.0.1/resourceinspection-annotation-1.0.1.pom",
+      "file": "resourceinspection-annotation-1.0.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1808,
+      "sha256": "b8eb4938ed95d7fcdaa2712ebca363e46a0f9228b8be7f23154def56846815dc"
+    },
+    {
+      "path": "maven/androidx/room/room-common/2.6.1/room-common-2.6.1.pom",
+      "file": "room-common-2.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4406,
+      "sha256": "85abfe64d7dd44d1c4510a56c7e9cc2f7b0363d32b8a30060b2ac23529c3c8a3"
+    },
+    {
+      "path": "maven/androidx/room/room-ktx/2.6.1/room-ktx-2.6.1.pom",
+      "file": "room-ktx-2.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4852,
+      "sha256": "6017515ea6b0a4a9f50ebeee1e495e4c3492de69e9b49ea48e6a1234aa1e3945"
+    },
+    {
+      "path": "maven/androidx/room/room-runtime/2.6.1/room-runtime-2.6.1.pom",
+      "file": "room-runtime-2.6.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5075,
+      "sha256": "0e4150733d903468943f17dd9ceb4e828b26312966e2e13547a0e3aacd04299e"
+    },
+    {
+      "path": "maven/androidx/savedstate/savedstate/1.2.1/savedstate-1.2.1.aar",
+      "file": "savedstate-1.2.1.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 20217,
+      "sha256": "21a7d4bcf6bdb94ad7b9283801529300b4fbb8808ca4f191e0cdce6fd8e4705a"
+    },
+    {
+      "path": "maven/androidx/savedstate/savedstate/1.2.1/savedstate-1.2.1.pom",
+      "file": "savedstate-1.2.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2549,
+      "sha256": "0d33bc285df1e12f22780f1624a6f0b38ea2a6181b0955ec6641caf620c50cbf"
+    },
+    {
+      "path": "maven/androidx/savedstate/savedstate-ktx/1.2.1/savedstate-ktx-1.2.1.aar",
+      "file": "savedstate-ktx-1.2.1.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3375,
+      "sha256": "8553f87e7136c24ec5243560f48f1c32cba56daa77722f89589a5cafcb8f7894"
+    },
+    {
+      "path": "maven/androidx/savedstate/savedstate-ktx/1.2.1/savedstate-ktx-1.2.1.pom",
+      "file": "savedstate-ktx-1.2.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2236,
+      "sha256": "d09553211f6703b19aefd608d6007c77132d27a281556a8e689d92764ec27d3b"
+    },
+    {
+      "path": "maven/androidx/slidingpanelayout/slidingpanelayout/1.2.0/slidingpanelayout-1.2.0.pom",
+      "file": "slidingpanelayout-1.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2730,
+      "sha256": "283f5eaa6becd4842c65176b6c9de96bb284250fb9fbd78b4717fac1ac5357ef"
+    },
+    {
+      "path": "maven/androidx/sqlite/sqlite/2.4.0/sqlite-2.4.0.pom",
+      "file": "sqlite-2.4.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2301,
+      "sha256": "18ee9e9f4eeda1796a87bdf3d95b54f2f38d93db35109e9ae48433d3646092d3"
+    },
+    {
+      "path": "maven/androidx/sqlite/sqlite-framework/2.4.0/sqlite-framework-2.4.0.pom",
+      "file": "sqlite-framework-2.4.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2582,
+      "sha256": "9b9b044d25648471793d99a0f47b0cebf7c6864f9bcd72996bcce804ff8aa7f4"
+    },
+    {
+      "path": "maven/androidx/startup/startup-runtime/1.0.0/startup-runtime-1.0.0.pom",
+      "file": "startup-runtime-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1948,
+      "sha256": "190b654251f110452f67f6a13d766e8fee0811f07e6f0b0f77d58906226acba8"
+    },
+    {
+      "path": "maven/androidx/startup/startup-runtime/1.1.1/startup-runtime-1.1.1.aar",
+      "file": "startup-runtime-1.1.1.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 19371,
+      "sha256": "e0a6329a371262fe4c450372b70fdaf33b769ef6917094723787cfce896b1dd3"
+    },
+    {
+      "path": "maven/androidx/startup/startup-runtime/1.1.1/startup-runtime-1.1.1.pom",
+      "file": "startup-runtime-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1949,
+      "sha256": "f4114b5c6859bb1bc3caf281cb6d6f25998fa7f7292c64ceaea74a93210e746b"
+    },
+    {
+      "path": "maven/androidx/tracing/tracing/1.0.0/tracing-1.0.0.aar",
+      "file": "tracing-1.0.0.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4444,
+      "sha256": "07b8b6139665b884a162eccf97891ca50f7f56831233bf25168ae04f7b568612"
+    },
+    {
+      "path": "maven/androidx/tracing/tracing/1.0.0/tracing-1.0.0.pom",
+      "file": "tracing-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1717,
+      "sha256": "cd0299a90d4720d78f1cfb5ff7505f4dbc1a70d05fe23fd9f4d4b77ea59ca05e"
+    },
+    {
+      "path": "maven/androidx/transition/transition/1.5.0/transition-1.5.0.pom",
+      "file": "transition-1.5.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2674,
+      "sha256": "db6c7497f0f094ff2eecfb329e1700658f0d6c56fb088482f7e9b774de9ad53f"
+    },
+    {
+      "path": "maven/androidx/vectordrawable/vectordrawable/1.1.0/vectordrawable-1.1.0.pom",
+      "file": "vectordrawable-1.1.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1726,
+      "sha256": "5b0e2d5b2179e54804785cbc21ce5f473b5e1ddd55a57da482e94dcd39492bb2"
+    },
+    {
+      "path": "maven/androidx/vectordrawable/vectordrawable-animated/1.1.0/vectordrawable-animated-1.1.0.pom",
+      "file": "vectordrawable-animated-1.1.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1798,
+      "sha256": "276a20116b705fb75b9003ee9496c56f6fd3b32375fb232472811eba60a040bd"
+    },
+    {
+      "path": "maven/androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.aar",
+      "file": "versionedparcelable-1.1.1.aar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 31061,
+      "sha256": "57e8d93260d18d5b9007c9eed3c64ad159de90c8609ebfc74a347cbd514535a4"
+    },
+    {
+      "path": "maven/androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.pom",
+      "file": "versionedparcelable-1.1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1643,
+      "sha256": "5f51e65873ca612de3838fa90d2ee95b8d040efd31b9c390a19bf94d615cdb2f"
+    },
+    {
+      "path": "maven/androidx/viewpager/viewpager/1.0.0/viewpager-1.0.0.pom",
+      "file": "viewpager-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1997,
+      "sha256": "1f72f836339d03c6eb013f65075e76ca87075a577578eb4f95f74a3a5d253128"
+    },
+    {
+      "path": "maven/androidx/viewpager2/viewpager2/1.0.0/viewpager2-1.0.0.pom",
+      "file": "viewpager2-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2120,
+      "sha256": "4063bca7fe94fe65c98f4168f97ae10e02da0248598ad3ac21c432c7f608a17a"
+    },
+    {
+      "path": "maven/androidx/viewpager2/viewpager2/1.1.0-beta02/viewpager2-1.1.0-beta02.pom",
+      "file": "viewpager2-1.1.0-beta02.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2754,
+      "sha256": "1c2485aab537e5e9cc6fbeb289f0422c0ba89b44a78d5ebcf2cdc27c51f0f503"
+    },
+    {
+      "path": "maven/androidx/webkit/webkit/1.11.0/webkit-1.11.0.pom",
+      "file": "webkit-1.11.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2143,
+      "sha256": "a17ebfcd2def171012bdab6903a76419926f98791dd61c2b38f0a8f72d61b84d"
+    },
+    {
+      "path": "maven/androidx/window/window/1.0.0/window-1.0.0.pom",
+      "file": "window-1.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2575,
+      "sha256": "377fee39dcf1aefa6b2caeecb3c9e33079010fd45dc070dbcba57d54c5081f8a"
+    },
+    {
+      "path": "maven/androidx/work/work-runtime/2.9.0/work-runtime-2.9.0.pom",
+      "file": "work-runtime-2.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4706,
+      "sha256": "cd43d8875dc1fbfe1177d175142202e7fb4bc99025d254fb74a6bad8f2f5b053"
+    },
+    {
+      "path": "maven/androidx/work/work-runtime-ktx/2.9.0/work-runtime-ktx-2.9.0.pom",
+      "file": "work-runtime-ktx-2.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2906,
+      "sha256": "ed97da6155bad5ac742b0e02a52909e52369bc2cf36a7b39a01050368960838e"
+    },
+    {
+      "path": "maven/com/android/application/com.android.application.gradle.plugin/8.2.0/com.android.application.gradle.plugin-8.2.0.pom",
+      "file": "com.android.application.gradle.plugin-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1328,
+      "sha256": "2477e5202e8f2b85a79bf78a5bbe53203a9d0412ac57b911884be03b2654e083"
+    },
+    {
+      "path": "maven/com/android/databinding/baseLibrary/8.2.0/baseLibrary-8.2.0.pom",
+      "file": "baseLibrary-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 923,
+      "sha256": "61d7571fcf2e9c91d0a4bd69accd574d7929c6afd0d5ccc33317df4ee0c2dd0c"
+    },
+    {
+      "path": "maven/com/android/signflinger/8.2.0/signflinger-8.2.0.pom",
+      "file": "signflinger-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1437,
+      "sha256": "216c19d3f063158a97b902a33dd18b77f61e214c692c02550b93632bbf2dfe00"
+    },
+    {
+      "path": "maven/com/android/tools/analytics-library/crash/31.2.0/crash-31.2.0.pom",
+      "file": "crash-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1871,
+      "sha256": "4ab6b64775606380ec21c68a7b753735ab2994fac730c0922075d41077bbeb87"
+    },
+    {
+      "path": "maven/com/android/tools/analytics-library/protos/31.2.0/protos-31.2.0.pom",
+      "file": "protos-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1139,
+      "sha256": "b90e8a28165d1fcaa37256261fa6ffe0a837cb35c2331fec1b640627f88de609"
+    },
+    {
+      "path": "maven/com/android/tools/analytics-library/shared/31.2.0/shared-31.2.0.pom",
+      "file": "shared-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2232,
+      "sha256": "7ed0cd1cc919ddb660684e18ae3b9bce77b283ee3a2711ebf298b8226375ad90"
+    },
+    {
+      "path": "maven/com/android/tools/analytics-library/tracker/31.2.0/tracker-31.2.0.pom",
+      "file": "tracker-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2243,
+      "sha256": "739ae96c2170cdc1d3d9abadc5030f7508c5b78fdb8de76c4b685b02b08a3451"
+    },
+    {
+      "path": "maven/com/android/tools/annotations/31.2.0/annotations-31.2.0.pom",
+      "file": "annotations-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 822,
+      "sha256": "b4294053beff69cbe9bc5fb484fa09e2b6700e855b17889c2d372981d9cdc212"
+    },
+    {
+      "path": "maven/com/android/tools/build/aapt2/8.2.0-10154469/aapt2-8.2.0-10154469.pom",
+      "file": "aapt2-8.2.0-10154469.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1096,
+      "sha256": "ed03f3e1057450d81a7920edac190be9cde2c75be361fc287a7180cc650210f8"
+    },
+    {
+      "path": "maven/com/android/tools/build/aapt2-proto/8.2.0-10154469/aapt2-proto-8.2.0-10154469.pom",
+      "file": "aapt2-proto-8.2.0-10154469.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1685,
+      "sha256": "8015f6ba154b9f4514d5dd43da358eb2c3f1c5fb4398ff1edf8255ac813ed494"
+    },
+    {
+      "path": "maven/com/android/tools/build/aaptcompiler/8.2.0/aaptcompiler-8.2.0.pom",
+      "file": "aaptcompiler-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2612,
+      "sha256": "1b4a7d3608cf2323e75cce152882fb7a735e318dbe06c9b06ff5cd0f61f6ea5e"
+    },
+    {
+      "path": "maven/com/android/tools/build/apksig/8.2.0/apksig-8.2.0.pom",
+      "file": "apksig-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 932,
+      "sha256": "c0e5b20360c3492d7e8dd79e690ec00f4c346e6cb389c04763cd3f6b5c1f1b9c"
+    },
+    {
+      "path": "maven/com/android/tools/build/apkzlib/8.2.0/apkzlib-8.2.0.pom",
+      "file": "apkzlib-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1845,
+      "sha256": "38420c17e57c47f6a2d16e088ada3a976e990a9d5559d5903762697575e33108"
+    },
+    {
+      "path": "maven/com/android/tools/build/builder/8.2.0/builder-8.2.0.pom",
+      "file": "builder-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5310,
+      "sha256": "749638b22c7d83167d05d0c4c440bcc05df7bc445fa8e2e57f417fa6ebcee418"
+    },
+    {
+      "path": "maven/com/android/tools/build/builder-model/8.2.0/builder-model-8.2.0.pom",
+      "file": "builder-model-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1844,
+      "sha256": "c392c571b30963b67d25ad5c31fd6c9b7c8f4ebb06fc324cb6e48fbf360697e6"
+    },
+    {
+      "path": "maven/com/android/tools/build/builder-test-api/8.2.0/builder-test-api-8.2.0.pom",
+      "file": "builder-test-api-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2221,
+      "sha256": "aa993b4ad5ec88a993fce18cd2646f629030f897023642684f760634256dc6cb"
+    },
+    {
+      "path": "maven/com/android/tools/build/bundletool/1.15.2/bundletool-1.15.2.pom",
+      "file": "bundletool-1.15.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2673,
+      "sha256": "2c8ce004926ebd9f67a291c0ce1f01132bf5fcaa7eb093ca2881572d053c0c24"
+    },
+    {
+      "path": "maven/com/android/tools/build/gradle/8.2.0/gradle-8.2.0.pom",
+      "file": "gradle-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 11789,
+      "sha256": "cc34a4391767232853a0799f9c0afbcd72e5226134fb26e50bf228456e4db0ad"
+    },
+    {
+      "path": "maven/com/android/tools/build/gradle-api/8.2.0/gradle-api-8.2.0.pom",
+      "file": "gradle-api-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2199,
+      "sha256": "ec20077517f643e8026a01ebdca86932d01a24cd2055ccf643e67bea8e0ba13a"
+    },
+    {
+      "path": "maven/com/android/tools/build/gradle-settings-api/8.2.0/gradle-settings-api-8.2.0.pom",
+      "file": "gradle-settings-api-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1694,
+      "sha256": "ec2cbbdf30dcec10457874658696b2e418e87874f93f32040f04b32e1c7234e7"
+    },
+    {
+      "path": "maven/com/android/tools/build/jetifier/jetifier-core/1.0.0-beta10/jetifier-core-1.0.0-beta10.pom",
+      "file": "jetifier-core-1.0.0-beta10.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1943,
+      "sha256": "5c9d42e6b7e35d4d8d02e0a322cf26693b3ec3642b107c8f0be5a721d45a0c6d"
+    },
+    {
+      "path": "maven/com/android/tools/build/jetifier/jetifier-processor/1.0.0-beta10/jetifier-processor-1.0.0-beta10.pom",
+      "file": "jetifier-processor-1.0.0-beta10.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2666,
+      "sha256": "33b17f396989404a49174748569bc8edf4e39a62a42a35ce93dca5c0e4ba0842"
+    },
+    {
+      "path": "maven/com/android/tools/build/manifest-merger/31.2.0/manifest-merger-31.2.0.pom",
+      "file": "manifest-merger-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2555,
+      "sha256": "83c72963641c3dfb1e49f464418d002b29edebed4bc2b6a0127ea6754af2102e"
+    },
+    {
+      "path": "maven/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.pom",
+      "file": "transform-api-2.0.0-deprecated-use-gradle-api.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1108,
+      "sha256": "7c62f3856e8abca1d79257925f26c12668693f5d95904056bbac88605cfd8575"
+    },
+    {
+      "path": "maven/com/android/tools/common/31.2.0/common-31.2.0.pom",
+      "file": "common-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1661,
+      "sha256": "8067d47e5402ef05e0ae224a1ad040dd981db0f687a4562f8c66b154ec53d027"
+    },
+    {
+      "path": "maven/com/android/tools/ddms/ddmlib/31.2.0/ddmlib-31.2.0.pom",
+      "file": "ddmlib-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1635,
+      "sha256": "7c7d3db4907e558d74bc5f1b0129d7751d3fdbce88d0910acdb7df39896b7740"
+    },
+    {
+      "path": "maven/com/android/tools/dvlib/31.2.0/dvlib-31.2.0.pom",
+      "file": "dvlib-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1110,
+      "sha256": "b3c01c7ffcdda9177667abdb816d20c8a64bc89017ec0f56b00df589602b862d"
+    },
+    {
+      "path": "maven/com/android/tools/layoutlib/layoutlib-api/31.2.0/layoutlib-api-31.2.0.pom",
+      "file": "layoutlib-api-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1668,
+      "sha256": "5eea07c622e230470552d7519defe2ff40e0ca1fa2df129430972b35986a9da7"
+    },
+    {
+      "path": "maven/com/android/tools/lint/lint-model/31.2.0/lint-model-31.2.0.pom",
+      "file": "lint-model-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1825,
+      "sha256": "621797f191623bdfbad096697f9ea652e4cbe67ce034aabc7cd36be728d44ef1"
+    },
+    {
+      "path": "maven/com/android/tools/lint/lint-typedef-remover/31.2.0/lint-typedef-remover-31.2.0.pom",
+      "file": "lint-typedef-remover-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1489,
+      "sha256": "aa89d5ea535e248090f02e084a1b0fa30c4ba5867bf22c0adce69365f9e6a9bc"
+    },
+    {
+      "path": "maven/com/android/tools/repository/31.2.0/repository-31.2.0.pom",
+      "file": "repository-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2235,
+      "sha256": "af76bdf2cfad5ed3bab6f0d1eb93b27cdac15891a795e74bed1a2115501e9916"
+    },
+    {
+      "path": "maven/com/android/tools/sdk-common/31.2.0/sdk-common-31.2.0.pom",
+      "file": "sdk-common-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4233,
+      "sha256": "cddea85e10698606499bdf7a40ce90876167f836f524f8d2f00591e936ff2136"
+    },
+    {
+      "path": "maven/com/android/tools/sdklib/31.2.0/sdklib-31.2.0.pom",
+      "file": "sdklib-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2571,
+      "sha256": "9eb4f32bc807be47ce913ae37260b0eee0c6302c77cc2ee50996de7d15a2e787"
+    },
+    {
+      "path": "maven/com/android/tools/utp/android-device-provider-ddmlib-proto/31.2.0/android-device-provider-ddmlib-proto-31.2.0.pom",
+      "file": "android-device-provider-ddmlib-proto-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1210,
+      "sha256": "3dc1fde52ee6886c4714f777625e24c8eeb8184292c7c942d094933cfeac3e13"
+    },
+    {
+      "path": "maven/com/android/tools/utp/android-device-provider-gradle-proto/31.2.0/android-device-provider-gradle-proto-31.2.0.pom",
+      "file": "android-device-provider-gradle-proto-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1223,
+      "sha256": "5a78285f077c21865134c69d54112d3d1ecb7027628ea34a028b655958ebea28"
+    },
+    {
+      "path": "maven/com/android/tools/utp/android-test-plugin-host-additional-test-output-proto/31.2.0/android-test-plugin-host-additional-test-output-proto-31.2.0.pom",
+      "file": "android-test-plugin-host-additional-test-output-proto-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1239,
+      "sha256": "16f6f5318704219f67aaff45959b4461f1633038c319763266820c30a1a54612"
+    },
+    {
+      "path": "maven/com/android/tools/utp/android-test-plugin-host-apk-installer-proto/31.2.0/android-test-plugin-host-apk-installer-proto-31.2.0.pom",
+      "file": "android-test-plugin-host-apk-installer-proto-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1203,
+      "sha256": "8cbc9a85043eee855509b64a6daf031c26d600d703d10b5afe52635845cd9d63"
+    },
+    {
+      "path": "maven/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.2.0/android-test-plugin-host-coverage-proto-31.2.0.pom",
+      "file": "android-test-plugin-host-coverage-proto-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1206,
+      "sha256": "b97af15a3d25ed04436532a86cf5ee06179fc09d18e1b58b65ad79411eab1767"
+    },
+    {
+      "path": "maven/com/android/tools/utp/android-test-plugin-host-emulator-control-proto/31.2.0/android-test-plugin-host-emulator-control-proto-31.2.0.pom",
+      "file": "android-test-plugin-host-emulator-control-proto-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1418,
+      "sha256": "12fae09d49fd151b1cc2e2ced83eb14169d2aecd43c1ceb4b35399ea3dae5406"
+    },
+    {
+      "path": "maven/com/android/tools/utp/android-test-plugin-host-logcat-proto/31.2.0/android-test-plugin-host-logcat-proto-31.2.0.pom",
+      "file": "android-test-plugin-host-logcat-proto-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1201,
+      "sha256": "4eb2c9cd9065f94b6add15e894bcd89dce1fe1dffa53e50af5d4537ff44939bc"
+    },
+    {
+      "path": "maven/com/android/tools/utp/android-test-plugin-host-retention-proto/31.2.0/android-test-plugin-host-retention-proto-31.2.0.pom",
+      "file": "android-test-plugin-host-retention-proto-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1411,
+      "sha256": "02d3930878d154ed0b28b6888291b5a1e22dbd97e7fb63c724add3c9a72ecb37"
+    },
+    {
+      "path": "maven/com/android/tools/utp/android-test-plugin-result-listener-gradle-proto/31.2.0/android-test-plugin-result-listener-gradle-proto-31.2.0.pom",
+      "file": "android-test-plugin-result-listener-gradle-proto-31.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2445,
+      "sha256": "965b417cae2dca5da9f33470568c1568415562edd557a153d413253a4f317c77"
+    },
+    {
+      "path": "maven/com/android/zipflinger/8.2.0/zipflinger-8.2.0.pom",
+      "file": "zipflinger-8.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1110,
+      "sha256": "4e66bab2651861387af42e93561ab76004f666ead04a191a4512fc7516e7aff1"
+    },
+    {
+      "path": "maven/com/google/accompanist/accompanist-drawablepainter/0.32.0/accompanist-drawablepainter-0.32.0.pom",
+      "file": "accompanist-drawablepainter-0.32.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2148,
+      "sha256": "0d4ccb8dc432d7faecc302e2fb2c0a37435fce932a13c19694825074a365c631"
+    },
+    {
+      "path": "maven/com/google/android/annotations/4.1.1.4/annotations-4.1.1.4.pom",
+      "file": "annotations-4.1.1.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1842,
+      "sha256": "e4bb54753c36a27a0e5d70154a5034fedd8feac4282295034bfd483d6c7aae78"
+    },
+    {
+      "path": "maven/com/google/android/material/material/1.12.0/material-1.12.0.pom",
+      "file": "material-1.12.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5475,
+      "sha256": "53693b7e8191e9707f1cc0f2788217a6c4d9de0ebcf548151af69ffa7e12b1d4"
+    },
+    {
+      "path": "maven/com/google/api/grpc/proto-google-common-protos/2.0.1/proto-google-common-protos-2.0.1.pom",
+      "file": "proto-google-common-protos-2.0.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2171,
+      "sha256": "8b62bfd85d693ebcffd828232af7424f34fd212c5e28e5ed99b0dc5d2bc7d4f5"
+    },
+    {
+      "path": "maven/com/google/auto/auto-parent/6/auto-parent-6.pom",
+      "file": "auto-parent-6.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6307,
+      "sha256": "05f740c6648165db00cf618dd56c200c4725e358e6d54f5853e0bec15734ea0a"
+    },
+    {
+      "path": "maven/com/google/auto/value/auto-value-annotations/1.6.2/auto-value-annotations-1.6.2.pom",
+      "file": "auto-value-annotations-1.6.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2505,
+      "sha256": "1c76cd462fc96e7aa96dc70ce82f0d54063d6df16db35c9c7d9cc0d1a99d3fff"
+    },
+    {
+      "path": "maven/com/google/auto/value/auto-value-parent/1.6.2/auto-value-parent-1.6.2.pom",
+      "file": "auto-value-parent-1.6.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1689,
+      "sha256": "27b640c82179f5cff62009c0b72033d9bc60f60e9902a66802274b7fe37fc81c"
+    },
+    {
+      "path": "maven/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom",
+      "file": "jsr305-3.0.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4286,
+      "sha256": "19889dbdf1b254b2601a5ee645b8147a974644882297684c798afe5d63d78dfe"
+    },
+    {
+      "path": "maven/com/google/code/gson/gson/2.10/gson-2.10.pom",
+      "file": "gson-2.10.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 9363,
+      "sha256": "ac69d9f254260caeab3998eaad60f355599c25121e195156bfdffc8a355fc6bd"
+    },
+    {
+      "path": "maven/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar",
+      "file": "gson-2.10.1.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 283367,
+      "sha256": "4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593"
+    },
+    {
+      "path": "maven/com/google/code/gson/gson/2.10.1/gson-2.10.1.pom",
+      "file": "gson-2.10.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 9365,
+      "sha256": "d2b115634f5c085db4b9c9ffc2658e89e231fdbfbe2242121a1cd95d4d948dd7"
+    },
+    {
+      "path": "maven/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom",
+      "file": "gson-2.11.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 11821,
+      "sha256": "c0e547bea998888e6e25c5886a90e762272bc88b5275343dd2c05ded6ca2e360"
+    },
+    {
+      "path": "maven/com/google/code/gson/gson/2.8.6/gson-2.8.6.pom",
+      "file": "gson-2.8.6.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2527,
+      "sha256": "2174415a647332d30fda04bd1cfc708a3ecc84eaf7517f596188d8244e103911"
+    },
+    {
+      "path": "maven/com/google/code/gson/gson-parent/2.10/gson-parent-2.10.pom",
+      "file": "gson-parent-2.10.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 12267,
+      "sha256": "fb53ac0b06c19116ca61ac344b4dfe8a7c29cc4f81b353ce889493a5039004fb"
+    },
+    {
+      "path": "maven/com/google/code/gson/gson-parent/2.10.1/gson-parent-2.10.1.pom",
+      "file": "gson-parent-2.10.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 12522,
+      "sha256": "4248e0882426c615182385d6086c3ef3262e769957189e29306280b85482b833"
+    },
+    {
+      "path": "maven/com/google/code/gson/gson-parent/2.11.0/gson-parent-2.11.0.pom",
+      "file": "gson-parent-2.11.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 26017,
+      "sha256": "8acb1f3b72a6f026916ac0735bad9aab0293d527edb7b365327def13a9367b7a"
+    },
+    {
+      "path": "maven/com/google/code/gson/gson-parent/2.8.6/gson-parent-2.8.6.pom",
+      "file": "gson-parent-2.8.6.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4422,
+      "sha256": "3736463859ec19267295e894940ae82a8f684413031122fe35ce7cff7e30a774"
+    },
+    {
+      "path": "maven/com/google/crypto/tink/tink/1.7.0/tink-1.7.0.pom",
+      "file": "tink-1.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3336,
+      "sha256": "2aee3523715f8f2cd10b2603c8d19e561ac758310b7e2c9853946d2c5e7b4bf7"
+    },
+    {
+      "path": "maven/com/google/dagger/dagger/2.28.3/dagger-2.28.3.pom",
+      "file": "dagger-2.28.3.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2320,
+      "sha256": "265ba959a8e13c3a06133f04b539169c1018daffd4d33f53c453ab4cb386f570"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_annotations/2.10.0/error_prone_annotations-2.10.0.pom",
+      "file": "error_prone_annotations-2.10.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2112,
+      "sha256": "d680dc9f578a77a6dcd992b2c3250eb168a7214cf27f8f0cac1f06526710c0cc"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_annotations/2.11.0/error_prone_annotations-2.11.0.pom",
+      "file": "error_prone_annotations-2.11.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2163,
+      "sha256": "0261ca01f2d2e9ac2ae2ece75d42c56323b385fb294b6bc943f62ef4e92ddf08"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_annotations/2.15.0/error_prone_annotations-2.15.0.pom",
+      "file": "error_prone_annotations-2.15.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2163,
+      "sha256": "7bae617e32681ebbb289c203c905f646c2a0397598af786d961a54aaa3d2b1e6"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_annotations/2.27.0/error_prone_annotations-2.27.0.pom",
+      "file": "error_prone_annotations-2.27.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4252,
+      "sha256": "4ca5a35d61235e16549ac346d1e34551cdf0fe27e84aa57e03cbeb255ea4e5da"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_annotations/2.3.1/error_prone_annotations-2.3.1.pom",
+      "file": "error_prone_annotations-2.3.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1784,
+      "sha256": "3edce6b711ba368efe16b9b7aacb0214fbd648414cb9b965953a2e7ed89a819a"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_annotations/2.5.1/error_prone_annotations-2.5.1.pom",
+      "file": "error_prone_annotations-2.5.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2111,
+      "sha256": "983ad7fe0fa6f6f91e2d20477f5089eccc3f4d8ec6c51d6eb45583970e279d3c"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_parent/2.10.0/error_prone_parent-2.10.0.pom",
+      "file": "error_prone_parent-2.10.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 10477,
+      "sha256": "07891a87c490f900c12097bee95ec1cb6e071c8a7df810666387e0c772f089fa"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_parent/2.11.0/error_prone_parent-2.11.0.pom",
+      "file": "error_prone_parent-2.11.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 10734,
+      "sha256": "8283f0cb44c624a79d330b6fd80b8b8a715a68b3685c9a951c3de837d4540551"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_parent/2.15.0/error_prone_parent-2.15.0.pom",
+      "file": "error_prone_parent-2.15.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 11002,
+      "sha256": "11dcacd17aaac69a99405273badfdaa5f9661d60d179b8a44f503958baa55f88"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_parent/2.27.0/error_prone_parent-2.27.0.pom",
+      "file": "error_prone_parent-2.27.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 13124,
+      "sha256": "fa81829d049559df6927f9c9a6fd6bbd09f8b50e6d4736ae72c8300b6c3d7654"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_parent/2.3.1/error_prone_parent-2.3.1.pom",
+      "file": "error_prone_parent-2.3.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4952,
+      "sha256": "767525d9a81129cd081968382980336327be4162b1e2251a182911daa733c123"
+    },
+    {
+      "path": "maven/com/google/errorprone/error_prone_parent/2.5.1/error_prone_parent-2.5.1.pom",
+      "file": "error_prone_parent-2.5.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6976,
+      "sha256": "a17a7677482a3a51a45f5e08140072acd332ccb12f23899b0052d80a729c2e52"
+    },
+    {
+      "path": "maven/com/google/flatbuffers/flatbuffers-java/1.12.0/flatbuffers-java-1.12.0.pom",
+      "file": "flatbuffers-java-1.12.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4568,
+      "sha256": "cb226baf546260770f21e8152a6aa88ba15230d739f750df480f2a668d43e0eb"
+    },
+    {
+      "path": "maven/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.pom",
+      "file": "failureaccess-1.0.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2413,
+      "sha256": "e96042ce78fecba0da2be964522947c87b40a291b5fd3cd672a434924103c4b9"
+    },
+    {
+      "path": "maven/com/google/guava/guava/31.1-jre/guava-31.1-jre.pom",
+      "file": "guava-31.1-jre.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 10981,
+      "sha256": "9193d07bf4f660108d7358e58b27d21b44e34e80d6734e98e21916376f270de2"
+    },
+    {
+      "path": "maven/com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom",
+      "file": "guava-parent-26.0-android.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 10180,
+      "sha256": "f8698ab46ca996ce889c1afc8ca4f25eb8ac6b034dc898d4583742360016cc04"
+    },
+    {
+      "path": "maven/com/google/guava/guava-parent/31.1-jre/guava-parent-31.1-jre.pom",
+      "file": "guava-parent-31.1-jre.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 14736,
+      "sha256": "4439626783b44ad25ef05ff07621dd4bb796cc4eb4f2966a4a461fea4130e0fc"
+    },
+    {
+      "path": "maven/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.jar",
+      "file": "listenablefuture-1.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3149,
+      "sha256": "e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069"
+    },
+    {
+      "path": "maven/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.pom",
+      "file": "listenablefuture-1.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2226,
+      "sha256": "53873caf26bc1ed8a567ea6c939ab2aaa3f47a5e32d5cade95ddf5080d23238a"
+    },
+    {
+      "path": "maven/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.pom",
+      "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2278,
+      "sha256": "18d4b1db26153d4e55079ce1f76bb1fe05cdb862ef9954a88cbcc4ff38b8679b"
+    },
+    {
+      "path": "maven/com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.pom",
+      "file": "j2objc-annotations-1.3.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2762,
+      "sha256": "5faca824ba115bee458730337dfdb2fcea46ba2fd774d4304edbf30fa6a3f055"
+    },
+    {
+      "path": "maven/com/google/jimfs/jimfs/1.1/jimfs-1.1.pom",
+      "file": "jimfs-1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4147,
+      "sha256": "efa86e5cd922f17b472fdfcae57234d8d4ac3e148b6250737dfce454af7a7a44"
+    },
+    {
+      "path": "maven/com/google/jimfs/jimfs-parent/1.1/jimfs-parent-1.1.pom",
+      "file": "jimfs-parent-1.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 7282,
+      "sha256": "c71555751e57e0ef912870e8ac9625ae782502a6a5b9c19ccf83b2a97d8b26bd"
+    },
+    {
+      "path": "maven/com/google/protobuf/protobuf-bom/3.19.3/protobuf-bom-3.19.3.pom",
+      "file": "protobuf-bom-3.19.3.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3543,
+      "sha256": "ade59718f49499265b2c435a0f18501f285cd9c310ddf06041b5f3922888ca44"
+    },
+    {
+      "path": "maven/com/google/protobuf/protobuf-java/3.19.3/protobuf-java-3.19.3.pom",
+      "file": "protobuf-java-3.19.3.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5411,
+      "sha256": "68f3a9cc44963e31083993c10a49ebeb1652d7ef63cf516fcaafcc32595f3a8e"
+    },
+    {
+      "path": "maven/com/google/protobuf/protobuf-java-util/3.19.3/protobuf-java-util-3.19.3.pom",
+      "file": "protobuf-java-util-3.19.3.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4985,
+      "sha256": "a69047a1634afd9f01cf87e9b12d48583d9f9c717800160e4a6744cf6991abf0"
+    },
+    {
+      "path": "maven/com/google/protobuf/protobuf-parent/3.19.3/protobuf-parent-3.19.3.pom",
+      "file": "protobuf-parent-3.19.3.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 8663,
+      "sha256": "3d60bcc78d6c4f3d9f763100c4b52d6d5f1ab8ed1c2fd5b56f25342438546993"
+    },
+    {
+      "path": "maven/com/google/testing/platform/core-proto/0.0.8-alpha08/core-proto-0.0.8-alpha08.pom",
+      "file": "core-proto-0.0.8-alpha08.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1060,
+      "sha256": "92ef271855871c1d46329138ca5e2bc6926f1d9be0607d2ffc0ca5fef25c7a0b"
+    },
+    {
+      "path": "maven/com/googlecode/juniversalchardet/juniversalchardet/1.0.3/juniversalchardet-1.0.3.pom",
+      "file": "juniversalchardet-1.0.3.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1463,
+      "sha256": "7846399b35c7cd642a9b3a000c3e2d62d04eb37a4547b6933cc8b18bcc2f086b"
+    },
+    {
+      "path": "maven/com/squareup/javapoet/1.10.0/javapoet-1.10.0.pom",
+      "file": "javapoet-1.10.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4848,
+      "sha256": "1690340a222279f2cbadf373e88826fa20f7f3cc3ec0252f36818fed32701ab1"
+    },
+    {
+      "path": "maven/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom",
+      "file": "javawriter-2.5.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2881,
+      "sha256": "e1abd7f1116cf5e0c59947693e2189208ec94296b2a3394c959e3511d399a7b0"
+    },
+    {
+      "path": "maven/com/squareup/okhttp3/okhttp/4.12.0/okhttp-4.12.0.pom",
+      "file": "okhttp-4.12.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1816,
+      "sha256": "7c737040a9419522e7c50cc027416a70fe7c7629e52b219935ade6b4119c7d38"
+    },
+    {
+      "path": "maven/com/squareup/okio/okio/3.6.0/okio-3.6.0.pom",
+      "file": "okio-3.6.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1685,
+      "sha256": "aeb3b70a24c103ed0c54541f35f5c511d27ce60cae376a596d7d653697f8cc95"
+    },
+    {
+      "path": "maven/com/squareup/okio/okio/3.8.0/okio-3.8.0.pom",
+      "file": "okio-3.8.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1685,
+      "sha256": "fef01258112bc3fddf7f5f33d9ec03e90db7861bfa4083d81cf0ce4dad699cba"
+    },
+    {
+      "path": "maven/com/squareup/okio/okio-jvm/3.6.0/okio-jvm-3.6.0.pom",
+      "file": "okio-jvm-3.6.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1897,
+      "sha256": "61b4d7c515a0894ffad925fd7052620c1425a86433fd35113b5fab0de890a57f"
+    },
+    {
+      "path": "maven/com/squareup/okio/okio-jvm/3.8.0/okio-jvm-3.8.0.pom",
+      "file": "okio-jvm-3.8.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1698,
+      "sha256": "bf840c6f6591a3c7fd7f4f76c9afbe1f05e0d1ad8cd51683a52928f69d51c94b"
+    },
+    {
+      "path": "maven/com/squareup/retrofit2/retrofit/2.9.0/retrofit-2.9.0.pom",
+      "file": "retrofit-2.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2591,
+      "sha256": "f7e96a31ded699ee36c4e77695c7c1868aa6b4c64bf998f9dfe0c66f25d0e493"
+    },
+    {
+      "path": "maven/com/sun/activation/all/1.2.0/all-1.2.0.pom",
+      "file": "all-1.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 17945,
+      "sha256": "1d8518e3ac7532a104e4f7be77def37c982e530723c6bdb3d67708cce2b0c2c4"
+    },
+    {
+      "path": "maven/com/sun/activation/all/1.2.1/all-1.2.1.pom",
+      "file": "all-1.2.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 18095,
+      "sha256": "360883bf64486ecef161b8f282f6503536dd1a670d53a0a871c8fb20170e6795"
+    },
+    {
+      "path": "maven/com/sun/activation/javax.activation/1.2.0/javax.activation-1.2.0.pom",
+      "file": "javax.activation-1.2.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6515,
+      "sha256": "f879b6e945854c6900b0dbee1c8384d7ab3de7e157fd7ac84937405c416d2a5e"
+    },
+    {
+      "path": "maven/com/sun/istack/istack-commons/3.0.8/istack-commons-3.0.8.pom",
+      "file": "istack-commons-3.0.8.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 18639,
+      "sha256": "a0f0517e8512f0fbcc7b8295c12f6566a3d0c2d86d655639dc662ef8c0c7ebe5"
+    },
+    {
+      "path": "maven/com/sun/istack/istack-commons-runtime/3.0.8/istack-commons-runtime-3.0.8.pom",
+      "file": "istack-commons-runtime-3.0.8.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3555,
+      "sha256": "c2e014d34cb84ed287d064986c45c305a4124228a7337eccf6c421d14d708f1c"
+    },
+    {
+      "path": "maven/com/sun/xml/bind/jaxb-bom-ext/2.3.2/jaxb-bom-ext-2.3.2.pom",
+      "file": "jaxb-bom-ext-2.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3144,
+      "sha256": "1a7dec2b27e7e055744cdb8cf1b90def4fd473acd1b804eff098139358959bd7"
+    },
+    {
+      "path": "maven/com/sun/xml/bind/mvn/jaxb-parent/2.3.2/jaxb-parent-2.3.2.pom",
+      "file": "jaxb-parent-2.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 29746,
+      "sha256": "20dd6dc34ab7549ac40da1d82e92222ec4347ad0ec0cb118ef6c5703bed53a18"
+    },
+    {
+      "path": "maven/com/sun/xml/bind/mvn/jaxb-runtime-parent/2.3.2/jaxb-runtime-parent-2.3.2.pom",
+      "file": "jaxb-runtime-parent-2.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1133,
+      "sha256": "b24f8d51f184a68bc1b86d48c0e3cfefeb21a44ede1c5f7303c58ae0488533ec"
+    },
+    {
+      "path": "maven/com/sun/xml/bind/mvn/jaxb-txw-parent/2.3.2/jaxb-txw-parent-2.3.2.pom",
+      "file": "jaxb-txw-parent-2.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1144,
+      "sha256": "b55d3efa9b158f483a30e92c78ccb600f93314733d089eba9b74436f01b314a4"
+    },
+    {
+      "path": "maven/com/sun/xml/fastinfoset/FastInfoset/1.2.16/FastInfoset-1.2.16.pom",
+      "file": "FastInfoset-1.2.16.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5262,
+      "sha256": "e147d258ab6e6691f70599a952400e6e6c7558f8c9c028dbe1be23178308e830"
+    },
+    {
+      "path": "maven/com/sun/xml/fastinfoset/fastinfoset-project/1.2.16/fastinfoset-project-1.2.16.pom",
+      "file": "fastinfoset-project-1.2.16.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 15176,
+      "sha256": "90582425adc1f40b41362dafb95173931225acaa5e79620d5e6bd52f646292ba"
+    },
+    {
+      "path": "maven/commons-codec/commons-codec/1.10/commons-codec-1.10.pom",
+      "file": "commons-codec-1.10.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 11609,
+      "sha256": "bdb8db7012d112a6e3ea8fdb7c510b300d99eff0819d27dddba9c43397ea4cfb"
+    },
+    {
+      "path": "maven/commons-codec/commons-codec/1.11/commons-codec-1.11.pom",
+      "file": "commons-codec-1.11.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 13966,
+      "sha256": "c1e7140d1dea8fdf3528bc1e3c5444ac0b541297311f45f9806c213ec3ee9a10"
+    },
+    {
+      "path": "maven/commons-io/commons-io/2.4/commons-io-2.4.pom",
+      "file": "commons-io-2.4.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 10166,
+      "sha256": "b2b5dd46cf998fa626eb6f8a1c114f6167c8d392694164e62533e5898e9b31f2"
+    },
+    {
+      "path": "maven/commons-logging/commons-logging/1.2/commons-logging-1.2.pom",
+      "file": "commons-logging-1.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 19206,
+      "sha256": "c91ab5aa570d86f6fd07cc158ec6bc2c50080402972ee9179fe24100739fbb20"
+    },
+    {
+      "path": "maven/io/coil-kt/coil/2.6.0/coil-2.6.0.pom",
+      "file": "coil-2.6.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1930,
+      "sha256": "b11b0002533ce2e1fee9eb9d45edc5b9917e18e79013d1bb33487bf5711f128b"
+    },
+    {
+      "path": "maven/io/coil-kt/coil-base/2.6.0/coil-base-2.6.0.pom",
+      "file": "coil-base-2.6.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3621,
+      "sha256": "3e24b9982f99eb36a6e463f3f76fe4ad7aaaa4165711c6865048a2f80d7f7cd8"
+    },
+    {
+      "path": "maven/io/coil-kt/coil-compose/2.6.0/coil-compose-2.6.0.pom",
+      "file": "coil-compose-2.6.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2121,
+      "sha256": "f545c56f67d8c8678f50d150f926c9463e28791de64d044eaca7eea103d4f8ab"
+    },
+    {
+      "path": "maven/io/coil-kt/coil-compose-base/2.6.0/coil-compose-base-2.6.0.pom",
+      "file": "coil-compose-base-2.6.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2524,
+      "sha256": "b7393a5dbe92068a3fc44f9d00af93580727e37f759616bb72f663c2cb4fa4fb"
+    },
+    {
+      "path": "maven/io/grpc/grpc-api/1.45.1/grpc-api-1.45.1.pom",
+      "file": "grpc-api-1.45.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1968,
+      "sha256": "5b610027b9f691f63542479fb9c3510400fd11c1ee13182f31974df1701c056b"
+    },
+    {
+      "path": "maven/io/grpc/grpc-context/1.45.1/grpc-context-1.45.1.pom",
+      "file": "grpc-context-1.45.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1208,
+      "sha256": "b56f9f46a11413672a58b034162211d61abe10ef1c133c7fe254280f30f1c119"
+    },
+    {
+      "path": "maven/io/grpc/grpc-core/1.45.1/grpc-core-1.45.1.pom",
+      "file": "grpc-core-1.45.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2519,
+      "sha256": "6039fc5f3c897ea140940c129075c828833ce31334f134347db15991cda21ec9"
+    },
+    {
+      "path": "maven/io/grpc/grpc-netty/1.45.1/grpc-netty-1.45.1.pom",
+      "file": "grpc-netty-1.45.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2339,
+      "sha256": "35103fe65cfcd5ddc8fbedaeead923150d539d31a884235c716ec5c9bbb9a196"
+    },
+    {
+      "path": "maven/io/grpc/grpc-protobuf/1.45.1/grpc-protobuf-1.45.1.pom",
+      "file": "grpc-protobuf-1.45.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2700,
+      "sha256": "83ae80dda378b24741da2380edd4b0a86932570137a8c1e7c14050e840cc9ed2"
+    },
+    {
+      "path": "maven/io/grpc/grpc-protobuf-lite/1.45.1/grpc-protobuf-lite-1.45.1.pom",
+      "file": "grpc-protobuf-lite-1.45.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1990,
+      "sha256": "be21472b47897ef686c1a9768ee94c6c0ad76df54796cf7bb2124458379d5c0a"
+    },
+    {
+      "path": "maven/io/grpc/grpc-stub/1.45.1/grpc-stub-1.45.1.pom",
+      "file": "grpc-stub-1.45.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1788,
+      "sha256": "63d008f7e41e62947807d0460c6c16971e73cf2dcbab60b88b3602deca90bb4a"
+    },
+    {
+      "path": "maven/io/netty/netty-buffer/4.1.72.Final/netty-buffer-4.1.72.Final.pom",
+      "file": "netty-buffer-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1580,
+      "sha256": "459301da749cb5eaf721b5cac39c0660b2d59fc66264091536e121cb18d8b413"
+    },
+    {
+      "path": "maven/io/netty/netty-codec/4.1.72.Final/netty-codec-4.1.72.Final.pom",
+      "file": "netty-codec-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4407,
+      "sha256": "2d88d1a230acca4797454782c5226e1612721d4e73927c142fde95a29d49542a"
+    },
+    {
+      "path": "maven/io/netty/netty-codec-http/4.1.72.Final/netty-codec-http-4.1.72.Final.pom",
+      "file": "netty-codec-http-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3317,
+      "sha256": "a8cd15659a5720013918843fc8bf29f38a81b83e34816f82e397a4db3c864f53"
+    },
+    {
+      "path": "maven/io/netty/netty-codec-http2/4.1.72.Final/netty-codec-http2-4.1.72.Final.pom",
+      "file": "netty-codec-http2-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3573,
+      "sha256": "bfbac371e903e3c72206d985a621fdc85070b383cd954c426ff963e512675914"
+    },
+    {
+      "path": "maven/io/netty/netty-codec-socks/4.1.72.Final/netty-codec-socks-4.1.72.Final.pom",
+      "file": "netty-codec-socks-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1983,
+      "sha256": "b3eb467e64b7db5d09f55c58b87d1b31aeb6a9f42c28c2d68e1f131fd9aa167b"
+    },
+    {
+      "path": "maven/io/netty/netty-common/4.1.72.Final/netty-common-4.1.72.Final.pom",
+      "file": "netty-common-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 12501,
+      "sha256": "d6d302491f39848bf1889bf2137e6e7e77d96c394af5baf8ac6a0901572cda75"
+    },
+    {
+      "path": "maven/io/netty/netty-handler/4.1.72.Final/netty-handler-4.1.72.Final.pom",
+      "file": "netty-handler-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3691,
+      "sha256": "2849ebc75cc07cad1391de74fcff47b42f055bb67678585c69c2c1b12b323ee9"
+    },
+    {
+      "path": "maven/io/netty/netty-handler-proxy/4.1.72.Final/netty-handler-proxy-4.1.72.Final.pom",
+      "file": "netty-handler-proxy-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2792,
+      "sha256": "41d76f919b4738237da368c90d0aefbf44863b6bba7487ecb97d6c23f74b9338"
+    },
+    {
+      "path": "maven/io/netty/netty-parent/4.1.72.Final/netty-parent-4.1.72.Final.pom",
+      "file": "netty-parent-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 73997,
+      "sha256": "ed4132e36eda981fa7990376dafc7d7d680371260ed920b2c041d6b1ed230d85"
+    },
+    {
+      "path": "maven/io/netty/netty-resolver/4.1.72.Final/netty-resolver-4.1.72.Final.pom",
+      "file": "netty-resolver-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1587,
+      "sha256": "e5014c5e1e7f1845c2c6f5a060fa38debd7b67f011612dfc0239aa28e005fe14"
+    },
+    {
+      "path": "maven/io/netty/netty-tcnative-classes/2.0.46.Final/netty-tcnative-classes-2.0.46.Final.pom",
+      "file": "netty-tcnative-classes-2.0.46.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1949,
+      "sha256": "40a7319c07946d47997f82b34cfea6db20d4583c8ac99dc1ff8c12a4db685726"
+    },
+    {
+      "path": "maven/io/netty/netty-tcnative-parent/2.0.46.Final/netty-tcnative-parent-2.0.46.Final.pom",
+      "file": "netty-tcnative-parent-2.0.46.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 35716,
+      "sha256": "c6b5ee3a01a44d969b18a478a8764619f33a68e4fb5c0bbf6dddc5f6a611376e"
+    },
+    {
+      "path": "maven/io/netty/netty-transport/4.1.72.Final/netty-transport-4.1.72.Final.pom",
+      "file": "netty-transport-4.1.72.Final.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1926,
+      "sha256": "cf29bd872a8c2afbcdb74b27a9e90e67195685f57011d5dfc475a4f261794db4"
+    },
+    {
+      "path": "maven/io/perfmark/perfmark-api/0.23.0/perfmark-api-0.23.0.pom",
+      "file": "perfmark-api-0.23.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1484,
+      "sha256": "5e3b8e04061598bcf4ad48a4b44659805656d6b5282a6853d802f1c9cb70e749"
+    },
+    {
+      "path": "maven/jakarta/activation/jakarta.activation-api/1.2.1/jakarta.activation-api-1.2.1.pom",
+      "file": "jakarta.activation-api-1.2.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4572,
+      "sha256": "42585cb07dda7f23aa04eb5e0940061944a246a67ad3d16942fbe569ff03cd31"
+    },
+    {
+      "path": "maven/jakarta/xml/bind/jakarta.xml.bind-api/2.3.2/jakarta.xml.bind-api-2.3.2.pom",
+      "file": "jakarta.xml.bind-api-2.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 15997,
+      "sha256": "b537b388dbab4cc0690b9d2fb0c74124d672531734567acf6e53130eab131ad6"
+    },
+    {
+      "path": "maven/jakarta/xml/bind/jakarta.xml.bind-api-parent/2.3.2/jakarta.xml.bind-api-parent-2.3.2.pom",
+      "file": "jakarta.xml.bind-api-parent-2.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 7659,
+      "sha256": "15a55b7d537c9f9970aead28d2af97c059f65ff6102f76bbd29f1247dd8a6dfb"
+    },
+    {
+      "path": "maven/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.pom",
+      "file": "javax.annotation-api-1.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 14478,
+      "sha256": "46a4a251ca406e78e4853d7a2bae83282844a4992851439ee9a1f23716f06b97"
+    },
+    {
+      "path": "maven/javax/inject/javax.inject/1/javax.inject-1.pom",
+      "file": "javax.inject-1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 612,
+      "sha256": "943e12b100627804638fa285805a0ab788a680266531e650921ebfe4621a8bfa"
+    },
+    {
+      "path": "maven/net/java/dev/jna/jna/5.6.0/jna-5.6.0.pom",
+      "file": "jna-5.6.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1580,
+      "sha256": "5fe81b0255978f24616d37b10608b79498a5f3073e1d9b2038d8736a831f2608"
+    },
+    {
+      "path": "maven/net/java/dev/jna/jna-platform/5.6.0/jna-platform-5.6.0.pom",
+      "file": "jna-platform-5.6.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1800,
+      "sha256": "1beb35cb4184e6c906a7e32eaebd852dd3da0a263962e99134ab945832394e28"
+    },
+    {
+      "path": "maven/net/java/jvnet-parent/1/jvnet-parent-1.pom",
+      "file": "jvnet-parent-1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4711,
+      "sha256": "281440811268e65d9e266b3cc898297e214e04f09740d0386ceeb4a8923d63bf"
+    },
+    {
+      "path": "maven/net/java/jvnet-parent/3/jvnet-parent-3.pom",
+      "file": "jvnet-parent-3.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4789,
+      "sha256": "30f5789efa39ddbf96095aada3fc1260c4561faf2f714686717cb2dc5049475a"
+    },
+    {
+      "path": "maven/net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.pom",
+      "file": "jopt-simple-4.9.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 13963,
+      "sha256": "7af7e2d8b24b4798f04c2b7da24c9fbd1b7557b4e017c2054481565916079092"
+    },
+    {
+      "path": "maven/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.pom",
+      "file": "kxml2-2.3.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1490,
+      "sha256": "31ce606f4e9518936299bb0d27c978fa61e185fd1de7c9874fe959a53e34a685"
+    },
+    {
+      "path": "maven/org/apache/apache/13/apache-13.pom",
+      "file": "apache-13.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 13974,
+      "sha256": "ff513db0361fd41237bef4784968bc15aae478d4ec0a9496f811072ccaf3841d"
+    },
+    {
+      "path": "maven/org/apache/apache/15/apache-15.pom",
+      "file": "apache-15.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 15236,
+      "sha256": "36c2f2f979ac67b450c0cb480e4e9baf6b40f3a681f22ba9692287d1139ad494"
+    },
+    {
+      "path": "maven/org/apache/apache/18/apache-18.pom",
+      "file": "apache-18.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 15667,
+      "sha256": "7831307285fd475bbc36b20ae38e7882f11c3153b1d5930f852d44eda8f33c17"
+    },
+    {
+      "path": "maven/org/apache/apache/21/apache-21.pom",
+      "file": "apache-21.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 17107,
+      "sha256": "af10c108da014f17cafac7b52b2b4b5a3a1c18265fa2af97a325d9143537b380"
+    },
+    {
+      "path": "maven/org/apache/apache/23/apache-23.pom",
+      "file": "apache-23.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 18422,
+      "sha256": "bc10624e0623f36577fac5639ca2936d3240ed152fb6d8d533ab4d270543491c"
+    },
+    {
+      "path": "maven/org/apache/apache/9/apache-9.pom",
+      "file": "apache-9.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 15160,
+      "sha256": "4946e60a547c8eda69f3bc23c5b6f0dadcf8469ea49b1d1da7de34aecfcf18dd"
+    },
+    {
+      "path": "maven/org/apache/commons/commons-compress/1.21/commons-compress-1.21.pom",
+      "file": "commons-compress-1.21.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 19684,
+      "sha256": "675bb023c9beedde3232949979b9742a5fea946280a55a1b462d4ca7801088cd"
+    },
+    {
+      "path": "maven/org/apache/commons/commons-parent/25/commons-parent-25.pom",
+      "file": "commons-parent-25.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 48304,
+      "sha256": "467ae650442e876867379094e7518dfdd67d22c5352ebd39808c84259e9790ba"
+    },
+    {
+      "path": "maven/org/apache/commons/commons-parent/34/commons-parent-34.pom",
+      "file": "commons-parent-34.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 55943,
+      "sha256": "3a2e69d06d641d1f3b293126dc9e2e4ea6563bf8c36c87e0ab6fa4292d04b79c"
+    },
+    {
+      "path": "maven/org/apache/commons/commons-parent/35/commons-parent-35.pom",
+      "file": "commons-parent-35.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 57772,
+      "sha256": "7098a1ab8336ecd4c9dc21cbbcac869f82c66f64b8ac4f7988d41b4fcb44e49a"
+    },
+    {
+      "path": "maven/org/apache/commons/commons-parent/42/commons-parent-42.pom",
+      "file": "commons-parent-42.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 67956,
+      "sha256": "cd313494c670b483ec256972af1698b330e598f807002354eb765479f604b09c"
+    },
+    {
+      "path": "maven/org/apache/commons/commons-parent/52/commons-parent-52.pom",
+      "file": "commons-parent-52.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 79273,
+      "sha256": "75dbe8f34e98e4c3ff42daae4a2f9eb4cbcd3b5f1047d54460ace906dbb4502e"
+    },
+    {
+      "path": "maven/org/apache/httpcomponents/httpclient/4.5.14/httpclient-4.5.14.pom",
+      "file": "httpclient-4.5.14.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6623,
+      "sha256": "f18355af4cf80a8a4ef04ebd742a47e90a7eaf080c725b2095dbc4fc5dbdefb7"
+    },
+    {
+      "path": "maven/org/apache/httpcomponents/httpcomponents-client/4.5.14/httpcomponents-client-4.5.14.pom",
+      "file": "httpcomponents-client-4.5.14.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 15277,
+      "sha256": "5bad1de4f101447659f89d089868ccbad64a68cc503d2d65410b51f6904aa061"
+    },
+    {
+      "path": "maven/org/apache/httpcomponents/httpcomponents-client/4.5.6/httpcomponents-client-4.5.6.pom",
+      "file": "httpcomponents-client-4.5.6.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 15489,
+      "sha256": "b042b41f2391edb00d35f7f4e509aed2123648c1d246ce58d0f7b905c9fe1f73"
+    },
+    {
+      "path": "maven/org/apache/httpcomponents/httpcomponents-core/4.4.16/httpcomponents-core-4.4.16.pom",
+      "file": "httpcomponents-core-4.4.16.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 11949,
+      "sha256": "f2d75a2c2d423ad18539bf21656d56f88a4091944a662fcaf159d5ae283db7f7"
+    },
+    {
+      "path": "maven/org/apache/httpcomponents/httpcomponents-parent/10/httpcomponents-parent-10.pom",
+      "file": "httpcomponents-parent-10.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 33654,
+      "sha256": "caaf967d94afb21753f36082c6086206bd1f48825ff596932cceba72b65d39fa"
+    },
+    {
+      "path": "maven/org/apache/httpcomponents/httpcomponents-parent/11/httpcomponents-parent-11.pom",
+      "file": "httpcomponents-parent-11.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 34695,
+      "sha256": "a901f87b115c55070c7ee43efff63e20e7b02d30af2443ae292bf1f4e532d3aa"
+    },
+    {
+      "path": "maven/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.pom",
+      "file": "httpcore-4.4.16.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4967,
+      "sha256": "3cbad849b35dacfe6cec31adada2c623c026c3261141b0d26eec7e399c6cd7fa"
+    },
+    {
+      "path": "maven/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.pom",
+      "file": "httpmime-4.5.6.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5236,
+      "sha256": "dfbfd6ffe2a784ca9817c46365aa7f8a578320b805bde39d6f55a0b09d8aa8ca"
+    },
+    {
+      "path": "maven/org/bitbucket/b_c/jose4j/0.7.0/jose4j-0.7.0.pom",
+      "file": "jose4j-0.7.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 9155,
+      "sha256": "13128ccf90fb31f18d8109b484516649d5db0e47284d860e71a4cf3148153ed8"
+    },
+    {
+      "path": "maven/org/bouncycastle/bcpkix-jdk15on/1.67/bcpkix-jdk15on-1.67.pom",
+      "file": "bcpkix-jdk15on-1.67.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1463,
+      "sha256": "a9bb30bd987dc305b05ee53e9f27e6e902fc10ce3c6e99618cff0362d796b04d"
+    },
+    {
+      "path": "maven/org/bouncycastle/bcprov-jdk15on/1.67/bcprov-jdk15on-1.67.pom",
+      "file": "bcprov-jdk15on-1.67.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1139,
+      "sha256": "a473a77476dd631630ebb3a37b34812f94e6a7245c39765a14d7231b90e0645b"
+    },
+    {
+      "path": "maven/org/checkerframework/checker-qual/2.5.8/checker-qual-2.5.8.pom",
+      "file": "checker-qual-2.5.8.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2398,
+      "sha256": "33ac6a0f1341ae96647c7d4465f4aa3d24fe97d2697bcee2ceae6fc8b5ef2c3c"
+    },
+    {
+      "path": "maven/org/checkerframework/checker-qual/3.12.0/checker-qual-3.12.0.pom",
+      "file": "checker-qual-3.12.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2092,
+      "sha256": "775b7ae36e62820b3b86dc1aa39af37c0ac4b85ff48f7fe485a922a2790f46b9"
+    },
+    {
+      "path": "maven/org/codehaus/mojo/animal-sniffer-annotations/1.19/animal-sniffer-annotations-1.19.pom",
+      "file": "animal-sniffer-annotations-1.19.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2572,
+      "sha256": "3a9d5113d80dcc19c5c8e641bd7068ba0a2df804201f5688ad27d0094c6cf1d2"
+    },
+    {
+      "path": "maven/org/codehaus/mojo/animal-sniffer-parent/1.19/animal-sniffer-parent-1.19.pom",
+      "file": "animal-sniffer-parent-1.19.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 9400,
+      "sha256": "67ab5727f7ad38ef1be72a0539ab9036a7644f3ebbf010687e6dd975a21e95b8"
+    },
+    {
+      "path": "maven/org/codehaus/mojo/mojo-parent/50/mojo-parent-50.pom",
+      "file": "mojo-parent-50.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 34099,
+      "sha256": "f819cad1b15b6a7791c8b601e96bde33765e4681395807db4537d2f0dedd493b"
+    },
+    {
+      "path": "maven/org/eclipse/ee4j/project/1.0.2/project-1.0.2.pom",
+      "file": "project-1.0.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 11603,
+      "sha256": "7495a07a797e88e43c3bc1a87421bd8b1fc55e32291fa18e4e32d8031ddc873f"
+    },
+    {
+      "path": "maven/org/eclipse/ee4j/project/1.0.5/project-1.0.5.pom",
+      "file": "project-1.0.5.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 13168,
+      "sha256": "916b4794d8d8220a59a3fdf6a64dbe794aeb23395e888b81ae36a9b5a2c591a6"
+    },
+    {
+      "path": "maven/org/glassfish/jaxb/jaxb-bom/2.3.2/jaxb-bom-2.3.2.pom",
+      "file": "jaxb-bom-2.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 8018,
+      "sha256": "a1018bb54678ed9f5acb2f7a4084e385ff510201f4e9dbf5f75dc6a675f66be7"
+    },
+    {
+      "path": "maven/org/glassfish/jaxb/jaxb-runtime/2.3.2/jaxb-runtime-2.3.2.pom",
+      "file": "jaxb-runtime-2.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 5573,
+      "sha256": "9448a5ad7fa68a6083dfbe4f42c8c83e082b9202a105401fc68e944c26548b34"
+    },
+    {
+      "path": "maven/org/glassfish/jaxb/txw2/2.3.2/txw2-2.3.2.pom",
+      "file": "txw2-2.3.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2766,
+      "sha256": "a79dd002fb038183ff286a2635be2e68c103b87e0e64717d8d44bfd017fd33ea"
+    },
+    {
+      "path": "maven/org/jdom/jdom2/2.0.6/jdom2-2.0.6.pom",
+      "file": "jdom2-2.0.6.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4598,
+      "sha256": "47b23a79fe336b741b82434c6e049d68165256e405e75c10921fd72fa8a65d8d"
+    },
+    {
+      "path": "maven/org/jetbrains/annotations/13.0/annotations-13.0.pom",
+      "file": "annotations-13.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4930,
+      "sha256": "965aeb2bedff369819bdde1bf7a0b3b89b8247dd69c88b86375d76163bb8c397"
+    },
+    {
+      "path": "maven/org/jetbrains/annotations/23.0.0/annotations-23.0.0.jar",
+      "file": "annotations-23.0.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 29371,
+      "sha256": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05"
+    },
+    {
+      "path": "maven/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom",
+      "file": "annotations-23.0.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1354,
+      "sha256": "c9490f655132328df2cfbcfdf743f53fc3916d6c1d10437175a6ca6e3a67771c"
+    },
+    {
+      "path": "maven/org/jetbrains/intellij/deps/trove4j/1.0.20200330/trove4j-1.0.20200330.pom",
+      "file": "trove4j-1.0.20200330.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1322,
+      "sha256": "87721cbaa65a3c97d8b1ba9d207840f164c9fe38759fc9ea10ffe26565f8d3e9"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/1.9.0/org.jetbrains.kotlin.android.gradle.plugin-1.9.0.pom",
+      "file": "org.jetbrains.kotlin.android.gradle.plugin-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1411,
+      "sha256": "df190f54207c1a7fbbd1ab88cbe172933387297ef0f788a82c9dd53b39e4ee90"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-android-extensions/1.9.0/kotlin-android-extensions-1.9.0.pom",
+      "file": "kotlin-android-extensions-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1409,
+      "sha256": "58e1c883726e91469520357de6ed17c3f9929c8e08b1174a27a3ad6ec0ebcd52"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-bom/1.8.22/kotlin-bom-1.8.22.pom",
+      "file": "kotlin-bom-1.8.22.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 9338,
+      "sha256": "c8d794eb761888d34369e677de8eaba0b01f9e8a756cfbff53215ccfa5c58c3f"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-build-tools-api/1.9.0/kotlin-build-tools-api-1.9.0.pom",
+      "file": "kotlin-build-tools-api-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1157,
+      "sha256": "88817198265b9bc06b3f34935b2bf6aa98f4800ecebc1cce41110def49b7a421"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-compiler-embeddable/1.9.0/kotlin-compiler-embeddable-1.9.0.pom",
+      "file": "kotlin-compiler-embeddable-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2313,
+      "sha256": "ee3c871cedfd6ccf40d044944096e28655de2f9345d844feec63cca9c5e4b7cc"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-compiler-runner/1.9.0/kotlin-compiler-runner-1.9.0.pom",
+      "file": "kotlin-compiler-runner-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2134,
+      "sha256": "18837d065567b67e5bcf2e304d85a6e2b6d2443cf8127f4076734a4e8df2a361"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-daemon-client/1.9.0/kotlin-daemon-client-1.9.0.pom",
+      "file": "kotlin-daemon-client-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1151,
+      "sha256": "b2fe74741823ccce89317096920dcb9ce5c16b8eb46798d39fd8e67703c589d7"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-daemon-embeddable/1.9.0/kotlin-daemon-embeddable-1.9.0.pom",
+      "file": "kotlin-daemon-embeddable-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1193,
+      "sha256": "38e32cbb91857a7206cbfddc38dd4ee0be665f40a0115ff6d4d177e3c7f892af"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-gradle-plugin/1.9.0/kotlin-gradle-plugin-1.9.0.pom",
+      "file": "kotlin-gradle-plugin-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 25402,
+      "sha256": "45276b09ffbbb8034fbd04708f90f7e31b70d68ae023b2cfb3c11d886e77d836"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-gradle-plugin-annotations/1.9.0/kotlin-gradle-plugin-annotations-1.9.0.pom",
+      "file": "kotlin-gradle-plugin-annotations-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1511,
+      "sha256": "aa35ee5a9d1da59315f769c7fedb2c8700560f53c5680ba92b0b27881a4a4271"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-gradle-plugin-api/1.9.0/kotlin-gradle-plugin-api-1.9.0.pom",
+      "file": "kotlin-gradle-plugin-api-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6281,
+      "sha256": "54f1dda75667edeb1bac8a58f4a36c878c0f049186036bc93a70328cd9cd7dac"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-gradle-plugin-idea/1.9.0/kotlin-gradle-plugin-idea-1.9.0.pom",
+      "file": "kotlin-gradle-plugin-idea-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2413,
+      "sha256": "5bf8069e451b634c1dc4b4692e928ef6911a9eb2ed9374de20f442dc0968068d"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-gradle-plugin-idea-proto/1.9.0/kotlin-gradle-plugin-idea-proto-1.9.0.pom",
+      "file": "kotlin-gradle-plugin-idea-proto-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1417,
+      "sha256": "41e12568538a3a340704c970c3a4f60ff5801ffdce425ca68ca2c0b472217250"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-gradle-plugin-model/1.9.0/kotlin-gradle-plugin-model-1.9.0.pom",
+      "file": "kotlin-gradle-plugin-model-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 10925,
+      "sha256": "41c5e35734ea11903e210af98b7787074f2641a6f40b45f9be9c1100081ae58d"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/1.9.0/kotlin-gradle-plugins-bom-1.9.0.pom",
+      "file": "kotlin-gradle-plugins-bom-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3896,
+      "sha256": "5d39ad9030dfd33b0bac29f7500009ce628762e94fe61f01177ae134bdb80fa1"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-klib-commonizer-api/1.9.0/kotlin-klib-commonizer-api-1.9.0.pom",
+      "file": "kotlin-klib-commonizer-api-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1590,
+      "sha256": "844f92088ff48f8bfae25621e324adc3577908cf650f4fdb2569610b8faf6b3e"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-native-utils/1.9.0/kotlin-native-utils-1.9.0.pom",
+      "file": "kotlin-native-utils-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1883,
+      "sha256": "29acf2def926bdedd9eb204ec774e786adc4934106a9294900af351556e7e76a"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-project-model/1.9.0/kotlin-project-model-1.9.0.pom",
+      "file": "kotlin-project-model-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1564,
+      "sha256": "eac1c64c600c60027b8e68dfad3a203c415b9fa224581d68cfa5e773e8566b78"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.pom",
+      "file": "kotlin-reflect-1.6.10.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1375,
+      "sha256": "57905524274a00ae028aaccc27283f6bc5925a934a046c1cc5d06c8ee4d6d5a9"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-reflect/1.9.0/kotlin-reflect-1.9.0.pom",
+      "file": "kotlin-reflect-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1374,
+      "sha256": "8571565676d189720471306cee9a55d916c080382f35a6da68193ac7b12f4cdb"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-script-runtime/1.9.0/kotlin-script-runtime-1.9.0.pom",
+      "file": "kotlin-script-runtime-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1154,
+      "sha256": "14dc0785d19414feec12023dd73eb80c83d07880b73e54b8f08a878f423db1e6"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-scripting-common/1.9.0/kotlin-scripting-common-1.9.0.pom",
+      "file": "kotlin-scripting-common-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1381,
+      "sha256": "0bf306e4f45eeb1ac3024e299d4c9b70be09ece9ac00e70b2ff98b3ed400f307"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-scripting-compiler-embeddable/1.9.0/kotlin-scripting-compiler-embeddable-1.9.0.pom",
+      "file": "kotlin-scripting-compiler-embeddable-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1658,
+      "sha256": "509e62914c30bd3e3719c0e02e4e437fcbf19116b8a2e65848f6d46c54ec5c9e"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/1.9.0/kotlin-scripting-compiler-impl-embeddable-1.9.0.pom",
+      "file": "kotlin-scripting-compiler-impl-embeddable-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1855,
+      "sha256": "cda629f0a81ba9c00a33de5027f0f8ffbf9f0b8e44e41970347766bb858b4e63"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-scripting-jvm/1.9.0/kotlin-scripting-jvm-1.9.0.pom",
+      "file": "kotlin-scripting-jvm-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1762,
+      "sha256": "6268f80558d35fda9246bba779329692b94d5895965507cbe8a848912c50e72a"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib/1.9.0/kotlin-stdlib-1.9.0.jar",
+      "file": "kotlin-stdlib-1.9.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1708006,
+      "sha256": "35aeffbe2db5aa446072cee50fcee48b7fa9e2fc51ca37c0cc7d7d0bc39d952e"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib/1.9.0/kotlin-stdlib-1.9.0.pom",
+      "file": "kotlin-stdlib-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1552,
+      "sha256": "37752263f62cc3e3250856e288ee4a73d4102d726a77627034f94806c8c10aca"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib/1.9.21/kotlin-stdlib-1.9.21.pom",
+      "file": "kotlin-stdlib-1.9.21.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2847,
+      "sha256": "c807d92f7c6aa1b65c06cf87232363504e690fca3f3c1e27206630a1322fd7e0"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib/1.9.22/kotlin-stdlib-1.9.22.pom",
+      "file": "kotlin-stdlib-1.9.22.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2847,
+      "sha256": "cce2f15285ec8078a37746b57308a054042dd5cc25420c43f73b7857c2468f03"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-common/1.8.20/kotlin-stdlib-common-1.8.20.pom",
+      "file": "kotlin-stdlib-common-1.8.20.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1162,
+      "sha256": "605591b89b372127e6b29c69325fa2f6a8c46f468c45d09410e78eb59fc80a17"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-common/1.8.22/kotlin-stdlib-common-1.8.22.pom",
+      "file": "kotlin-stdlib-common-1.8.22.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1162,
+      "sha256": "a72b11df08b5322d7a5e8e620789ee3e4cfef38e86c430e7d113bfa9e54c581e"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-common/1.9.0/kotlin-stdlib-common-1.9.0.jar",
+      "file": "kotlin-stdlib-common-1.9.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 225141,
+      "sha256": "283274204bd7c020789ec46f8f8e72af4244d7f550b3392a57e5ca006ad7aa2c"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-common/1.9.0/kotlin-stdlib-common-1.9.0.pom",
+      "file": "kotlin-stdlib-common-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1161,
+      "sha256": "3660d36a70feb3abe49f11b90633e41d36273576f071b0e109da9b3a0df082a5"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-common/1.9.10/kotlin-stdlib-common-1.9.10.pom",
+      "file": "kotlin-stdlib-common-1.9.10.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1162,
+      "sha256": "7d4b70547910676b3bdfc8925a88f3b6bfb24582c9784542805544ceef490a92"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-common/1.9.22/kotlin-stdlib-common-1.9.22.pom",
+      "file": "kotlin-stdlib-common-1.9.22.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1809,
+      "sha256": "d74936d6887564aeb710e84298b54207f53e9bcf23a52ad2bfa22c2086775767"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.9.0/kotlin-stdlib-jdk7-1.9.0.jar",
+      "file": "kotlin-stdlib-jdk7-1.9.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 958,
+      "sha256": "b7979a7aac94055f0d9f1fd3b47ce5ffe1cb6032a842ba9fbe7186f085289178"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.9.0/kotlin-stdlib-jdk7-1.9.0.pom",
+      "file": "kotlin-stdlib-jdk7-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1387,
+      "sha256": "c11074f0c898a98b863c614471d438d3df92a1ec3382a6e37f935d7d71954b5a"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.8.21/kotlin-stdlib-jdk8-1.8.21.pom",
+      "file": "kotlin-stdlib-jdk8-1.8.21.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1581,
+      "sha256": "3839d728d7c309a5c368b0270b44b4f1c7878ff5ca5d32a9a204faa3491459d8"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.8.22/kotlin-stdlib-jdk8-1.8.22.pom",
+      "file": "kotlin-stdlib-jdk8-1.8.22.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1581,
+      "sha256": "928f2187217476313cb816d48070bc7654aa3b9a5ae81d3fc5f8c279cc8f8d9e"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.0/kotlin-stdlib-jdk8-1.9.0.jar",
+      "file": "kotlin-stdlib-jdk8-1.9.0.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 963,
+      "sha256": "a59fa24fdf1ffb594baecdbf0fd10010f977cea10236d487fe3464977a7377fa"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.0/kotlin-stdlib-jdk8-1.9.0.pom",
+      "file": "kotlin-stdlib-jdk8-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1578,
+      "sha256": "64d598dd88e250466731e20304ab6f06cbbbbab7ee322b4703b6b59f881c4f92"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.10/kotlin-stdlib-jdk8-1.9.10.pom",
+      "file": "kotlin-stdlib-jdk8-1.9.10.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1581,
+      "sha256": "5f4b94dd3065a7764c37fa15de2ad6d81f40d59f8cb33f17d181c6384fb7a72e"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-tooling-core/1.9.0/kotlin-tooling-core-1.9.0.pom",
+      "file": "kotlin-tooling-core-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1472,
+      "sha256": "2926c3fc214959701c8f160d8ddc869f7b3fa452afde8dd175c8e7c2bbc70522"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-util-io/1.9.0/kotlin-util-io-1.9.0.pom",
+      "file": "kotlin-util-io-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1354,
+      "sha256": "05405afb19f7b606c52abea1689aa2d5ec3da902fee2d7a857694339e4a04094"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlin/kotlin-util-klib/1.9.0/kotlin-util-klib-1.9.0.pom",
+      "file": "kotlin-util-klib-1.9.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1560,
+      "sha256": "69c64719a0e04636f6c21319fe518a0b5822784bbae8fed85e651fbfa6f8a45b"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.7.1/kotlinx-coroutines-android-1.7.1.jar",
+      "file": "kotlinx-coroutines-android-1.7.1.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 20637,
+      "sha256": "107313760c18f8da174e8d8103504a468e806e88f7b55a84bd1c0eaeea118e9a"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.7.1/kotlinx-coroutines-android-1.7.1.pom",
+      "file": "kotlinx-coroutines-android-1.7.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2226,
+      "sha256": "80f47d014115258758d4e1c5e4c9238c9eed36d2249d1d25858a934b29aba5df"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.8.1/kotlinx-coroutines-android-1.8.1.pom",
+      "file": "kotlinx-coroutines-android-1.8.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2221,
+      "sha256": "88e8c7ede4d29b8027a2da6ea9e3ce550c556a4213633f8f6de28bb9fb201c90"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.7.1/kotlinx-coroutines-bom-1.7.1.pom",
+      "file": "kotlinx-coroutines-bom-1.7.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4291,
+      "sha256": "b925aa988c40a5c7aa0c77b21373feb18c39414926bd51c76ef44434f5bae9c2"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.7.3/kotlinx-coroutines-bom-1.7.3.pom",
+      "file": "kotlinx-coroutines-bom-1.7.3.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4291,
+      "sha256": "4e5d1900e6379ef3f5970d04a8f30529adc82f859e8cc107c21ce8149ef666c4"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.8.1/kotlinx-coroutines-bom-1.8.1.pom",
+      "file": "kotlinx-coroutines-bom-1.8.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4291,
+      "sha256": "563e4aa29fa8fe09a6e1746d0a5b51308f7c7dedc468dc5a0ca810a485877030"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.7.1/kotlinx-coroutines-core-1.7.1.pom",
+      "file": "kotlinx-coroutines-core-1.7.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2057,
+      "sha256": "046b010fc7a0e43d2bfc73a9de7675de5541006cbce96163121746034d69d723"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.7.3/kotlinx-coroutines-core-1.7.3.pom",
+      "file": "kotlinx-coroutines-core-1.7.3.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2057,
+      "sha256": "ed6eb0398717035e29f1c1d60a4e3ddbb89858f3db9e07b57ad759d374dae829"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.8.1/kotlinx-coroutines-core-1.8.1.pom",
+      "file": "kotlinx-coroutines-core-1.8.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2057,
+      "sha256": "f88918dbfa8787c4d171ab02553a14ad1def8aa9b0c5c2c20cc99455d3241e22"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.5.0/kotlinx-coroutines-core-jvm-1.5.0.pom",
+      "file": "kotlinx-coroutines-core-jvm-1.5.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1892,
+      "sha256": "53622e03778df8440fc012201a35bb4bdfe40164efec612bbefcdeecb2ffc2ab"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.7.1/kotlinx-coroutines-core-jvm-1.7.1.jar",
+      "file": "kotlinx-coroutines-core-jvm-1.7.1.jar",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1548432,
+      "sha256": "7496cffdd3eb10109acdda1c3212f6ac7815789e09380dc9e2ccdec496dba3fc"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.7.1/kotlinx-coroutines-core-jvm-1.7.1.pom",
+      "file": "kotlinx-coroutines-core-jvm-1.7.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2395,
+      "sha256": "85c19db10dbc448a04663cdfb478243eda0a8d6b127f108f19955b16d489b35d"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.1/kotlinx-coroutines-core-jvm-1.8.1.pom",
+      "file": "kotlinx-coroutines-core-jvm-1.8.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2196,
+      "sha256": "47c6a50b14151e8faf7f350a95235c37d12abc38bfb055b668974293172daf2c"
+    },
+    {
+      "path": "maven/org/jetbrains/kotlinx/kotlinx-coroutines-swing/1.7.1/kotlinx-coroutines-swing-1.7.1.pom",
+      "file": "kotlinx-coroutines-swing-1.7.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2222,
+      "sha256": "57970208e317036ece90bb2af11b0199e58eb222e9a1768291303eeb23a48cd2"
+    },
+    {
+      "path": "maven/org/jetbrains/skiko/skiko/0.7.7/skiko-0.7.7.pom",
+      "file": "skiko-0.7.7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2137,
+      "sha256": "c10fd216adfd62b4b59d89cb7ad86ace2ccabd457d1b6c015fca681a9ab4cd56"
+    },
+    {
+      "path": "maven/org/jvnet/staxex/stax-ex/1.8.1/stax-ex-1.8.1.pom",
+      "file": "stax-ex-1.8.1.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 15152,
+      "sha256": "8fc84f36ce6da6ce8c893b6538199a7f69a69a0706d9b17a3ee6a3a09452eed6"
+    },
+    {
+      "path": "maven/org/ow2/asm/asm/9.2/asm-9.2.pom",
+      "file": "asm-9.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2367,
+      "sha256": "dfb12a1b224bf01be1fd604020466f894241bcb645dcce395edd8cd6f8a50df4"
+    },
+    {
+      "path": "maven/org/ow2/asm/asm-analysis/9.2/asm-analysis-9.2.pom",
+      "file": "asm-analysis-9.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2618,
+      "sha256": "773cc1a2bfc14c6c4a979c51a075c0234a0bf694fc3abe4facf454f37a145f1b"
+    },
+    {
+      "path": "maven/org/ow2/asm/asm-commons/9.2/asm-commons-9.2.pom",
+      "file": "asm-commons-9.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2959,
+      "sha256": "02824e839f2a2f0e72959fdd30b4897240f05afc43de42d7ba0b18437601c070"
+    },
+    {
+      "path": "maven/org/ow2/asm/asm-tree/9.2/asm-tree-9.2.pom",
+      "file": "asm-tree-9.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2589,
+      "sha256": "f61f3ebea5520ddf19f452b03c426c7231bdd8a81d7ac28765cb5271225ac378"
+    },
+    {
+      "path": "maven/org/ow2/asm/asm-util/9.2/asm-util-9.2.pom",
+      "file": "asm-util-9.2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2935,
+      "sha256": "ddd06913f147d70ae68e7a6e4356a55b33f14dde6162dbff2bd0e289581f1ad2"
+    },
+    {
+      "path": "maven/org/ow2/ow2/1.5/ow2-1.5.pom",
+      "file": "ow2-1.5.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 11230,
+      "sha256": "0f8a1b116e760b8fe6389c51b84e4b07a70fc11082d4f936e453b583dd50b43b"
+    },
+    {
+      "path": "maven/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom",
+      "file": "slf4j-api-1.7.30.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3835,
+      "sha256": "7e0747751e9b67e19dcb5206f04ea22cc03d250c422426402eadd03513f2c314"
+    },
+    {
+      "path": "maven/org/slf4j/slf4j-parent/1.7.30/slf4j-parent-1.7.30.pom",
+      "file": "slf4j-parent-1.7.30.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 13806,
+      "sha256": "11647956e48a0c5bfb3ac33f6da7e83f341002b6857efd335a505b687be34b75"
+    },
+    {
+      "path": "maven/org/sonatype/oss/oss-parent/7/oss-parent-7.pom",
+      "file": "oss-parent-7.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 4824,
+      "sha256": "b51f8867c92b6a722499557fc3a1fdea77bdf9ef574722fe90ce436a29559454"
+    },
+    {
+      "path": "maven/org/sonatype/oss/oss-parent/9/oss-parent-9.pom",
+      "file": "oss-parent-9.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 6569,
+      "sha256": "fb40265f982548212ff82e362e59732b2187ec6f0d80182885c14ef1f982827a"
+    },
+    {
+      "path": "maven/org/tensorflow/tensorflow-lite-metadata/0.1.0-rc2/tensorflow-lite-metadata-0.1.0-rc2.pom",
+      "file": "tensorflow-lite-metadata-0.1.0-rc2.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 1375,
+      "sha256": "9a4f5e5674366c156c90391662f03ed7c5971d6aa63832df74a271da6ff82e96"
+    },
+    {
+      "path": "maven/xerces/xercesImpl/2.12.0/xercesImpl-2.12.0.pom",
+      "file": "xercesImpl-2.12.0.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 3392,
+      "sha256": "138ebb33cce7080fd5cdb4fb90a0ee550173d7e8d41024da8c0d788b1460a1f3"
+    },
+    {
+      "path": "maven/xml-apis/xml-apis/1.4.01/xml-apis-1.4.01.pom",
+      "file": "xml-apis-1.4.01.pom",
+      "type": "maven-artifact",
+      "role": "maven-repo",
+      "size": 2661,
+      "sha256": "09a82ff150ac86bfa31145e0a6afd89a02e4504785f5da112e4fae1425020e92"
     }
   ]
 }

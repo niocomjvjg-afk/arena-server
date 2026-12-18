@@ -88,6 +88,7 @@ fun MainScreen(vm: MainViewModel) {
     I18n.setLanguage(savedLanguage)
 
     var screenState by remember { mutableStateOf(Screen.LIST) }
+    var showAiAssistant by remember { mutableStateOf(false) }
 
     val apks by vm.apks.collectAsState()
     val buildState by vm.buildState.collectAsState()
@@ -169,7 +170,8 @@ fun MainScreen(vm: MainViewModel) {
                     workspaceProjects = workspaceProjects,
                     workspaceStatus = workspaceStatus,
                     onSelectWorkspaceProject = { vm.selectWorkspaceProject(it) },
-                    onUnpack = { vm.importApkToWorkspace(it) }
+                    onUnpack = { vm.importApkToWorkspace(it) },
+                    onOpenAi = { showAiAssistant = true }
                 )
                 Screen.SETTINGS -> SettingsScreenContent(
                     vm = vm,
@@ -195,6 +197,7 @@ fun MainScreen(vm: MainViewModel) {
                 )
                 Screen.TRASH -> TrashScreenContent(
                     vm = vm,
+                    bg = bg,
                     textPrimary = txPrimary,
                     textSecondary = txSecondary,
                     surfaceElevated = surfaceElevated,
@@ -206,12 +209,30 @@ fun MainScreen(vm: MainViewModel) {
         if (showSourceSettings && selectedZip != null && sourceMeta != null) {
             SourceSettingsDialog(
                 metadata = sourceMeta,
+                surfaceElevated = surfaceElevated,
+                textPrimary = txPrimary,
+                textSecondary = txSecondary,
                 animationsEnabled = animationsEnabled,
                 onDismiss = { showSourceSettings = false },
                 onApply = { config ->
                     vm.configureSelectedProject(config)
                     showSourceSettings = false
                 }
+            )
+        }
+        if (showAiAssistant) {
+            AiAssistantSheet(
+                textPrimary = txPrimary,
+                textSecondary = txSecondary,
+                surfaceElevated = surfaceElevated,
+                githubToken = currentToken,
+                animationsEnabled = animationsEnabled,
+                onStartBuild = { vm.startBuild() },
+                buildStates = vm.buildState,
+                onStartBuildWith = { bytes -> vm.startBuildWith(bytes) },
+                projectBytes = { vm.currentProjectBytes() },
+                onReplaceProject = { bytes, name -> vm.replaceProject(bytes, name) },
+                onDismiss = { showAiAssistant = false }
             )
         }
     }
@@ -378,13 +399,13 @@ private fun ListScreenContent(
     workspaceProjects: List<WorkspaceProject>,
     workspaceStatus: String,
     onSelectWorkspaceProject: (WorkspaceProject) -> Unit,
-    onUnpack: (ApkEntry) -> Unit
+    onUnpack: (ApkEntry) -> Unit,
+    onOpenAi: () -> Unit
 ) {
     var deleteTarget by remember { mutableStateOf<ApkEntry?>(null) }
     var deleteConfirm by remember { mutableStateOf(false) }
-    var showAiAssistant by remember { mutableStateOf(false) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(if (isLight) BgLight else BgDark)) {
 
         Row(
             modifier = Modifier
@@ -439,13 +460,15 @@ private fun ListScreenContent(
 
 
                 AnimatedSurfaceButton(
-                    onClick = { showAiAssistant = true },
+                    onClick = onOpenAi,
                     modifier = Modifier.size(44.dp),
                     shape = RoundedCornerShape(CornerMedium),
                     color = surfaceElevated,
                     animationsEnabled = animationsEnabled
                 ) {
-                    Icon(Icons.Filled.AutoAwesome, contentDescription = I18n.get("ai_title"), tint = PurpleAccent, modifier = Modifier.size(22.dp))
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("AI", color = PurpleAccent, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    }
                 }
 
                 AnimatedSurfaceButton(
@@ -574,8 +597,7 @@ private fun ListScreenContent(
                 modifier = Modifier.fillMaxSize(),
                 transitionSpec = {
                     if (animationsEnabled) {
-                        (fadeIn(MotionStd) + scaleIn(initialScale = 0.97f, animationSpec = MotionStd))
-                            .togetherWith(fadeOut(MotionFast))
+                        fadeIn(MotionStd).togetherWith(fadeOut(MotionFast))
                     } else {
                         fadeIn(androidx.compose.animation.core.snap()).togetherWith(fadeOut(androidx.compose.animation.core.snap()))
                     }
@@ -641,21 +663,6 @@ private fun ListScreenContent(
     }
 
     AppToastHost()
-    if (showAiAssistant) {
-        AiAssistantSheet(
-            textPrimary = textPrimary,
-            textSecondary = textSecondary,
-            surfaceElevated = surfaceElevated,
-            githubToken = githubToken,
-            animationsEnabled = animationsEnabled,
-            onStartBuild = { vm.startBuild() },
-            buildStates = vm.buildState,
-            onStartBuildWith = { bytes -> vm.startBuildWith(bytes) },
-            projectBytes = { vm.currentProjectBytes() },
-            onReplaceProject = { bytes, name -> vm.replaceProject(bytes, name) },
-            onDismiss = { showAiAssistant = false }
-        )
-    }
 
     val pendingDelete = deleteTarget
     if (deleteConfirm && pendingDelete != null) {
@@ -806,32 +813,59 @@ fun ConsolePanel(vm: MainViewModel, buildState: com.apktrial.app.data.BuildState
             }
 
             if (buildState.stages.isNotEmpty()) {
+                var stagesExpanded by remember { mutableStateOf(false) }
                 Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                    buildState.stages.forEach { stage ->
-                        val stageColor = when (stage.status) {
-                            com.apktrial.app.data.BuildStageStatus.DONE -> SuccessGreen
-                            com.apktrial.app.data.BuildStageStatus.RUNNING -> PurpleAccent
-                            com.apktrial.app.data.BuildStageStatus.FAILED -> ErrorRed
-                            com.apktrial.app.data.BuildStageStatus.SKIPPED -> textSecondary
-                            com.apktrial.app.data.BuildStageStatus.PENDING -> textSecondary.copy(alpha = 0.55f)
-                        }
-                        val marker = when (stage.status) {
-                            com.apktrial.app.data.BuildStageStatus.DONE -> "✓"
-                            com.apktrial.app.data.BuildStageStatus.RUNNING -> "…"
-                            com.apktrial.app.data.BuildStageStatus.FAILED -> "✕"
-                            com.apktrial.app.data.BuildStageStatus.SKIPPED -> "–"
-                            com.apktrial.app.data.BuildStageStatus.PENDING -> "·"
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp)) {
-                            Text(marker, color = stageColor, fontSize = 12.sp, modifier = Modifier.width(18.dp))
-                            Text(
-                                text = if (stage.detail.isNotBlank()) "${stage.name}: ${stage.detail}" else stage.name,
-                                color = stageColor,
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().clickable { stagesExpanded = !stagesExpanded }.padding(vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = I18n.get("build_stages"),
+                            color = textSecondary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Icon(
+                            imageVector = if (stagesExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                            contentDescription = null,
+                            tint = textSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    AnimatedVisibility(
+                        visible = stagesExpanded,
+                        enter = expandVertically(animationSpec = motion(animationsEnabled, SizeStd)),
+                        exit = shrinkVertically(animationSpec = motion(animationsEnabled, SizeFast))
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            buildState.stages.forEach { stage ->
+                                val stageColor = when (stage.status) {
+                                    com.apktrial.app.data.BuildStageStatus.DONE -> SuccessGreen
+                                    com.apktrial.app.data.BuildStageStatus.RUNNING -> PurpleAccent
+                                    com.apktrial.app.data.BuildStageStatus.FAILED -> ErrorRed
+                                    com.apktrial.app.data.BuildStageStatus.SKIPPED -> textSecondary
+                                    com.apktrial.app.data.BuildStageStatus.PENDING -> textSecondary.copy(alpha = 0.55f)
+                                }
+                                val marker = when (stage.status) {
+                                    com.apktrial.app.data.BuildStageStatus.DONE -> "✓"
+                                    com.apktrial.app.data.BuildStageStatus.RUNNING -> "…"
+                                    com.apktrial.app.data.BuildStageStatus.FAILED -> "✕"
+                                    com.apktrial.app.data.BuildStageStatus.SKIPPED -> "–"
+                                    com.apktrial.app.data.BuildStageStatus.PENDING -> "·"
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp)) {
+                                    Text(marker, color = stageColor, fontSize = 12.sp, modifier = Modifier.width(18.dp))
+                                    Text(
+                                        text = if (stage.detail.isNotBlank()) "${stage.name}: ${stage.detail}" else stage.name,
+                                        color = stageColor,
+                                        fontSize = 12.sp,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -1007,8 +1041,6 @@ fun EmptyState(textSecondary: Color) {
         Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = textSecondary, modifier = Modifier.size(64.dp))
         Spacer(Modifier.height(16.dp))
         Text(I18n.get("no_apks"), color = textSecondary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
-        Text(I18n.get("no_apks_hint"), color = textSecondary, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -1029,6 +1061,9 @@ fun LoadingState(textSecondary: Color) {
 @Composable
 private fun SourceSettingsDialog(
     metadata: ProjectArchiveManager.Metadata,
+    surfaceElevated: Color,
+    textPrimary: Color,
+    textSecondary: Color,
     animationsEnabled: Boolean,
     onDismiss: () -> Unit,
     onApply: (ProjectArchiveManager.Configuration) -> Unit
@@ -1041,23 +1076,44 @@ private fun SourceSettingsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1B1B2F),
-        titleContentColor = Color.White,
-        textContentColor = Color(0xFFB8B8C8),
-        title = { Text(I18n.get("source_settings"), color = Color.White, fontWeight = FontWeight.Bold) },
+        containerColor = surfaceElevated,
+        textContentColor = textPrimary,
+        titleContentColor = textPrimary,
+        tonalElevation = 0.dp,
+        shape = RoundedCornerShape(CornerLarge),
+        title = { Text(I18n.get("source_settings"), color = textPrimary, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(I18n.get("project_name"), fontSize = 12.sp, color = Color.Gray)
-                OutlinedTextField(value = appName, onValueChange = { appName = it }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                Text(I18n.get("application_id"), fontSize = 12.sp, color = Color.Gray)
-                OutlinedTextField(value = appId, onValueChange = { appId = it }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                Text(I18n.get("version_name"), fontSize = 12.sp, color = Color.Gray)
-                OutlinedTextField(value = versionName, onValueChange = { versionName = it }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                Text(I18n.get("version_code"), fontSize = 12.sp, color = Color.Gray)
-                OutlinedTextField(value = versionCode, onValueChange = { versionCode = it }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                val fieldColors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = textPrimary,
+                    unfocusedTextColor = textPrimary,
+                    disabledTextColor = textPrimary,
+                    errorTextColor = textPrimary,
+                    focusedContainerColor = surfaceElevated,
+                    unfocusedContainerColor = surfaceElevated,
+                    disabledContainerColor = surfaceElevated,
+                    errorContainerColor = surfaceElevated,
+                    focusedBorderColor = PurpleAccent,
+                    unfocusedBorderColor = textSecondary.copy(alpha = .45f),
+                    disabledBorderColor = textSecondary.copy(alpha = .25f),
+                    cursorColor = PurpleAccent,
+                    focusedLabelColor = textSecondary,
+                    unfocusedLabelColor = textSecondary,
+                    focusedPlaceholderColor = textSecondary,
+                    unfocusedPlaceholderColor = textSecondary
+                )
+                val fieldStyle = androidx.compose.ui.text.TextStyle(color = textPrimary, fontSize = 14.sp)
+                Text(I18n.get("project_name"), fontSize = 12.sp, color = textSecondary)
+                OutlinedTextField(value = appName, onValueChange = { appName = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, textStyle = fieldStyle, shape = RoundedCornerShape(14.dp))
+                Text(I18n.get("application_id"), fontSize = 12.sp, color = textSecondary)
+                OutlinedTextField(value = appId, onValueChange = { appId = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, textStyle = fieldStyle, shape = RoundedCornerShape(14.dp))
+                Text(I18n.get("version_name"), fontSize = 12.sp, color = textSecondary)
+                OutlinedTextField(value = versionName, onValueChange = { versionName = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, textStyle = fieldStyle, shape = RoundedCornerShape(14.dp))
+                Text(I18n.get("version_code"), fontSize = 12.sp, color = textSecondary)
+                OutlinedTextField(value = versionCode, onValueChange = { versionCode = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors, textStyle = fieldStyle, shape = RoundedCornerShape(14.dp))
                 if (localError.isNotBlank()) Text(localError, color = ErrorRed, fontSize = 12.sp)
             }
         },
@@ -1122,6 +1178,7 @@ fun SettingsScreenContent(
     val language by vm.settings.language.collectAsState(initial = Language.RU)
     val anims by vm.settings.animationsEnabled.collectAsState(initial = true)
     val smartLogs by vm.settings.smartLogFilterEnabled.collectAsState(initial = true)
+    val autoSnapshots by vm.settings.autoSnapshotsEnabled.collectAsState(initial = true)
     val buildMode by vm.settings.buildMode.collectAsState(initial = BuildMode.GITHUB)
     val currentToken by vm.settings.token.collectAsState(initial = "")
     val trashProjects by vm.trashProjects.collectAsState()
@@ -1135,6 +1192,7 @@ fun SettingsScreenContent(
     var selectedLang by remember(language) { mutableStateOf(language) }
     var selectedAnims by remember(anims) { mutableStateOf(anims) }
     var selectedSmartLogs by remember(smartLogs) { mutableStateOf(smartLogs) }
+    var selectedAutoSnapshots by remember(autoSnapshots) { mutableStateOf(autoSnapshots) }
 
     var selectedBuildMode by remember(buildMode) { mutableStateOf(buildMode) }
     var tokenField by remember(currentToken) { mutableStateOf(currentToken) }
@@ -1169,6 +1227,7 @@ fun SettingsScreenContent(
                         I18n.setLanguage(selectedLang)
                         vm.settings.saveAnimationsEnabled(selectedAnims)
                         vm.settings.saveSmartLogFilterEnabled(selectedSmartLogs)
+                        vm.settings.saveAutoSnapshotsEnabled(selectedAutoSnapshots)
                         vm.settings.saveBuildMode(selectedBuildMode)
                         vm.settings.saveToken(tokenField.trim())
                         onBack()
@@ -1282,6 +1341,18 @@ fun SettingsScreenContent(
                     onCheckedChange = { selectedSmartLogs = it },
                     checkedLabel = I18n.get("short_log_mode"),
                     uncheckedLabel = I18n.get("full_log_mode"),
+                    animationsEnabled = anims
+                )
+            }
+            item {
+                SettingsToggleCard(
+                    surfaceElevated, panel, textPrimary, textSecondary,
+                    title = I18n.get("auto_snapshots"),
+                    description = I18n.get("auto_snapshots_desc"),
+                    checked = selectedAutoSnapshots,
+                    onCheckedChange = { selectedAutoSnapshots = it },
+                    checkedLabel = I18n.get("on"),
+                    uncheckedLabel = I18n.get("off"),
                     animationsEnabled = anims
                 )
             }
@@ -1577,6 +1648,7 @@ private fun SettingsToggleCard(
 @Composable
 private fun TrashScreenContent(
     vm: MainViewModel,
+    bg: Color,
     textPrimary: Color,
     textSecondary: Color,
     surfaceElevated: Color,
@@ -1585,7 +1657,7 @@ private fun TrashScreenContent(
     val items by vm.trashProjects.collectAsState()
     val status by vm.trashStatus.collectAsState()
     LaunchedEffect(Unit) { vm.loadTrashProjects() }
-    Column(Modifier.fillMaxSize().background(BgDark)) {
+    Column(Modifier.fillMaxSize().background(bg)) {
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -1611,18 +1683,28 @@ private fun TrashScreenContent(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(items, key = { it.path }) { item ->
+                items(items, key = { it.id }) { item ->
                     val remainingMillis = (5L * 24 * 60 * 60 * 1000 - (System.currentTimeMillis() - item.deletedAtMillis)).coerceAtLeast(0L)
                     val remainingDays = (remainingMillis + 86_399_999L) / 86_400_000L
                     Surface(shape = RoundedCornerShape(20.dp), color = surfaceElevated, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Surface(shape = RoundedCornerShape(14.dp), color = PurplePrimary.copy(alpha = 0.16f)) {
-                                    Icon(Icons.Outlined.Archive, contentDescription = null, tint = PurpleAccent, modifier = Modifier.padding(12.dp).size(26.dp))
+                                    Icon(
+                                        imageVector = if (item.kind == com.apktrial.app.data.TrashKind.APK) Icons.Filled.Android else Icons.Outlined.Archive,
+                                        contentDescription = null,
+                                        tint = PurpleAccent,
+                                        modifier = Modifier.padding(12.dp).size(26.dp)
+                                    )
                                 }
                                 Column(Modifier.weight(1f)) {
-                                    Text(item.originalName, color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2)
-                                    Text(if (item.deletedAtMillis > 0L) SimpleDateFormat("dd.MM.yyyy • HH:mm", Locale.getDefault()).format(Date(item.deletedAtMillis)) else "", color = textSecondary, fontSize = 12.sp)
+                                    Text(item.name, color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2)
+                                    Text(
+                                        I18n.get(if (item.kind == com.apktrial.app.data.TrashKind.APK) "trash_kind_apk" else "trash_kind_project") +
+                                            if (item.deletedAtMillis > 0L) " • " + SimpleDateFormat("dd.MM.yyyy • HH:mm", Locale.getDefault()).format(Date(item.deletedAtMillis)) else "",
+                                        color = textSecondary,
+                                        fontSize = 12.sp
+                                    )
                                 }
                             }
                             Surface(shape = RoundedCornerShape(50), color = PurplePrimary.copy(alpha = 0.14f)) {

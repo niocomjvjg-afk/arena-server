@@ -32,8 +32,10 @@ object AiProviderCatalog {
         AiProviderSpec("deepinfra", "DeepInfra", "https://api.deepinfra.com/v1/openai", false),
         AiProviderSpec("nebius", "Nebius", "", false),
         AiProviderSpec("ollama", "Ollama (облако)", "", false),
+        AiProviderSpec("ollama_local", "Ollama (локально)", "http://127.0.0.1:11434/v1", true),
+        AiProviderSpec("lmstudio", "LM Studio (локально)", "http://127.0.0.1:1234/v1", true),
         AiProviderSpec("azure", "Azure OpenAI", "", false),
-        AiProviderSpec("custom", "Свой OpenAI-совместимый", "", true)
+        AiProviderSpec("custom", "Свой провайдер", "", true)
     )
 
     fun byId(id: String): AiProviderSpec? = all.firstOrNull { it.id == id }

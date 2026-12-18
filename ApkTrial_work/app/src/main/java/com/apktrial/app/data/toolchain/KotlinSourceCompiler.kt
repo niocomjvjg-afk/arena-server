@@ -40,6 +40,10 @@ object KotlinSourceCompiler {
 
     private val runtimeRoles = listOf(
         "kotlin-compiler-embeddable-$KOTLIN_VERSION.jar",
+        "kotlin-compiler-embeddable-$KOTLIN_VERSION-2.jar",
+        "kotlin-compiler-embeddable-$KOTLIN_VERSION-3.jar",
+        "kotlin-compiler-embeddable-$KOTLIN_VERSION-4.jar",
+        "kotlin-compiler-embeddable-$KOTLIN_VERSION-5.jar",
         "kotlin-stdlib-$KOTLIN_VERSION.jar",
         "kotlin-script-runtime-$KOTLIN_VERSION.jar",
         "kotlin-reflect-1.6.10.jar",
@@ -97,6 +101,7 @@ object KotlinSourceCompiler {
         val notes = ArrayList<String>()
         val files = LinkedHashMap<String, File>()
 
+        OfflineBundle.ensureInstalled(context)
         val manifestProblems = OfflineBundle.verify(context)
         if (manifestProblems.isNotEmpty()) {
             problems += "Пакет Kotlin toolchain не установлен или повреждён: " +
@@ -153,8 +158,8 @@ object KotlinSourceCompiler {
 
         notes += "Запуск Kotlin compiler на ART с DEX-конвертацией не проверен на физическом ARM64-устройстве в этой сборке"
         if (plugin.isFile && containsDex(plugin)) {
-            notes += "K2JVMCompiler загружает -Xplugin через URLClassLoader (.class); DEX-плагин Compose на ART " +
-                "может не загрузиться без встроенной регистрации плагина. Результат компилятора показывается без подмены."
+            notes += "Compose Compiler DEX добавлен в тот же DexClassLoader, а его META-INF/services доступен через -Xplugin; " +
+                "на устройстве результат компилятора показывается без подмены."
         }
         return RuntimeAudit(
             ready = problems.isEmpty(),

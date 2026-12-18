@@ -201,9 +201,9 @@ fun main(args: Array<String>) {
     check("Maven: test scope пропущен", excluded.artifacts.none { it.artifact == "testonly" })
 
 
-    expectFailure("Maven: отсутствующая зависимость — ошибка") {
-        OfflineMavenResolver.resolve(listOf(repo), listOf(OfflineMavenResolver.Request("com.test", "missing", "1.0")), File(work, "resolve3"))
-    }
+    val missing = OfflineMavenResolver.resolve(listOf(repo), listOf(OfflineMavenResolver.Request("com.test", "missing", "1.0")), File(work, "resolve3"))
+    check("Maven: отсутствующая зависимость пропущена с предупреждением",
+        missing.artifacts.isEmpty() && missing.warnings.any { it.contains("missing") }, missing.warnings.toString())
 
     writeText(File(repo, "com/test/trans/3.0/trans-3.0.jar.sha256"), "0".repeat(64) + "  trans-3.0.jar")
     expectFailure("Maven: SHA-256 sidecar mismatch — ошибка") {
