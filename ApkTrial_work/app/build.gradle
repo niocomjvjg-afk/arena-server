@@ -12,7 +12,7 @@ android {
         minSdk 24
         targetSdk 34
         versionCode 46
-        versionName "1.1"
+        versionName rootProject.ext.APP_VERSION_NAME
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
