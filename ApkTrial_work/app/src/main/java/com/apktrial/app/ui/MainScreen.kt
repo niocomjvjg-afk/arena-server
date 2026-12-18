@@ -445,7 +445,7 @@ private fun ListScreenContent(
                     color = surfaceElevated,
                     animationsEnabled = animationsEnabled
                 ) {
-                    Text("AI", color = PurpleAccent, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = I18n.get("ai_title"), tint = PurpleAccent, modifier = Modifier.size(22.dp))
                 }
 
                 AnimatedSurfaceButton(
