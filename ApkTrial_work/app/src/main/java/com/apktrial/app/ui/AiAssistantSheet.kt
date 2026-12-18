@@ -1670,52 +1670,6 @@ private fun AiSettingsDialog(
                 }
 
                 Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // Provider picker
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().clickable { providerPickerOpen = !providerPickerOpen },
-                        shape = RoundedCornerShape(18.dp),
-                        color = PurplePrimary.copy(alpha = .12f),
-                        border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .55f))
-                    ) {
-                        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            ProviderBadge(providerVendor(selectedOption.id), size = 36.dp)
-                            Spacer(Modifier.width(10.dp))
-                            Text(providerLabel(context, selectedOption), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Icon(
-                                Icons.Filled.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = PurpleAccent,
-                                modifier = Modifier.graphicsLayer { rotationZ = providerChevron }
-                            )
-                        }
-                    }
-
-                    AnimatedVisibility(visible = providerPickerOpen, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(150)) + shrinkVertically()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            aiProviders.forEach { option ->
-                                val selected = provider == option.id
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().clickable {
-                                        provider = option.id
-                                        providerPickerOpen = false
-                                    },
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = if (selected) PurplePrimary.copy(alpha = .18f) else cardBg,
-                                    border = BorderStroke(1.dp, if (selected) PurpleAccent else borderColor)
-                                ) {
-                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        ProviderBadge(providerVendor(option.id), size = 40.dp)
-                                        Column(Modifier.weight(1f)) {
-                                            Text(providerLabel(context, option), color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            Text(providerDescription(option), color = textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        }
-                                        if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = I18n.get("ai_selected"), tint = PurpleAccent)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
                     // Key input card
                     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = cardBg, border = BorderStroke(1.dp, borderColor)) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1976,6 +1930,273 @@ private fun AiSettingsDialog(
                             }
                         }
                     }
+                    // Key input card
+                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = cardBg, border = BorderStroke(1.dp, borderColor)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ProviderBadge(providerVendor(selectedOption.id), size = 30.dp)
+                                Text(I18n.getf("ai_provider_section", providerLabel(context, selectedOption)), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            }
+
+                            OutlinedTextField(
+                                value = keyField,
+                                onValueChange = { keyField = it; status = "" },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text(I18n.get(if (isLocal) "ai_key_optional" else "ai_key_label")) },
+                                supportingText = { Text(I18n.get("ai_key_hint"), fontSize = 12.sp, color = textSecondary) },
+                                singleLine = true,
+                                visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                trailingIcon = {
+                                    IconButton(onClick = { keyVisible = !keyVisible }) {
+                                        AnimatedContent(
+                                            targetState = keyVisible,
+                                            transitionSpec = {
+                                                (fadeIn(tween(170)) + scaleIn(initialScale = 0.55f, animationSpec = tween(200)))
+                                                    .togetherWith(fadeOut(tween(120)) + scaleOut(targetScale = 0.55f, animationSpec = tween(120)))
+                                            },
+                                            label = "keyVisibilityEye"
+                                        ) { visible ->
+                                            Icon(if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = null, tint = textSecondary)
+                                        }
+                                    }
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = textPrimary, unfocusedTextColor = textPrimary, focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f), cursorColor = PurpleAccent)
+                            )
+
+                            if (savedForProvider != null) {
+                                OutlinedButton(
+                                    enabled = !modelsLoading,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .5f)),
+                                    onClick = {
+                                        modelsLoading = true
+                                        modelsOpen = true
+                                        val base = savedForProvider.baseUrl
+                                        val key = savedForProvider.apiKey
+                                        scope.launch {
+                                            val result = withContext(Dispatchers.IO) { runCatching { fetchModels(savedForProvider.provider, base, key) }.getOrNull() }
+                                            if (result != null && result.first in 200..299) {
+                                                val parsed = parseModelIds(result.second)
+                                                if (parsed.isNotEmpty()) models = parsed
+                                                if (parsed.isEmpty()) status = I18n.get("ai_models_empty")
+                                            } else {
+                                                status = I18n.getf("ai_check_failed", (result?.first ?: -1).toString())
+                                            }
+                                            modelsLoading = false
+                                        }
+                                    }
+                                ) {
+                                    if (modelsLoading) CircularProgressIndicator(Modifier.size(14.dp), color = PurpleAccent, strokeWidth = 2.dp)
+                                    else Icon(Icons.Filled.Refresh, contentDescription = null, tint = PurpleAccent, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(I18n.get("ai_load_models"), color = PurpleAccent)
+                                }
+                            }
+
+                            if (modelsOpen && models.isNotEmpty()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    val activeModel = savedForProvider?.model
+                                    val selectedIndex = models.indexOf(activeModel)
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth().clickable { modelsOpen = false },
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = PurplePrimary.copy(alpha = .10f),
+                                        border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .35f))
+                                    ) {
+                                        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            ProviderBadge(if (activeModel != null) vendorOf(activeModel) else providerVendor(selectedOption.id), size = 26.dp)
+                                            Spacer(Modifier.width(8.dp))
+                                            Column(Modifier.weight(1f)) {
+                                                Text(if (activeModel != null) activeModel else I18n.get("ai_pick_model"), color = textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                if (selectedIndex >= 0) Text("${selectedIndex + 1} / ${models.size}", color = textSecondary, fontSize = 10.sp)
+                                            }
+                                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent, modifier = Modifier.graphicsLayer { rotationZ = modelsChevron })
+                                        }
+                                    }
+                                    AnimatedVisibility(visible = modelsOpen, enter = fadeIn(tween(180)) + expandVertically(tween(200)), exit = fadeOut(tween(140)) + shrinkVertically(tween(160))) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text(I18n.get("ai_models_loaded"), color = textSecondary, fontSize = 12.sp)
+                                            models.take(modelLimit).forEach { modelId ->
+                                                val active = savedForProvider?.model == modelId
+                                                Surface(
+                                                    modifier = Modifier.fillMaxWidth().clickable {
+                                                        val current = keys.lastOrNull { it.provider == provider } ?: return@clickable
+                                                        onKeysChanged(keys.filterNot { it.provider == provider && it.apiKey == current.apiKey } + current.copy(model = modelId))
+                                                        setActiveProvider(context, provider)
+                                                        modelsOpen = false
+                                                    },
+                                                    shape = RoundedCornerShape(14.dp),
+                                                    color = if (active) PurplePrimary.copy(alpha = .16f) else cardBg,
+                                                    border = BorderStroke(1.dp, if (active) PurpleAccent else borderColor)
+                                                ) {
+                                                    Row(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                        ProviderBadge(vendorOf(modelId), size = 28.dp)
+                                                        Text(modelId, color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                                        if (active) Icon(Icons.Filled.CheckCircle, contentDescription = I18n.get("ai_selected"), tint = PurpleAccent, modifier = Modifier.size(18.dp))
+                                                    }
+                                                }
+                                            }
+                                            if (models.size > modelLimit) {
+                                                TextButton(onClick = { modelLimit += 20 }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                                                    Text(I18n.getf("ai_show_more", (models.size - modelLimit).toString()), color = PurpleAccent, fontSize = 13.sp)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Verify and save key (outside advanced settings)
+                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = cardBg, border = BorderStroke(1.dp, borderColor)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                enabled = !checking && (keyField.isNotBlank() || isLocal),
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary, disabledContainerColor = PurplePrimary.copy(alpha = .28f), disabledContentColor = textSecondary),
+                                onClick = {
+                                    checking = true
+                                    status = ""
+                                    val base = baseUrlField.trim().trimEnd('/').ifBlank { selectedOption.baseUrl }
+                                    val key = keyField.trim()
+                                    scope.launch {
+                                        val check = withContext(Dispatchers.IO) {
+                                            runCatching { fetchModels(selectedOption.id, base, key) }.getOrElse { -1 to (it.message ?: I18n.get("ai_connection_error")) }
+                                        }
+                                        if (check.first in 200..299) {
+                                            val parsed = parseModelIds(check.second)
+                                            if (parsed.isNotEmpty()) models = parsed
+                                            val model = models.firstOrNull()
+                                                ?: savedForProvider?.model?.takeIf { it.isNotBlank() }
+                                                ?: selectedOption.defaultModel.takeIf { it.isNotBlank() }
+                                                ?: "default"
+                                            val label = customName.trim().ifBlank { providerLabel(context, selectedOption) }
+                                            val entry = AiProviderKey(selectedOption.id, label, base, key, model)
+                                            onKeysChanged(keys.filterNot { it.provider == entry.provider && it.apiKey == entry.apiKey } + entry)
+                                            setActiveProvider(context, entry.provider)
+                                            prefs.edit().putString("base_url_$provider", base).putString("name_$provider", customName.trim()).apply()
+                                            keyField = ""
+                                            status = I18n.get("ai_key_saved")
+                                            modelsOpen = models.isNotEmpty()
+                                        } else {
+                                            status = I18n.getf("ai_check_failed", check.first.toString()) + ": " + check.second.take(200)
+                                        }
+                                        checking = false
+                                    }
+                                }
+                            ) {
+                                if (checking) {
+                                    CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                }
+                                Text(I18n.get("ai_verify_key"), fontWeight = FontWeight.SemiBold)
+                            }
+
+                            if (status.isNotBlank()) {
+                                Text(status, color = if (status == I18n.get("ai_key_saved") || status == I18n.get("ai_advanced_saved")) PurpleAccent else textSecondary, fontSize = 12.sp, lineHeight = 17.sp)
+                            }
+                        }
+                    }
+
+                    // Advanced settings
+                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = cardBg, border = BorderStroke(1.dp, borderColor)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth().clickable { advancedOpen = !advancedOpen }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(I18n.get("ai_advanced"), color = PurpleAccent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent, modifier = Modifier.graphicsLayer { rotationZ = advancedChevron })
+                            }
+                            AnimatedVisibility(visible = advancedOpen, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(150)) + shrinkVertically()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    AdvancedField(I18n.get("ai_custom_name"), customName, { customName = it }, textPrimary, textSecondary)
+                                    AdvancedField(I18n.get("ai_base_url"), baseUrlField, { baseUrlField = it }, textPrimary, textSecondary)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        AdvancedField(I18n.get("ai_temperature"), temperatureField, { temperatureField = it }, textPrimary, textSecondary, Modifier.weight(1f))
+                                        AdvancedField(I18n.get("ai_top_p"), topPField, { topPField = it }, textPrimary, textSecondary, Modifier.weight(1f))
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        AdvancedField(I18n.get("ai_max_tokens"), maxTokensField, { maxTokensField = it }, textPrimary, textSecondary, Modifier.weight(1f))
+                                        AdvancedField(I18n.get("ai_timeout"), timeoutField, { timeoutField = it }, textPrimary, textSecondary, Modifier.weight(1f))
+                                    }
+                                    OutlinedTextField(
+                                        value = systemPromptField,
+                                        onValueChange = { systemPromptField = it },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        label = { Text(I18n.get("ai_system_prompt"), fontSize = 12.sp) },
+                                        minLines = 2,
+                                        maxLines = 4,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = textPrimary, unfocusedTextColor = textPrimary, focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f), cursorColor = PurpleAccent)
+                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().clickable { autoApproveField = !autoApproveField }.padding(vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(I18n.get("ai_auto_approve"), color = textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                            Text(I18n.get("ai_auto_approve_hint"), color = textSecondary, fontSize = 11.sp, lineHeight = 15.sp)
+                                        }
+                                        androidx.compose.material3.Switch(
+                                            checked = autoApproveField,
+                                            onCheckedChange = { autoApproveField = it },
+                                            colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = PurplePrimary, uncheckedThumbColor = Color.LightGray, uncheckedTrackColor = Color.DarkGray)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Provider picker
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().clickable { providerPickerOpen = !providerPickerOpen },
+                        shape = RoundedCornerShape(18.dp),
+                        color = PurplePrimary.copy(alpha = .12f),
+                        border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .55f))
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            ProviderBadge(providerVendor(selectedOption.id), size = 36.dp)
+                            Spacer(Modifier.width(10.dp))
+                            Text(providerLabel(context, selectedOption), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Icon(
+                                Icons.Filled.KeyboardArrowDown,
+                                contentDescription = null,
+                                tint = PurpleAccent,
+                                modifier = Modifier.graphicsLayer { rotationZ = providerChevron }
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(visible = providerPickerOpen, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(150)) + shrinkVertically()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            aiProviders.forEach { option ->
+                                val selected = provider == option.id
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        provider = option.id
+                                        providerPickerOpen = false
+                                    },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = if (selected) PurplePrimary.copy(alpha = .18f) else cardBg,
+                                    border = BorderStroke(1.dp, if (selected) PurpleAccent else borderColor)
+                                ) {
+                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        ProviderBadge(providerVendor(option.id), size = 40.dp)
+                                        Column(Modifier.weight(1f)) {
+                                            Text(providerLabel(context, option), color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(providerDescription(option), color = textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                        if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = I18n.get("ai_selected"), tint = PurpleAccent)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+
                     keyToDelete?.let { target ->
                         AlertDialog(
                             onDismissRequest = { keyToDelete = null },
@@ -2009,6 +2230,51 @@ private fun AiSettingsDialog(
                         )
                     }
                 }
+
+                    // Provider picker
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().clickable { providerPickerOpen = !providerPickerOpen },
+                        shape = RoundedCornerShape(18.dp),
+                        color = PurplePrimary.copy(alpha = .12f),
+                        border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .55f))
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            ProviderBadge(providerVendor(selectedOption.id), size = 36.dp)
+                            Spacer(Modifier.width(10.dp))
+                            Text(providerLabel(context, selectedOption), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Icon(
+                                Icons.Filled.KeyboardArrowDown,
+                                contentDescription = null,
+                                tint = PurpleAccent,
+                                modifier = Modifier.graphicsLayer { rotationZ = providerChevron }
+                            )
+                        }
+                    }
+                    AnimatedVisibility(visible = providerPickerOpen, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(150)) + shrinkVertically()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            aiProviders.forEach { option ->
+                                val selected = provider == option.id
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        provider = option.id
+                                        providerPickerOpen = false
+                                    },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = if (selected) PurplePrimary.copy(alpha = .18f) else cardBg,
+                                    border = BorderStroke(1.dp, if (selected) PurpleAccent else borderColor)
+                                ) {
+                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        ProviderBadge(providerVendor(option.id), size = 40.dp)
+                                        Column(Modifier.weight(1f)) {
+                                            Text(providerLabel(context, option), color = textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(providerDescription(option), color = textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                        if (selected) Icon(Icons.Filled.CheckCircle, contentDescription = I18n.get("ai_selected"), tint = PurpleAccent)
+                                    }
+                                }
+                            }
+                        }
+                    }
 
                 Button(
                     onClick = onDismiss,
