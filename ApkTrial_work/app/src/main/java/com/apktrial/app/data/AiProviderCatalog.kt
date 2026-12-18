@@ -12,6 +12,7 @@ data class AiProviderSpec(
 
 object AiProviderCatalog {
     val all: List<AiProviderSpec> = listOf(
+        AiProviderSpec("github", "GitHub Models", "https://models.github.ai/inference", true),
         AiProviderSpec("openai", "OpenAI", "https://api.openai.com/v1", true),
         AiProviderSpec("anthropic", "Anthropic (Claude)", "https://api.anthropic.com/v1", false, openAiCompatible = false),
         AiProviderSpec("google", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai/", true),

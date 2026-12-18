@@ -634,13 +634,29 @@ object LocalApkBuilder {
             val stage = current
             if (stage != null && stageStatus[stage] != StageStatus.DONE && stageStatus[stage] != StageStatus.SKIPPED) {
                 stageStatus[stage] = StageStatus.FAILED
-                val message = error.message ?: error.javaClass.simpleName
+                val message = describeError(error)
                 callbacks.onStage(StageUpdate(stage, StageStatus.FAILED, message))
                 callbacks.onProgress(-1, "${stage.title}: ошибка")
                 throw IllegalStateException("Этап «${stage.title}» завершился ошибкой: $message", error)
             }
             throw error
         }
+    }
+
+    fun describeError(error: Throwable): String {
+        var current: Throwable? = error
+        var depth = 0
+        while (current != null && depth < 8) {
+            val message = current.message?.trim().orEmpty()
+            if (message.isNotEmpty()) {
+                return if (current === error) message else "${message} (${current.javaClass.simpleName})"
+            }
+            val next = current.cause
+            if (next == null) return current.javaClass.name
+            current = next
+            depth++
+        }
+        return error.javaClass.name
     }
 
     fun defaultRepositoryDir(context: Context): File =

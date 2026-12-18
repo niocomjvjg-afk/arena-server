@@ -139,6 +139,13 @@ import java.net.URL
 
 private val BUILD_ACTIVE = setOf(BuildStatus.UPLOADING, BuildStatus.BUILDING, BuildStatus.DOWNLOADING)
 private val BUILD_DONE = setOf(BuildStatus.SUCCESS, BuildStatus.FAILED)
+private const val GITHUB_MODELS_BASE = "https://models.github.ai/inference"
+private const val GITHUB_DEFAULT_MODEL = "openai/gpt-4o-mini"
+
+private fun githubFallbackKey(token: String): AiProviderKey? =
+    token.takeIf { it.isNotBlank() }?.let {
+        AiProviderKey("github", "GitHub Models", GITHUB_MODELS_BASE, it, GITHUB_DEFAULT_MODEL)
+    }
 private val DARK_LOGO_VENDORS = setOf("moonshot", "zai", "xai", "perplexity", "openrouter")
 private val LOCAL_PROVIDERS = setOf("ollama_local", "lmstudio")
 
@@ -441,6 +448,7 @@ fun AiAssistantSheet(
     var pendingConfirm by remember { mutableStateOf<Pair<String, CompletableDeferred<Boolean>>?>(null) }
     val autoApproveWrites = remember { mutableStateOf(false) }
     var apkRemaining by remember { mutableStateOf(com.apktrial.app.ai.ApkTokenStore.remaining(context)) }
+    var providerTokens by remember { mutableStateOf<Double?>(null) }
     val aiRunner = remember {
         com.apktrial.app.ai.AiCommandRunner(
             workspace = aiWorkspace,
@@ -502,7 +510,13 @@ fun AiAssistantSheet(
     var attachments by remember { mutableStateOf<List<AiAttachment>>(emptyList()) }
     var attachLoad by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var showAttachmentMenu by rememberSaveable { mutableStateOf(false) }
-    var headerMenuOpen by remember { mutableStateOf(false) }
+    val githubFallback = githubFallbackKey(githubToken)
+    val activeKey = keys.firstOrNull { it.provider == activeProviderId(context) } ?: keys.firstOrNull() ?: githubFallback
+    LaunchedEffect(activeKey?.provider, activeKey?.apiKey, activeKey?.baseUrl) {
+        providerTokens = if (activeKey == null) null else withContext(Dispatchers.IO) {
+            runCatching { com.apktrial.app.ai.ProviderBalance.tokens(activeKey.baseUrl, activeKey.apiKey) }.getOrNull()
+        }
+    }
     val clipboard = LocalClipboardManager.current
     val listState = rememberLazyListState()
 
@@ -530,14 +544,19 @@ fun AiAssistantSheet(
             }
         }
     }
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) scope.launch {
-            val loaded = withContext(Dispatchers.IO) {
-                runCatching { readAttachment(context, uri) { name, fraction -> attachLoad = name to (fraction * 100).toInt() } }.getOrNull()
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            scope.launch {
+                var failed = false
+                for (uri in uris) {
+                    val loaded = withContext(Dispatchers.IO) {
+                        runCatching { readAttachment(context, uri) { name, fraction -> attachLoad = name to (fraction * 100).toInt() } }.getOrNull()
+                    }
+                    if (loaded != null) attachments = attachments + loaded else failed = true
+                }
+                attachLoad = null
+                if (failed) AppToast.show(I18n.get("ai_photo_failed"))
             }
-            attachLoad = null
-            if (loaded != null) attachments = attachments + loaded
-            else AppToast.show(I18n.get("ai_photo_failed"))
         }
     }
 
@@ -567,14 +586,6 @@ fun AiAssistantSheet(
             if (com.apktrial.app.data.ApkServerClient.enabled && serverToken.isNotBlank()) {
                 val bal = withContext(Dispatchers.IO) { com.apktrial.app.data.ApkServerClient.balance(serverToken) }
                 if (bal != null) apkRemaining = bal.toDouble()
-                if (bal != null && bal.signum() <= 0) {
-                    val stop = I18n.get("ai_tokens_out")
-                    messages.add(AiChatMessage("assistant", stop, stop))
-                    saveAiHistory(context, messages.toList())
-                    autoApproveWrites.value = false
-                    busy = false
-                    return@launch
-                }
             }
             com.apktrial.app.ai.AiUsageTracker.reset()
             val answer = withContext(Dispatchers.IO) {
@@ -632,12 +643,6 @@ fun AiAssistantSheet(
     fun send() {
         val text = prompt.trim()
         if (!canSend || (text.isEmpty() && attachments.isEmpty())) return
-        if (com.apktrial.app.ai.ApkTokenStore.remaining(context) <= 0.0) {
-            val stop = I18n.get("ai_tokens_out")
-            messages.add(AiChatMessage("assistant", stop, stop))
-            saveAiHistory(context, messages.toList())
-            return
-        }
         val sentAttachments = attachments
         val messageText = buildString {
             append(text)
@@ -659,8 +664,8 @@ fun AiAssistantSheet(
     AppToastHost()
 
     if (chatModelsOpen) {
-        val chatKey = keys.firstOrNull { it.provider == activeProviderId(context) } ?: keys.firstOrNull()
-        LaunchedEffect(chatModelsOpen, chatKey?.provider) {
+        val chatKey = keys.firstOrNull { it.provider == activeProviderId(context) } ?: keys.firstOrNull() ?: githubFallback
+        LaunchedEffect(chatModelsOpen, chatKey?.provider, chatKey?.apiKey, chatKey?.baseUrl) {
             chatModels = emptyList()
             chatModelsLoading = true
             if (chatKey != null) {
@@ -677,9 +682,14 @@ fun AiAssistantSheet(
         }
         Dialog(onDismissRequest = { chatModelsOpen = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Box(Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
-                Surface(shape = RoundedCornerShape(22.dp), color = sheetBg, shadowElevation = 8.dp, border = BorderStroke(1.dp, textSecondary.copy(alpha = .15f))) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(I18n.get("ai_pick_model"), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Surface(shape = RoundedCornerShape(22.dp), color = sheetBg, shadowElevation = 0.dp, tonalElevation = 0.dp, border = BorderStroke(1.dp, textSecondary.copy(alpha = .15f))) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(I18n.get("ai_pick_model_title"), color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { chatModelsOpen = false }, modifier = Modifier.size(34.dp)) {
+                                Icon(Icons.Filled.Close, contentDescription = I18n.get("ai_close"), tint = textSecondary, modifier = Modifier.size(20.dp))
+                            }
+                        }
                         if (chatKey == null) {
                             Text(I18n.get("ai_subtitle_none"), color = textSecondary, fontSize = 13.sp)
                         } else if (chatModelsLoading) {
@@ -687,6 +697,8 @@ fun AiAssistantSheet(
                                 CircularProgressIndicator(Modifier.size(16.dp), color = PurpleAccent, strokeWidth = 2.dp)
                                 Text(I18n.get("ai_models_loading"), color = textSecondary, fontSize = 13.sp)
                             }
+                        } else if (chatModels.isEmpty()) {
+                            Text(I18n.get("ai_no_models"), color = textSecondary, fontSize = 13.sp)
                         }
                         LazyColumn(Modifier.heightIn(max = 420.dp)) {
                             items(chatModels) { id ->
@@ -708,6 +720,9 @@ fun AiAssistantSheet(
                                     Text(id, color = textPrimary, fontSize = 14.sp, modifier = Modifier.padding(12.dp))
                                 }
                             }
+                        }
+                        TextButton(onClick = { chatModelsOpen = false }, modifier = Modifier.align(Alignment.End)) {
+                            Text(I18n.get("ai_done"), color = PurpleAccent, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -762,8 +777,7 @@ fun AiAssistantSheet(
                     ) {
                         Text("AI", color = PurpleAccent, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     }
-                    Column(Modifier.weight(1f)) {
-                        val activeKey = keys.firstOrNull { it.provider == activeProviderId(context) } ?: keys.firstOrNull()
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
                             I18n.get("ai_title"),
                             color = textPrimary,
@@ -773,54 +787,45 @@ fun AiAssistantSheet(
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Text(
-                            activeKey?.let { "${it.label} • ${it.model}" } ?: I18n.get("ai_subtitle_none"),
-                            modifier = Modifier.clickable { chatModelsOpen = true },
-                            color = textSecondary,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = PurplePrimary.copy(alpha = .18f),
+                            border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .6f)),
+                            modifier = Modifier.clickable { chatModelsOpen = true }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    activeKey?.let { "${it.label} • ${it.model}" } ?: I18n.get("ai_pick_model_title"),
+                                    color = textPrimary,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = 170.dp)
+                                )
+                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent, modifier = Modifier.size(16.dp))
+                            }
+                        }
                     }
                     Surface(shape = RoundedCornerShape(50), color = PurplePrimary.copy(alpha = .14f), border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .35f))) {
                         Text(
-                            "${com.apktrial.app.ai.ApkNumberFormat.format(apkRemaining)} APK",
+                            "${I18n.get("ai_trial")} • ${providerTokens?.let { com.apktrial.app.ai.ApkNumberFormat.format(it) } ?: "?"}",
                             color = textPrimary,
-                            fontSize = 12.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
                         )
                     }
-                    Box {
-                        IconButton(onClick = { headerMenuOpen = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = I18n.get("ai_more"), tint = textPrimary)
-                        }
-                        DropdownMenu(
-                            expanded = headerMenuOpen,
-                            onDismissRequest = { headerMenuOpen = false },
-                            modifier = Modifier.background(sheetBg)
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(I18n.get("ai_new_chat"), color = textPrimary) },
-                                leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, tint = PurpleAccent) },
-                                onClick = {
-                                    headerMenuOpen = false
-                                    messages.clear()
-                                    saveAiHistory(context, emptyList())
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(I18n.get("ai_settings_open"), color = textPrimary) },
-                                leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null, tint = PurpleAccent) },
-                                onClick = { headerMenuOpen = false; showSettings = true }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(I18n.get("ai_close"), color = textPrimary) },
-                                leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null, tint = textSecondary) },
-                                onClick = { headerMenuOpen = false; requestClose() }
-                            )
-                        }
+                    IconButton(onClick = { showSettings = true }, modifier = Modifier.size(38.dp)) {
+                        Icon(Icons.Filled.Settings, contentDescription = I18n.get("ai_settings_open"), tint = textPrimary, modifier = Modifier.size(21.dp))
+                    }
+                    IconButton(onClick = { requestClose() }, modifier = Modifier.size(38.dp)) {
+                        Icon(Icons.Filled.Close, contentDescription = I18n.get("ai_close"), tint = textPrimary, modifier = Modifier.size(21.dp))
                     }
                 }
 
@@ -853,7 +858,7 @@ fun AiAssistantSheet(
                                     modifier = Modifier.padding(horizontal = 28.dp)
                                 )
                                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 12.dp)) {
-                                    listOf("Почини проект", "Объясни ошибку", "Добавь функцию", "Проверь код").forEach { suggestion ->
+                                    listOf(I18n.get("ai_suggest_fix"), I18n.get("ai_suggest_explain"), I18n.get("ai_suggest_feature"), I18n.get("ai_suggest_review")).forEach { suggestion ->
                                         Surface(
                                             shape = RoundedCornerShape(18.dp),
                                             color = PurplePrimary.copy(alpha = .10f),
@@ -877,7 +882,7 @@ fun AiAssistantSheet(
                                 verticalAlignment = Alignment.Top
                             ) {
                                 if (!isUser) {
-                                    ProviderBadge(providerVendor(activeProviderId(context).ifBlank { "other" }), size = 28.dp)
+                                    ProviderBadge(providerVendor(activeProviderId(context).ifBlank { if (githubFallback != null) "github" else "other" }), size = 28.dp)
                                     Spacer(Modifier.width(8.dp))
                                 }
                                 Surface(
@@ -944,7 +949,7 @@ fun AiAssistantSheet(
                     if (busy) {
                         item {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
-                                ProviderBadge(providerVendor(activeProviderId(context).ifBlank { "other" }), size = 28.dp)
+                                ProviderBadge(providerVendor(activeProviderId(context).ifBlank { if (githubFallback != null) "github" else "other" }), size = 28.dp)
                                 Spacer(Modifier.width(8.dp))
                                 Surface(color = cardBg, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .2f))) {
                                     Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1032,7 +1037,7 @@ fun AiAssistantSheet(
                             border = BorderStroke(1.dp, PurpleAccent.copy(alpha = .22f)),
                             modifier = Modifier.weight(1f).clickable {
                                 showAttachmentMenu = false
-                                photoPicker.launch("image/*")
+                                photoPicker.launch(arrayOf("image/*"))
                             }
                         ) {
                             Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -1056,8 +1061,23 @@ fun AiAssistantSheet(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
                     ) {
+                        val plusRotation by androidx.compose.animation.core.animateFloatAsState(
+                            targetValue = if (showAttachmentMenu) 45f else 0f,
+                            animationSpec = if (animationsEnabled) PressSpring else androidx.compose.animation.core.snap(),
+                            label = "attachPlusRotation"
+                        )
+                        val plusTint by animateColorAsState(
+                            targetValue = if (showAttachmentMenu) PurpleAccent else PurpleAccent,
+                            animationSpec = motion(animationsEnabled, ColorChange),
+                            label = "attachPlusTint"
+                        )
                         IconButton(onClick = { showAttachmentMenu = !showAttachmentMenu }, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Filled.Add, contentDescription = I18n.get("ai_attach"), tint = PurpleAccent)
+                            Icon(
+                                Icons.Filled.Add,
+                                contentDescription = I18n.get("ai_attach"),
+                                tint = plusTint,
+                                modifier = Modifier.graphicsLayer { rotationZ = plusRotation }
+                            )
                         }
                         OutlinedTextField(
                             value = prompt,
@@ -1190,8 +1210,9 @@ private fun AiSettingsDialog(
     var baseUrlField by remember(provider) {
         mutableStateOf(savedForProvider?.baseUrl ?: prefs.getString("base_url_$provider", "")?.ifBlank { selectedOption.baseUrl } ?: selectedOption.baseUrl)
     }
-    var customName by remember(provider) { mutableStateOf(prefs.getString("name_$provider", "") ?: "") }
-    var manualModel by remember(provider, savedForProvider?.model) { mutableStateOf(savedForProvider?.model ?: "") }
+    var customName by remember(provider) {
+        mutableStateOf(prefs.getString("name_$provider", "").orEmpty().ifBlank { providerLabel(context, aiProviders.firstOrNull { it.id == provider } ?: aiProviders.first()) })
+    }
     var temperatureField by remember(provider) { mutableStateOf(prefs.getString("temperature_$provider", "0.2") ?: "0.2") }
     var maxTokensField by remember(provider) { mutableStateOf(prefs.getString("max_tokens_$provider", "") ?: "") }
     var topPField by remember(provider) { mutableStateOf(prefs.getString("top_p_$provider", "") ?: "") }
@@ -1206,6 +1227,40 @@ private fun AiSettingsDialog(
     var modelLimit by remember(provider) { mutableStateOf(20) }
     var providerPickerOpen by remember { mutableStateOf(false) }
     var advancedOpen by rememberSaveable { mutableStateOf(false) }
+    val providerChevron by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (providerPickerOpen) 180f else 0f,
+        animationSpec = motion(animationsEnabled, MotionStd),
+        label = "providerChevron"
+    )
+    val advancedChevron by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (advancedOpen) 180f else 0f,
+        animationSpec = motion(animationsEnabled, MotionStd),
+        label = "advancedChevron"
+    )
+    val modelsChevron by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (modelsOpen) 180f else 0f,
+        animationSpec = motion(animationsEnabled, MotionStd),
+        label = "modelsChevron"
+    )
+
+    // Advanced settings save automatically on every edit.
+    LaunchedEffect(provider, baseUrlField, customName, temperatureField, maxTokensField, topPField, systemPromptField, timeoutField) {
+        prefs.edit()
+            .putString("base_url_$provider", baseUrlField.trim().trimEnd('/'))
+            .putString("name_$provider", customName.trim())
+            .putString("temperature_$provider", temperatureField.trim())
+            .putString("max_tokens_$provider", maxTokensField.trim())
+            .putString("top_p_$provider", topPField.trim())
+            .putString("system_prompt_$provider", systemPromptField)
+            .putString("timeout_$provider", timeoutField.trim())
+            .apply()
+        val cleanBase = baseUrlField.trim().trimEnd('/').ifBlank { selectedOption.baseUrl }
+        val label = customName.trim().ifBlank { providerLabel(context, selectedOption) }
+        val current = keys.lastOrNull { it.provider == provider }
+        if (current != null && (current.baseUrl != cleanBase || current.label != label)) {
+            onKeysChanged(keys.filterNot { it.provider == provider && it.apiKey == current.apiKey } + current.copy(baseUrl = cleanBase, label = label))
+        }
+    }
 
     LaunchedEffect(provider, savedForProvider?.apiKey) {
         if (savedForProvider != null) {
@@ -1223,39 +1278,17 @@ private fun AiSettingsDialog(
         }
     }
 
-    fun applyAdvanced() {
-        val cleanBase = baseUrlField.trim().trimEnd('/').ifBlank { selectedOption.baseUrl }
-        prefs.edit()
-            .putString("base_url_$provider", cleanBase)
-            .putString("name_$provider", customName.trim())
-            .putString("temperature_$provider", temperatureField.trim())
-            .putString("max_tokens_$provider", maxTokensField.trim())
-            .putString("top_p_$provider", topPField.trim())
-            .putString("system_prompt_$provider", systemPromptField)
-            .putString("timeout_$provider", timeoutField.trim())
-            .apply()
-        val current = keys.lastOrNull { it.provider == provider }
-        if (current != null) {
-            val label = customName.trim().ifBlank { providerLabel(context, selectedOption) }
-            val model = manualModel.trim().ifBlank { current.model }
-            val updated = current.copy(baseUrl = cleanBase, model = model, label = label)
-            onKeysChanged(keys.filterNot { it.provider == provider && it.apiKey == current.apiKey } + updated)
-            setActiveProvider(context, provider)
-        }
-        status = I18n.get("ai_advanced_saved")
-    }
-
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = true, dismissOnClickOutside = false, decorFitsSystemWindows = false)) {
-        FullScreenDialogWindow()
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .4f)), contentAlignment = Alignment.Center) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = true)) {
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = sheetBg,
+            shadowElevation = 0.dp,
+            tonalElevation = 0.dp,
+            border = BorderStroke(1.dp, borderColor),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Column(
-                Modifier.fillMaxWidth(0.92f).fillMaxHeight(0.78f)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(sheetBg)
-                    .border(1.dp, borderColor, RoundedCornerShape(22.dp))
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .imePadding()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 // Header
@@ -1269,7 +1302,7 @@ private fun AiSettingsDialog(
                     }
                 }
 
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     // Provider picker
                     Surface(
                         modifier = Modifier.fillMaxWidth().clickable { providerPickerOpen = !providerPickerOpen },
@@ -1285,7 +1318,7 @@ private fun AiSettingsDialog(
                                 Icons.Filled.KeyboardArrowDown,
                                 contentDescription = null,
                                 tint = PurpleAccent,
-                                modifier = Modifier.graphicsLayer { rotationZ = if (providerPickerOpen) 180f else 0f }
+                                modifier = Modifier.graphicsLayer { rotationZ = providerChevron }
                             )
                         }
                     }
@@ -1334,7 +1367,16 @@ private fun AiSettingsDialog(
                                 visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                 trailingIcon = {
                                     IconButton(onClick = { keyVisible = !keyVisible }) {
-                                        Icon(if (keyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = null, tint = textSecondary)
+                                        AnimatedContent(
+                                            targetState = keyVisible,
+                                            transitionSpec = {
+                                                (fadeIn(tween(170)) + scaleIn(initialScale = 0.55f, animationSpec = tween(200)))
+                                                    .togetherWith(fadeOut(tween(120)) + scaleOut(targetScale = 0.55f, animationSpec = tween(120)))
+                                            },
+                                            label = "keyVisibilityEye"
+                                        ) { visible ->
+                                            Icon(if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = null, tint = textSecondary)
+                                        }
                                     }
                                 },
                                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = textPrimary, unfocusedTextColor = textPrimary, focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f), cursorColor = PurpleAccent)
@@ -1388,7 +1430,7 @@ private fun AiSettingsDialog(
                                                 Text(if (activeModel != null) activeModel else I18n.get("ai_pick_model"), color = textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                                 if (selectedIndex >= 0) Text("${selectedIndex + 1} / ${models.size}", color = textSecondary, fontSize = 10.sp)
                                             }
-                                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent)
+                                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent, modifier = Modifier.graphicsLayer { rotationZ = modelsChevron })
                                         }
                                     }
                                     AnimatedVisibility(visible = modelsOpen, enter = fadeIn(tween(180)) + expandVertically(tween(200)), exit = fadeOut(tween(140)) + shrinkVertically(tween(160))) {
@@ -1401,7 +1443,6 @@ private fun AiSettingsDialog(
                                                         val current = keys.lastOrNull { it.provider == provider } ?: return@clickable
                                                         onKeysChanged(keys.filterNot { it.provider == provider && it.apiKey == current.apiKey } + current.copy(model = modelId))
                                                         setActiveProvider(context, provider)
-                                                        manualModel = modelId
                                                         modelsOpen = false
                                                     },
                                                     shape = RoundedCornerShape(14.dp),
@@ -1447,9 +1488,9 @@ private fun AiSettingsDialog(
                                         if (check.first in 200..299) {
                                             val parsed = parseModelIds(check.second)
                                             if (parsed.isNotEmpty()) models = parsed
-                                            val model = manualModel.trim().ifBlank { savedForProvider?.model?.takeIf { it.isNotBlank() } }
-                                                ?: models.firstOrNull()
-                                                ?: selectedOption.defaultModel
+                                            val model = models.firstOrNull()
+                                                ?: savedForProvider?.model?.takeIf { it.isNotBlank() }
+                                                ?: selectedOption.defaultModel.takeIf { it.isNotBlank() }
                                                 ?: "default"
                                             val label = customName.trim().ifBlank { providerLabel(context, selectedOption) }
                                             val entry = AiProviderKey(selectedOption.id, label, base, key, model)
@@ -1484,13 +1525,12 @@ private fun AiSettingsDialog(
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(Modifier.fillMaxWidth().clickable { advancedOpen = !advancedOpen }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(I18n.get("ai_advanced"), color = PurpleAccent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent, modifier = Modifier.graphicsLayer { rotationZ = if (advancedOpen) 180f else 0f })
+                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = PurpleAccent, modifier = Modifier.graphicsLayer { rotationZ = advancedChevron })
                             }
                             AnimatedVisibility(visible = advancedOpen, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(150)) + shrinkVertically()) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     AdvancedField(I18n.get("ai_custom_name"), customName, { customName = it }, textPrimary, textSecondary)
                                     AdvancedField(I18n.get("ai_base_url"), baseUrlField, { baseUrlField = it }, textPrimary, textSecondary)
-                                    AdvancedField(I18n.get("ai_model_id"), manualModel, { manualModel = it }, textPrimary, textSecondary)
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         AdvancedField(I18n.get("ai_temperature"), temperatureField, { temperatureField = it }, textPrimary, textSecondary, Modifier.weight(1f))
                                         AdvancedField(I18n.get("ai_top_p"), topPField, { topPField = it }, textPrimary, textSecondary, Modifier.weight(1f))
@@ -1509,14 +1549,6 @@ private fun AiSettingsDialog(
                                         shape = RoundedCornerShape(12.dp),
                                         colors = OutlinedTextFieldDefaults.colors(focusedTextColor = textPrimary, unfocusedTextColor = textPrimary, focusedBorderColor = PurpleAccent, unfocusedBorderColor = textSecondary.copy(alpha = .35f), cursorColor = PurpleAccent)
                                     )
-                                    Button(
-                                        onClick = { applyAdvanced() },
-                                        modifier = Modifier.fillMaxWidth().height(44.dp),
-                                        shape = RoundedCornerShape(12.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = PurpleAccent)
-                                    ) {
-                                        Text(I18n.get("ai_apply"), fontWeight = FontWeight.SemiBold)
-                                    }
                                 }
                             }
                         }
@@ -1590,7 +1622,9 @@ private fun AdvancedField(
 
 private fun effectiveKeys(context: Context, keys: List<AiProviderKey>, githubToken: String): List<AiProviderKey> {
     val active = activeProviderId(context)
-    return keys.sortedBy { if (it.provider == active) 0 else 1 }
+    val ordered = keys.sortedBy { if (it.provider == active) 0 else 1 }
+    if (ordered.isNotEmpty()) return ordered
+    return listOfNotNull(githubFallbackKey(githubToken))
 }
 
 private fun sendAiMessage(context: Context, keys: List<AiProviderKey>, history: List<AiChatMessage>, images: List<AiAttachment>): String {
@@ -1600,10 +1634,6 @@ private fun sendAiMessage(context: Context, keys: List<AiProviderKey>, history: 
     for (key in keys) {
         if (com.apktrial.app.ai.ProviderBalance.canSpend(key.baseUrl, key.apiKey) == false) {
             lastFailure = "${key.label}: ${I18n.get("ai_no_balance")}"
-            continue
-        }
-        if (!com.apktrial.app.ai.ApkPricing.isVerified(key.model)) {
-            lastFailure = "${key.label}: ${I18n.get("ai_model_unpriced")} (${key.model})"
             continue
         }
         try {

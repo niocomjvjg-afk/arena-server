@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -258,19 +259,10 @@ fun AnimatedButton(
     contentColor: Color = Color.White,
     content: @Composable RowScope.() -> Unit
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed && animationsEnabled) 0.96f else 1f,
-        animationSpec = if (animationsEnabled) PressSpring else androidx.compose.animation.core.snap(),
-        label = "buttonPressScale"
-    )
-
     Button(
         onClick = onClick,
-        modifier = modifier.scale(scale),
+        modifier = modifier,
         enabled = enabled,
-        interactionSource = interactionSource,
         shape = RoundedCornerShape(CornerLarge),
         colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
         content = content
@@ -285,19 +277,10 @@ fun AnimatedIconButton(
     animationsEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed && animationsEnabled) 0.92f else 1f,
-        animationSpec = if (animationsEnabled) PressSpring else androidx.compose.animation.core.snap(),
-        label = "iconButtonPressScale"
-    )
-
     IconButton(
         onClick = onClick,
-        modifier = modifier.scale(scale),
+        modifier = modifier,
         enabled = enabled,
-        interactionSource = interactionSource,
         content = content
     )
 }
@@ -314,23 +297,11 @@ fun AnimatedSurfaceButton(
     enabled: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed && animationsEnabled) 0.97f else 1f,
-        animationSpec = if (animationsEnabled) PressSpring else androidx.compose.animation.core.snap(),
-        label = "surfaceButtonPressScale"
-    )
-    val indication = androidx.compose.foundation.LocalIndication.current
-
     Surface(
         modifier = modifier
-            .scale(scale)
             .clip(shape)
             .clickable(
                 enabled = enabled,
-                interactionSource = interactionSource,
-                indication = indication,
                 onClick = onClick
             ),
         shape = shape,
@@ -404,6 +375,7 @@ private fun ListScreenContent(
 ) {
     var deleteTarget by remember { mutableStateOf<ApkEntry?>(null) }
     var deleteConfirm by remember { mutableStateOf(false) }
+    val offlineReady by vm.offlineToolsReady.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize().background(if (isLight) BgLight else BgDark)) {
 
@@ -486,6 +458,35 @@ private fun ListScreenContent(
         }
 
 
+        AnimatedVisibility(
+            visible = !offlineReady,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val prepTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "prepTools")
+                val prepAngle by prepTransition.animateFloat(
+                    initialValue = 0f,
+                    targetValue = 360f,
+                    animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                        animation = androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing)
+                    ),
+                    label = "prepAngle"
+                )
+                CircularProgressIndicator(
+                    modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = if (animationsEnabled) prepAngle else 0f },
+                    color = PurpleAccent,
+                    strokeWidth = 2.dp,
+                    trackColor = textSecondary.copy(alpha = .2f)
+                )
+                Text(I18n.get("build_preparing"), color = textSecondary, fontSize = 12.sp)
+            }
+        }
+
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
             AnimatedSurfaceButton(
                 onClick = onPickZip,
@@ -529,16 +530,6 @@ private fun ListScreenContent(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedButton(
-                    onClick = onCreateSnapshot,
-                    modifier = Modifier.weight(1f).heightIn(min = 44.dp),
-                    shape = RoundedCornerShape(CornerMedium),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
-                ) {
-                    Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    AutoSizeButtonText(I18n.get("create_snapshot"), 12.sp, 9.sp, true)
-                }
                 OutlinedButton(
                     onClick = onConfigureSource,
                     modifier = Modifier.weight(1f).heightIn(min = 44.dp),
@@ -591,7 +582,7 @@ private fun ListScreenContent(
             apks.isEmpty() -> ListPhase.EMPTY
             else -> ListPhase.LIST
         }
-        Box(modifier = Modifier.weight(1f)) {
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             AnimatedContent(
                 targetState = listPhase,
                 modifier = Modifier.fillMaxSize(),
@@ -605,7 +596,7 @@ private fun ListScreenContent(
                 label = "apkListPhase"
             ) { phase ->
                 when (phase) {
-                    ListPhase.LOADING -> LoadingState(textSecondary)
+                    ListPhase.LOADING -> LoadingState(textSecondary, animationsEnabled)
                     ListPhase.EMPTY -> EmptyState(textSecondary)
                     ListPhase.LIST -> LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -634,11 +625,11 @@ private fun ListScreenContent(
                     }
                 }
             }
-        }
-
-
-        if (buildState.status != BuildStatus.IDLE || selectedZip != null) {
-            ConsolePanel(vm, buildState, selectedZip, onClearZip, textPrimary, textSecondary, surfaceElevated, animationsEnabled)
+            if (buildState.status != BuildStatus.IDLE || selectedZip != null) {
+                Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                    ConsolePanel(vm, buildState, selectedZip, onClearZip, textPrimary, textSecondary, surfaceElevated, animationsEnabled)
+                }
+            }
         }
 
 
@@ -803,7 +794,9 @@ fun ConsolePanel(vm: MainViewModel, buildState: com.apktrial.app.data.BuildState
                             color = textPrimary,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = 2
+                            maxLines = 3,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -982,21 +975,12 @@ fun ApkCard(
                     AutoSizeButtonText(I18n.get("install"), maxFontSize = 12.sp, minFontSize = 9.sp, bold = true)
                 }
 
-                val interactionSource = remember { MutableInteractionSource() }
-                val isPressed by interactionSource.collectIsPressedAsState()
-                val scale by animateFloatAsState(
-                    targetValue = if (isPressed && animationsEnabled) 0.97f else 1f,
-                    animationSpec = if (animationsEnabled) PressSpring else androidx.compose.animation.core.snap(),
-                    label = "shareButtonPressScale"
-                )
-
                 OutlinedButton(
                     onClick = onShare,
-                    modifier = Modifier.weight(1f).height(40.dp).scale(scale),
+                    modifier = Modifier.weight(1f).height(40.dp),
                     shape = RoundedCornerShape(CornerMedium),
                     border = BorderStroke(1.dp, PurplePrimary),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = textPrimary),
-                    interactionSource = interactionSource
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = textPrimary)
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(14.dp), tint = PurplePrimary)
                     Spacer(Modifier.width(4.dp))
@@ -1045,14 +1029,44 @@ fun EmptyState(textSecondary: Color) {
 }
 
 @Composable
-fun LoadingState(textSecondary: Color) {
-
+fun LoadingState(textSecondary: Color, animationsEnabled: Boolean = true) {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "loadingList")
+    val pulse by transition.animateFloat(
+        initialValue = 0.75f,
+        targetValue = 1.05f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(700, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "loadingPulse"
+    )
+    val spin by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.LinearEasing)
+        ),
+        label = "loadingSpin"
+    )
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = textSecondary, modifier = Modifier.size(64.dp))
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                Icons.Outlined.FolderOpen,
+                contentDescription = null,
+                tint = PurpleAccent,
+                modifier = Modifier.size(64.dp).scale(if (animationsEnabled) pulse else 1f)
+            )
+            CircularProgressIndicator(
+                modifier = Modifier.size(84.dp).graphicsLayer { rotationZ = if (animationsEnabled) spin else 0f; alpha = 0.75f },
+                color = PurpleAccent,
+                strokeWidth = 2.dp,
+                trackColor = Color.Transparent
+            )
+        }
         Spacer(Modifier.height(16.dp))
         Text(I18n.get("loading_remote"), color = textSecondary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
@@ -1368,14 +1382,6 @@ fun SettingsScreenContent(
                         textSecondary = textSecondary,
                         onClick = onOpenTrash
                     )
-                    if (selectedZipName != null) {
-                        Spacer(Modifier.height(12.dp))
-                        OutlinedButton(onClick = { vm.moveSelectedProjectToTrash() }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp)) {
-                            Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(I18n.get("trash_delete_selected"))
-                        }
-                    }
                     if (trashStatus.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
                         Text(trashStatus, color = textSecondary, fontSize = 12.sp, lineHeight = 17.sp)
@@ -1656,6 +1662,7 @@ private fun TrashScreenContent(
 ) {
     val items by vm.trashProjects.collectAsState()
     val status by vm.trashStatus.collectAsState()
+    var deleteTarget by remember { mutableStateOf<com.apktrial.app.data.TrashItem?>(null) }
     LaunchedEffect(Unit) { vm.loadTrashProjects() }
     Column(Modifier.fillMaxSize().background(bg)) {
         Row(
@@ -1711,15 +1718,26 @@ private fun TrashScreenContent(
                                 Text(I18n.getf("trash_days_left", remainingDays.toString()), color = PurpleAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                Button(onClick = { vm.restoreTrashProject(item) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary)) {
-                                    Icon(Icons.Filled.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(I18n.get("trash_restore"), maxLines = 1)
+                                Button(
+                                    onClick = { vm.restoreTrashProject(item) },
+                                    modifier = Modifier.weight(1f).height(44.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+                                ) {
+                                    Icon(Icons.Filled.Restore, contentDescription = null, modifier = Modifier.size(17.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    AutoSizeButtonText(I18n.get("trash_restore"), 13.sp, 9.sp, true)
                                 }
-                                OutlinedButton(onClick = { vm.permanentlyDeleteTrashProject(item) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
-                                    Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(I18n.get("delete"), maxLines = 1)
+                                OutlinedButton(
+                                    onClick = { deleteTarget = item },
+                                    modifier = Modifier.weight(1f).height(44.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+                                ) {
+                                    Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(17.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    AutoSizeButtonText(I18n.get("delete"), 13.sp, 9.sp, false)
                                 }
                             }
                         }
@@ -1728,6 +1746,25 @@ private fun TrashScreenContent(
             }
         }
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+    }
+    val pendingDelete = deleteTarget
+    if (pendingDelete != null) {
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            containerColor = surfaceElevated,
+            shape = RoundedCornerShape(CornerLarge),
+            title = { Text(I18n.get("delete_confirm_title_any"), color = textPrimary, fontWeight = FontWeight.Bold) },
+            text = { Text(String.format(Locale.getDefault(), I18n.get("delete_confirm_msg"), pendingDelete.name), color = textSecondary) },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.permanentlyDeleteTrashProject(pendingDelete)
+                    deleteTarget = null
+                }) { Text(I18n.get("delete"), color = ErrorRed, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTarget = null }) { Text(I18n.get("cancel"), color = textPrimary) }
+            }
+        )
     }
 }
 
@@ -1767,21 +1804,12 @@ fun AutoSizeButtonText(
 
 @Composable
 fun ThemeOption(label: String, selected: Boolean, bg: Color, tx: Color, animationsEnabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        if (isPressed && animationsEnabled) 0.95f else 1f,
-        animationSpec = if (animationsEnabled) PressSpring else androidx.compose.animation.core.snap(),
-        label = "optionScale"
-    )
-
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp).scale(scale),
+        modifier = modifier.heightIn(min = 48.dp),
         shape = RoundedCornerShape(CornerMedium),
         color = if (selected) PurplePrimary else bg,
-        contentColor = if (selected) Color.White else tx,
-        interactionSource = interactionSource
+        contentColor = if (selected) Color.White else tx
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(label, fontSize = 13.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,

@@ -703,7 +703,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         _buildState.value = BuildState(
             BuildStatus.BUILDING,
-            "Подготовка локальных инструментов…",
+            com.apktrial.app.data.I18n.get("build_preparing"),
             _elapsedSeconds.value,
             progress = 0,
             stages = snapshot()
@@ -732,9 +732,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         stageMap[update.stage] = BuildStageProgress(update.stage.title, mapped, update.detail)
                         val text = when (update.status) {
                             LocalApkBuilder.StageStatus.RUNNING -> "${update.stage.title}…"
-                            LocalApkBuilder.StageStatus.DONE -> "${update.stage.title}: готово"
-                            LocalApkBuilder.StageStatus.SKIPPED -> "${update.stage.title}: пропущено"
-                            LocalApkBuilder.StageStatus.FAILED -> "Ошибка этапа «${update.stage.title}»: ${update.detail.take(1200)}"
+                            LocalApkBuilder.StageStatus.DONE -> "${update.stage.title}: ✓"
+                            LocalApkBuilder.StageStatus.SKIPPED -> "${update.stage.title}: –"
+                            LocalApkBuilder.StageStatus.FAILED -> com.apktrial.app.data.I18n.getf2("stage_failed", update.stage.title, update.detail.take(600))
                             LocalApkBuilder.StageStatus.PENDING -> update.stage.title
                         }
                         _buildState.value = BuildState(
@@ -758,16 +758,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _apks.value = apkStore.listApks()
             _buildState.value = BuildState(
                 BuildStatus.SUCCESS,
-                "Локальная сборка завершена: ${entry.name}",
+                com.apktrial.app.data.I18n.getf("local_build_done", entry.name),
                 _elapsedSeconds.value,
                 progress = 100,
                 stages = snapshot()
             )
         } catch (error: Throwable) {
-            val reason = error.message ?: error.javaClass.simpleName
+            val reason = LocalApkBuilder.describeError(error)
             _buildState.value = BuildState(
                 BuildStatus.FAILED,
-                "Локальная сборка не удалась: $reason",
+                com.apktrial.app.data.I18n.getf("local_build_failed", reason),
                 _elapsedSeconds.value,
                 progress = -1,
                 stages = snapshot()

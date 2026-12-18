@@ -12,10 +12,13 @@ enum class Language(val code: String, val label: String) {
 
 
 object I18n {
-    private var currentLang = Language.RU
+    // Compose state: every composable that reads a translated string
+    // recomposes as soon as the language changes.
+    private val currentLangState = androidx.compose.runtime.mutableStateOf(Language.RU)
+    private val currentLang: Language get() = currentLangState.value
 
     fun setLanguage(lang: Language) {
-        currentLang = lang
+        if (currentLangState.value != lang) currentLangState.value = lang
     }
 
     fun get(key: String): String {
@@ -28,6 +31,15 @@ object I18n {
         val template = get(key)
         return try {
             String.format(template, arg)
+        } catch (_: Exception) {
+            template
+        }
+    }
+
+    fun getf2(key: String, vararg args: Any): String {
+        val template = get(key)
+        return try {
+            String.format(template, *args)
         } catch (_: Exception) {
             template
         }
@@ -55,7 +67,16 @@ object I18n {
                 Language.ZH -> I18nExtra.zh
                 Language.JA -> I18nExtra.ja
             }
-            tableFor(lang) + extra
+            val extra2 = when (lang) {
+                Language.RU -> I18nExtra2.ru
+                Language.EN -> I18nExtra2.en
+                Language.FR -> I18nExtra2.fr
+                Language.DE -> I18nExtra2.de
+                Language.ES -> I18nExtra2.es
+                Language.ZH -> I18nExtra2.zh
+                Language.JA -> I18nExtra2.ja
+            }
+            tableFor(lang) + extra + extra2
         }
     }
 

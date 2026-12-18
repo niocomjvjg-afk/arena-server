@@ -90,13 +90,23 @@ object OfflineMavenResolver {
         val requestedBy: String
     )
 
-    private val xmlFactory: DocumentBuilderFactory = DocumentBuilderFactory.newInstance().apply {
-        isNamespaceAware = false
-        isExpandEntityReferences = false
-        setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
-        setFeature("http://xml.org/sax/features/external-general-entities", false)
-        setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+    // Android's built-in XML parser does not support every Xerces feature.
+    // Feature setup must never break the whole resolver at class-init time.
+    private fun createXmlFactory(): DocumentBuilderFactory {
+        val factory = DocumentBuilderFactory.newInstance()
+        try { factory.isNamespaceAware = false } catch (_: Throwable) {}
+        try { factory.isExpandEntityReferences = false } catch (_: Throwable) {}
+        for (feature in listOf(
+            "http://apache.org/xml/features/disallow-doctype-decl",
+            "http://xml.org/sax/features/external-general-entities",
+            "http://xml.org/sax/features/external-parameter-entities"
+        )) {
+            try { factory.setFeature(feature, false) } catch (_: Throwable) {}
+        }
+        return factory
     }
+
+    private val xmlFactory: DocumentBuilderFactory by lazy { createXmlFactory() }
 
     fun isProcessorConfiguration(configuration: String): Boolean {
         val lower = configuration.lowercase()
