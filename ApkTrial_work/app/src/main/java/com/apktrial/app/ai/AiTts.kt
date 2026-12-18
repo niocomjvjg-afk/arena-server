@@ -87,7 +87,7 @@ object AiTts {
 
     suspend fun speak(context: Context, text: String) {
         if (!isEnabled(context)) return
-        val clean = text.replace(Regex("\\[\\[[^]]*\\]\\]"), "").trim()
+        val clean = text.replace(Regex("\\[\\[[^]]*\\]\\]"), "").trim().take(3900)
         if (clean.isBlank()) return
         if (engine(context) == "remote" && endpoint(context).isNotBlank()) {
             if (!speakRemote(context, clean)) speakSystem(context, clean)

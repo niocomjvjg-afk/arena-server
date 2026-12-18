@@ -618,7 +618,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val values = android.content.ContentValues().apply {
                         put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, file.name)
                         put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/vnd.android.package-archive")
-                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/ApkTrial")
                         put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
                     }
                     val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
@@ -637,10 +637,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 } else {
                     val downloadsDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
-                    if (!downloadsDir.exists() && !downloadsDir.mkdirs()) {
+                    val apkTrialDir = File(downloadsDir, "ApkTrial")
+                    if (!apkTrialDir.exists() && !apkTrialDir.mkdirs()) {
                         throw IllegalStateException("Downloads directory is unavailable")
                     }
-                    val destination = File(downloadsDir, file.name)
+                    val destination = File(apkTrialDir, file.name)
                     file.inputStream().use { input ->
                         destination.outputStream().use { output -> input.copyTo(output, 64 * 1024) }
                     }
@@ -666,7 +667,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val values = android.content.ContentValues().apply {
                         put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, file.name)
                         put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/vnd.android.package-archive")
-                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/ApkTrial")
                         put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
                     }
                     val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)

@@ -966,23 +966,21 @@ fun ApkCard(
                 AnimatedButton(
                     onClick = onInstall,
                     animationsEnabled = animationsEnabled,
-                    modifier = Modifier.weight(1f).height(40.dp)
+                    modifier = Modifier.weight(1f).height(48.dp)
                 ) {
                     Icon(Icons.Filled.InstallMobile, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-
-
                     AutoSizeButtonText(I18n.get("install"), maxFontSize = 12.sp, minFontSize = 9.sp, bold = true)
                 }
 
                 OutlinedButton(
                     onClick = onShare,
-                    modifier = Modifier.weight(1f).height(40.dp),
+                    modifier = Modifier.weight(1f).height(48.dp),
                     shape = RoundedCornerShape(CornerMedium),
                     border = BorderStroke(1.dp, PurplePrimary),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = textPrimary)
                 ) {
-                    Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(14.dp), tint = PurplePrimary)
+                    Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(12.dp), tint = PurplePrimary)
                     Spacer(Modifier.width(4.dp))
                     AutoSizeButtonText(I18n.get("share"), maxFontSize = 12.sp, minFontSize = 9.sp, bold = false)
                 }
@@ -1662,6 +1660,7 @@ private fun TrashScreenContent(
 ) {
     val items by vm.trashProjects.collectAsState()
     val status by vm.trashStatus.collectAsState()
+    val context = LocalContext.current
     var deleteTarget by remember { mutableStateOf<com.apktrial.app.data.TrashItem?>(null) }
     LaunchedEffect(Unit) { vm.loadTrashProjects() }
     Column(Modifier.fillMaxSize().background(bg)) {
@@ -1697,12 +1696,24 @@ private fun TrashScreenContent(
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Surface(shape = RoundedCornerShape(14.dp), color = PurplePrimary.copy(alpha = 0.16f)) {
-                                    Icon(
-                                        imageVector = if (item.kind == com.apktrial.app.data.TrashKind.APK) Icons.Filled.Android else Icons.Outlined.Archive,
-                                        contentDescription = null,
-                                        tint = PurpleAccent,
-                                        modifier = Modifier.padding(12.dp).size(26.dp)
-                                    )
+                                    if (item.kind == com.apktrial.app.data.TrashKind.APK && item.localPath.isNotBlank()) {
+                                        val trashIcon = remember(item.localPath) {
+                                            runCatching {
+                                                val info = context.packageManager.getPackageArchiveInfo(item.localPath, 0)
+                                                info?.applicationInfo?.apply {
+                                                    sourceDir = item.localPath
+                                                    publicSourceDir = item.localPath
+                                                }?.loadIcon(context.packageManager)?.toBitmap(96, 96)?.asImageBitmap()
+                                            }.getOrNull()
+                                        }
+                                        if (trashIcon != null) {
+                                            Image(bitmap = trashIcon, contentDescription = item.name, modifier = Modifier.padding(8.dp).size(34.dp))
+                                        } else {
+                                            Icon(Icons.Filled.Android, contentDescription = null, tint = PurpleAccent, modifier = Modifier.padding(12.dp).size(26.dp))
+                                        }
+                                    } else {
+                                        Icon(if (item.kind == com.apktrial.app.data.TrashKind.APK) Icons.Filled.Android else Icons.Outlined.Archive, contentDescription = null, tint = PurpleAccent, modifier = Modifier.padding(12.dp).size(26.dp))
+                                    }
                                 }
                                 Column(Modifier.weight(1f)) {
                                     Text(item.name, color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2)

@@ -102,7 +102,7 @@ object ApkNumberFormat {
             v >= 1e12 -> value / 1e12 to "T"
             v >= 1e9 -> value / 1e9 to "B"
             v >= 1e6 -> value / 1e6 to "M"
-            v >= 1e3 -> value / 1e3 to "k"
+            v >= 1e3 -> value / 1e3 to "K"
             else -> value to ""
         }
         val text = java.lang.String.format(java.util.Locale.US, "%.2f", scaled)
