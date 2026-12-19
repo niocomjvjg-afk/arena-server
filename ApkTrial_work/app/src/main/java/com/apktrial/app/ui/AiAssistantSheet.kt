@@ -814,10 +814,16 @@ fun AiAssistantSheet(
                 if (bal != null) apkRemaining = bal.toDouble()
             }
             com.apktrial.app.ai.AiUsageTracker.reset()
-            val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
-            val activeNetwork = cm?.activeNetwork
-            val caps = if (activeNetwork != null) cm?.getNetworkCapabilities(activeNetwork) else null
-            val hasInternet = caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+            val hasInternet = try {
+                val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+                val activeNetwork = cm?.activeNetwork
+                val caps = if (activeNetwork != null) cm?.getNetworkCapabilities(activeNetwork) else null
+                caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+            } catch (e: SecurityException) {
+                true
+            } catch (e: Exception) {
+                true
+            }
             if (!hasInternet) {
                 withContext(Dispatchers.Main) { messages.add(AiChatMessage("assistant", "Нет интернет-соединения. Подключите мобильные данные или Wi-Fi.")) }
                 busy = false
